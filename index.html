@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AMADEUS SYSTEM</title>
   
-  <!-- Manifiesto y Service Worker para App Nativa -->
   <link rel="manifest" href="manifest.json">
   <script>
     if ('serviceWorker' in navigator) {
@@ -13,7 +12,6 @@
     }
   </script>
 
-  <!-- Modo App Nativa Pantalla Completa para Celular -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -23,10 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <!-- API de Google Calendar -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-
-  <!-- Firebase SDK para Sincronización en Tiempo Real -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
@@ -36,28 +31,16 @@
       --card-bg: #151d30;
       --card-border-default: #2a3a5a;
       --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.4);
+      --accent-glow: rgba(56, 189, 248, 0.35);
       --green: #10b981;
-      --green-glow: rgba(16, 185, 129, 0.45);
       --danger: #ef4444;
-      --danger-glow: rgba(239, 68, 68, 0.35);
       --amber: #f59e0b;
-      --amber-glow: rgba(245, 158, 11, 0.45);
       --purple: #a855f7;
       --pink: #f472b6;
       --text-main: #ffffff;
       --bevel-high: rgba(255, 255, 255, 0.08);
       --bevel-shadow: rgba(0, 0, 0, 0.6);
-
-      /* Variables dinámicas del Zoom de Encuadre */
-      --zoom-factor: 1;
-      --fit-cols: 1;
-      --text-legibility-scale: 1;
-      --card-pad-y: 16px;
-      --card-pad-x: 16px;
-      --card-gap: 11px;
-      --bar-height: 15px;
-      --smooth-curve: cubic-bezier(0.22, 1, 0.36, 1);
+      --smooth-ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -65,164 +48,32 @@
       margin: 0;
       padding: 0;
       font-family: 'Chakra Petch', sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
       background-color: var(--bg);
-      background-image: 
-        radial-gradient(circle at 50% 0%, rgba(30, 58, 110, 0.25) 0%, transparent 60%),
-        linear-gradient(to bottom, rgba(255,255,255,0.015) 1px, transparent 1px),
-        linear-gradient(to right, rgba(255,255,255,0.015) 1px, transparent 1px);
-      background-size: 100% 100%, 32px 32px, 32px 32px;
+      background-image: radial-gradient(circle at 50% 0%, rgba(30, 58, 110, 0.22) 0%, transparent 60%);
       color: var(--text-main);
       padding: 20px 14px;
       min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* ESCENARIO DE ZOOM REAL CON ANIMACIÓN FLUIDA */
-    #zoom-viewport-shell {
-      width: calc(100% / var(--zoom-factor));
-      transform: scale(var(--zoom-factor));
-      transform-origin: top left;
-      transition: transform 0.36s var(--smooth-curve), width 0.36s var(--smooth-curve);
-      will-change: transform, width;
     }
 
     .app-container {
       width: 97%;
-      max-width: 1920px;
+      max-width: 1400px;
       margin: 0 auto;
-      transition: padding-right 0.32s var(--smooth-curve), max-width 0.32s var(--smooth-curve);
-    }
-
-    .app-container.has-zoom-dock {
-      padding-right: 62px;
-    }
-
-    @media (max-width: 600px) {
-      .app-container.has-zoom-dock {
-        padding-right: 48px;
-      }
-    }
-
-    /* BARRA FLOTANTE VERTICAL DE ZOOM PROGRESIVO */
-    .floating-zoom-dock {
-      position: fixed;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 9000;
-      background: linear-gradient(180deg, #16223a 0%, #0a101e 100%);
-      border: 1px solid var(--accent);
-      padding: 10px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 
-        0 8px 24px rgba(0, 0, 0, 0.75),
-        0 0 14px rgba(56, 189, 248, 0.25),
-        inset 1px 1px 0px var(--bevel-high);
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .zoom-dock-tag {
-      font-size: 0.64rem;
-      font-weight: 700;
-      color: var(--accent);
-      letter-spacing: 1px;
-    }
-
-    .btn-dock-step {
-      width: 28px;
-      height: 26px;
-      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-      border: 1px solid #334155;
-      color: #ffffff;
-      font-size: 1rem;
-      font-weight: 700;
-      display: grid;
-      place-content: center;
-      cursor: pointer;
-      transition: all 0.16s var(--smooth-curve);
-    }
-
-    .btn-dock-step:hover {
-      background: var(--accent);
-      color: #0b0f19;
-      border-color: #ffffff;
-    }
-
-    .vertical-slider-track-box {
-      width: 28px;
-      height: 126px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    .vertical-zoom-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 118px;
-      height: 6px;
-      background: #060a14;
-      border: 1px solid #2a3a5a;
-      outline: none;
-      transform: rotate(-90deg);
-      cursor: pointer;
-    }
-
-    .vertical-zoom-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 16px;
-      height: 16px;
-      background: var(--accent);
-      border: 2px solid #ffffff;
-      box-shadow: 0 0 10px var(--accent-glow);
-      cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-
-    .vertical-zoom-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
-    }
-
-    .vertical-zoom-slider::-moz-range-thumb {
-      width: 16px;
-      height: 16px;
-      background: var(--accent);
-      border: 2px solid #ffffff;
-      border-radius: 0;
-      box-shadow: 0 0 10px var(--accent-glow);
-      cursor: pointer;
-    }
-
-    .zoom-dock-readout {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #fbbf24;
-      letter-spacing: 0.5px;
-      text-align: center;
-      min-width: 38px;
     }
 
     header {
       max-width: 1120px;
       margin: 0 auto 18px auto;
       text-align: center;
-      padding: 14px 20px;
+      padding: 15px 20px;
       background: linear-gradient(180deg, #162035 0%, #0d1322 100%);
       border: 1px solid var(--card-border-default);
-      box-shadow: 
-        inset 1px 1px 0px var(--bevel-high),
-        inset -1px -1px 0px var(--bevel-shadow),
-        0 8px 24px rgba(0, 0, 0, 0.4);
+      box-shadow: inset 1px 1px 0px var(--bevel-high), 0 6px 18px rgba(0, 0, 0, 0.4);
       position: relative;
-      transition: all 0.32s var(--smooth-curve);
     }
 
     .cloud-status-badge {
@@ -233,16 +84,12 @@
       font-weight: 700;
       padding: 4px 8px;
       letter-spacing: 0.5px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
     .cloud-online {
       color: var(--green);
       border: 1px solid var(--green);
       background: rgba(16, 185, 129, 0.15);
-      text-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
     }
 
     .cloud-offline {
@@ -258,7 +105,7 @@
       color: #ffffff;
       text-transform: uppercase;
       display: inline-block;
-      text-shadow: 0 0 14px var(--accent-glow);
+      text-shadow: 0 0 12px var(--accent-glow);
     }
 
     .subtitle {
@@ -268,7 +115,6 @@
       margin-top: 4px;
       text-transform: uppercase;
       font-weight: 700;
-      text-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
     }
 
     .nav-tabs {
@@ -280,7 +126,6 @@
       background: #090d16;
       padding: 6px;
       border: 1px solid #1a2333;
-      transition: all 0.32s var(--smooth-curve);
     }
 
     .tab-btn {
@@ -293,14 +138,10 @@
       cursor: pointer;
       text-align: center;
       letter-spacing: 0.5px;
-      box-shadow: 
-        inset 1px 1px 0px rgba(255, 255, 255, 0.1),
-        inset -1px -1px 0px rgba(0, 0, 0, 0.5);
-      transition: all 0.18s var(--smooth-curve);
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .tab-btn:hover {
-      color: #fff;
       border-color: var(--accent);
       background: #1e2a44;
     }
@@ -309,14 +150,11 @@
       background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
       color: #ffffff;
       border-color: #38bdf8;
-      box-shadow: 
-        inset 1px 1px 0px rgba(255, 255, 255, 0.3),
-        0 0 14px var(--accent-glow);
     }
 
     .view-panel {
       display: none;
-      animation: panelFade 0.28s var(--smooth-curve);
+      animation: fadePanel 0.22s var(--smooth-ease);
     }
 
     .view-panel.active {
@@ -330,9 +168,9 @@
       margin: 0 auto;
     }
 
-    @keyframes panelFade {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes fadePanel {
+      from { opacity: 0; transform: translate3d(0, 6px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     .section-header {
@@ -344,7 +182,6 @@
       padding: 4px 0 4px 12px;
       flex-wrap: wrap;
       gap: 10px;
-      transition: all 0.32s var(--smooth-curve);
     }
 
     h2 {
@@ -368,7 +205,6 @@
       margin-bottom: 16px;
       flex-wrap: wrap;
       align-items: center;
-      transition: all 0.32s var(--smooth-curve);
     }
 
     .filter-btn {
@@ -380,7 +216,7 @@
       padding: 7px 14px;
       cursor: pointer;
       letter-spacing: 0.5px;
-      transition: all 0.18s var(--smooth-curve);
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .filter-btn:hover {
@@ -392,99 +228,330 @@
       background: #1e293b;
       border-color: var(--accent);
       color: var(--accent);
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
     }
 
-    .stage-pill {
-      margin-left: auto;
-      font-size: 0.74rem;
-      font-weight: 700;
+    /* =====================================================================
+       LÍNEA DEL TIEMPO HORIZONTAL (MÁX. 40 DÍAS POR PANTALLA, FLUJO GPU)
+       ===================================================================== */
+    .timeline-shell {
+      background: linear-gradient(180deg, #0d1424 0%, #090e1a 100%);
+      border: 1px solid #223454;
+      padding: 18px 16px 22px 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    .timeline-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #1b2a44;
+    }
+
+    .timeline-clock-pill {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--accent);
       color: var(--accent);
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 6px 12px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
       letter-spacing: 1px;
     }
 
-    /* PODA PROGRESIVA AL HACER ZOOM OUT PARA QUE QUEPAN MÁS TAREAS EN PANTALLA */
-    .zoom-prune-header header,
-    .zoom-prune-header .nav-tabs {
-      max-width: 100%;
-      margin-bottom: 10px;
-      padding-top: 8px;
-      padding-bottom: 8px;
+    .timeline-legend-hint {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      font-weight: 600;
+      letter-spacing: 0.5px;
     }
 
-    .zoom-prune-header h1 {
-      font-size: 1.35rem;
+    .timeline-scroll-viewport {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: visible;
+      padding-top: 22px;
+      padding-bottom: 18px;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
     }
 
-    .zoom-prune-filters .filter-bar {
-      margin-bottom: 10px;
+    .timeline-track-canvas {
+      position: relative;
+      height: 190px;
+      min-width: 100%;
+      will-change: transform;
     }
 
-    .zoom-prune-chrome .section-header .controls-cluster > :not(#btn-modo-crono),
-    .zoom-prune-chrome .filter-bar .filter-btn {
-      opacity: 0.25;
+    /* Riel horizontal dividido en tramo transcurrido (gris) y futuro activo */
+    .timeline-rail-past {
+      position: absolute;
+      top: 86px;
+      left: 0;
+      height: 5px;
+      background: #475569;
+      opacity: 0.65;
+      z-index: 1;
+    }
+
+    .timeline-rail-future {
+      position: absolute;
+      top: 86px;
+      height: 5px;
+      background: linear-gradient(90deg, #38bdf8 0%, #818cf8 55%, #c084fc 100%);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+      z-index: 1;
+    }
+
+    /* Marcador en tiempo real del momento actual del día */
+    .timeline-now-marker {
+      position: absolute;
+      top: 34px;
+      bottom: 16px;
+      width: 2px;
+      background: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      z-index: 4;
       pointer-events: none;
-      max-width: 0;
-      padding: 0;
-      margin: 0;
-      border-width: 0;
-      overflow: hidden;
-      transition: all 0.28s var(--smooth-curve);
+      transform: translateX(-1px);
     }
 
-    /* BLOQUES SEMANALES Y DE URGENCIA */
+    .timeline-now-tag {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0284c7;
+      color: #ffffff;
+      border: 1px solid #7dd3fc;
+      padding: 2px 7px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      white-space: nowrap;
+    }
+
+    /* Divisores abreviados de días, semanas y meses */
+    .tl-tick {
+      position: absolute;
+      top: 72px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .tl-tick.past-tick {
+      opacity: 0.45;
+    }
+
+    .tl-tick-line {
+      width: 1px;
+      height: 14px;
+      background: #334155;
+    }
+
+    .tl-tick.week-tick .tl-tick-line {
+      height: 24px;
+      top: -6px;
+      position: relative;
+      background: var(--accent);
+      width: 2px;
+    }
+
+    .tl-tick-label {
+      margin-top: 16px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .tl-tick.week-tick .tl-tick-label {
+      margin-top: 6px;
+      color: var(--accent);
+      font-size: 0.74rem;
+    }
+
+    .tl-month-banner {
+      position: absolute;
+      top: 2px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #f8fafc;
+      background: #131d33;
+      border: 1px solid #2b3f63;
+      padding: 2px 8px;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      z-index: 3;
+    }
+
+    /* Bolitas de tareas sobre la línea */
+    .tl-node-wrapper {
+      position: absolute;
+      top: 88.5px;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      will-change: transform;
+    }
+
+    .tl-node-wrapper:hover,
+    .tl-node-wrapper.active-node {
+      z-index: 30;
+    }
+
+    .tl-ball {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #0b0f19;
+      transition: transform 0.22s var(--smooth-ease), opacity 0.22s ease, filter 0.22s ease;
+      transform: translate3d(0, 0, 0) scale(1);
+      will-change: transform;
+    }
+
+    .tl-node-wrapper:hover .tl-ball,
+    .tl-node-wrapper.active-node .tl-ball {
+      transform: translate3d(0, 0, 0) scale(1.32);
+    }
+
+    .tl-ball.past-ball {
+      background: #64748b !important;
+      border-color: #94a3b8 !important;
+      color: #e2e8f0;
+      opacity: 0.7;
+    }
+
+    .tl-ball.done-ball {
+      background: #334155 !important;
+      border-color: #64748b !important;
+      color: #94a3b8;
+      opacity: 0.45;
+    }
+
+    .tl-mini-date {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Ventana emergente de alta nitidez al pasar cursor o tocar bolita */
+    .tl-popover {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translate3d(-50%, 12px, 0) scale(0.97);
+      opacity: 0;
+      pointer-events: none;
+      width: min(92vw, 480px);
+      background: linear-gradient(180deg, #16223b 0%, #0b111e 100%);
+      border: 2px solid var(--accent);
+      padding: 16px 18px;
+      z-index: 9500;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.82);
+      transition: opacity 0.22s var(--smooth-ease), transform 0.26s var(--smooth-ease);
+      will-change: transform, opacity;
+    }
+
+    .tl-popover.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+
+    .tl-pop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .tl-pop-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .tl-pop-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-bottom: 8px;
+    }
+
+    .tl-pop-notes {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin-bottom: 10px;
+      max-height: 90px;
+      overflow-y: auto;
+    }
+
+    .tl-pop-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-top: 1px solid #1e2d48;
+      padding-top: 10px;
+    }
+
+    /* =====================================================================
+       MODO SCROLL SEMANAL (UNA COLUMNA LIMPIA, FECHA CON MES, NEÓN POR MATERIA)
+       ===================================================================== */
     .semana-bloque {
-      margin-bottom: 20px;
-      background: rgba(10, 15, 29, 0.68);
+      margin-bottom: 24px;
+      background: rgba(10, 15, 29, 0.65);
       border: 1px solid #1e2d48;
-      padding: 14px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-      transition: all 0.34s var(--smooth-curve);
-    }
-
-    .zoom-prune-chrome .semana-bloque {
-      margin-bottom: 12px;
-      padding: 10px 12px;
+      padding: 16px;
     }
 
     .semana-bloque.semana-actual {
       border-color: rgba(56, 189, 248, 0.55);
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.14);
-    }
-
-    .semana-bloque.urgencia-critica {
-      border-color: rgba(239, 68, 68, 0.65);
-      box-shadow: 0 0 18px rgba(239, 68, 68, 0.18);
     }
 
     .semana-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 10px;
-      margin-bottom: 12px;
+      padding-bottom: 11px;
+      margin-bottom: 14px;
       border-bottom: 2px solid #233554;
       flex-wrap: wrap;
       gap: 8px;
-      transition: all 0.28s var(--smooth-curve);
-    }
-
-    .zoom-prune-chrome .semana-header {
-      padding-bottom: 6px;
-      margin-bottom: 9px;
     }
 
     .semana-titulo {
-      font-size: calc(1.12rem * var(--text-legibility-scale));
+      font-size: 1.12rem;
       font-weight: 700;
-      letter-spacing: 1.8px;
+      letter-spacing: 2px;
       color: #ffffff;
       text-transform: uppercase;
-      text-shadow: 0 0 10px var(--accent-glow);
-      transition: font-size 0.28s var(--smooth-curve);
     }
 
     .badge-semana-actual {
@@ -495,115 +562,51 @@
       font-size: 0.76rem;
       font-weight: 700;
       letter-spacing: 1px;
-      text-shadow: 0 0 6px var(--accent-glow);
     }
 
-    /* CUADRÍCULA LINEAL DINÁMICA POR NIVEL DE ZOOM */
-    .tasks-grid {
-      display: grid;
-      grid-template-columns: repeat(var(--fit-cols, 1), minmax(0, 1fr));
-      gap: var(--card-gap, 12px);
-      align-items: stretch;
-      transition: grid-template-columns 0.36s var(--smooth-curve), gap 0.32s var(--smooth-curve);
-    }
-
-    @media (max-width: 720px) {
-      .tasks-grid {
-        grid-template-columns: 1fr;
-      }
+    .tasks-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
     .card {
       background: linear-gradient(180deg, #172138 0%, #111827 100%);
       border: 2px solid var(--card-border-default);
-      padding: var(--card-pad-y, 15px) var(--card-pad-x, 16px);
-      margin-bottom: 0;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: var(--card-gap, 10px);
-      box-shadow: 
-        inset 1px 1px 0px var(--bevel-high),
-        inset -1px -1px 0px var(--bevel-shadow),
-        0 6px 16px rgba(0, 0, 0, 0.35);
-      transition: 
-        padding 0.32s var(--smooth-curve),
-        gap 0.32s var(--smooth-curve),
-        border-color 0.35s ease,
-        box-shadow 0.35s ease,
-        opacity 0.28s ease,
-        filter 0.28s ease;
-      position: relative;
-    }
-
-    /* PODA DE ELEMENTOS SECUNDARIOS AL ALEJAR EL ZOOM */
-    .zoom-hide-bottom .card-bottom,
-    .zoom-hide-bottom .card-details-drawer {
-      display: none !important;
-    }
-
-    .zoom-hide-countdown .countdown-timer {
-      display: none !important;
+      gap: 11px;
+      box-shadow: inset 1px 1px 0px var(--bevel-high), 0 4px 14px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.22s ease, transform 0.22s var(--smooth-ease);
+      will-change: transform, opacity;
     }
 
     .card.sync-ok {
-      border-color: var(--green) !important;
-      animation: pulseGreenBorder 3.5s infinite alternate ease-in-out;
-    }
-
-    @keyframes pulseGreenBorder {
-      0% {
-        box-shadow: inset 1px 1px 0px var(--bevel-high), inset -1px -1px 0px var(--bevel-shadow), 0 0 6px rgba(16, 185, 129, 0.25);
-      }
-      100% {
-        box-shadow: inset 1px 1px 0px var(--bevel-high), inset -1px -1px 0px var(--bevel-shadow), 0 0 16px rgba(16, 185, 129, 0.55);
-      }
+      border-color: var(--green);
     }
 
     .card.sync-pending {
-      border-color: var(--danger) !important;
-      animation: pulseRedBorder 3s infinite alternate ease-in-out;
-    }
-
-    @keyframes pulseRedBorder {
-      0% {
-        box-shadow: inset 1px 1px 0px var(--bevel-high), inset -1px -1px 0px var(--bevel-shadow), 0 0 6px rgba(239, 68, 68, 0.25);
-      }
-      100% {
-        box-shadow: inset 1px 1px 0px var(--bevel-high), inset -1px -1px 0px var(--bevel-shadow), 0 0 16px rgba(239, 68, 68, 0.55);
-      }
+      border-color: var(--danger);
     }
 
     .card.completada {
-      background: linear-gradient(180deg, #0d121c 0%, #080b11 100%) !important;
-      border-color: #1e293b !important;
-      box-shadow: none !important;
-      animation: none !important;
+      background: linear-gradient(180deg, #0d121c 0%, #080b11 100%);
+      border-color: #1e293b;
       opacity: 0.38;
-      filter: grayscale(100%) contrast(0.8);
-      transform: none !important;
+      filter: grayscale(100%);
     }
 
     .card.borrando {
-      animation: shrinkOut 0.2s forwards;
-    }
-
-    @keyframes shrinkOut {
-      to { opacity: 0; transform: scale(0.95); height: 0; margin: 0; padding: 0; }
-    }
-
-    .card-body-main {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
+      opacity: 0;
+      transform: scale3d(0.96, 0.96, 1);
     }
 
     .card-top {
-      font-size: calc(1.02rem * var(--text-legibility-scale));
-      line-height: 1.32;
+      font-size: 1.04rem;
+      line-height: 1.38;
       font-weight: 600;
       color: #ffffff;
-      transition: font-size 0.28s var(--smooth-curve);
     }
 
     .materia-tag {
@@ -613,57 +616,46 @@
       margin-right: 6px;
     }
 
-    .actividad-texto {
-      color: #ffffff;
-    }
-
     .card-timing {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .fecha-destacada {
-      font-size: calc(0.94rem * var(--text-legibility-scale));
+      font-size: 0.95rem;
       font-weight: 700;
-      color: var(--accent);
-      letter-spacing: 0.9px;
+      letter-spacing: 1px;
       text-transform: uppercase;
-      transition: font-size 0.28s var(--smooth-curve);
     }
 
     .countdown-timer {
-      font-size: calc(0.96rem * var(--text-legibility-scale));
+      font-size: 1rem;
       font-weight: 700;
       color: #fbbf24;
       background: rgba(15, 23, 42, 0.9);
       border: 1px solid rgba(251, 191, 36, 0.5);
-      padding: 4px 10px;
+      padding: 5px 12px;
       display: inline-block;
       letter-spacing: 0.8px;
-      box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.6), 0 0 10px rgba(251, 191, 36, 0.25);
-      transition: font-size 0.28s var(--smooth-curve);
     }
 
     .countdown-timer.urgente {
       color: #ef4444;
       border-color: #ef4444;
-      box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.6), 0 0 10px rgba(239, 68, 68, 0.4);
-      text-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
     }
 
     .countdown-timer.zero {
       color: #94a3b8;
       border-color: #475569;
-      box-shadow: none;
     }
 
-    /* RECUADROS UNIVERSALES INTACTOS */
+    /* Recuadros universales intactos */
     .ordinal-card-box {
       background: rgba(245, 158, 11, 0.08);
       border: 1px dashed var(--amber);
-      padding: 8px 12px;
+      padding: 10px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -674,49 +666,41 @@
       background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
       border: 1px solid #fbbf24;
       color: #ffffff;
-      padding: 4px 11px;
-      font-size: 0.78rem;
+      padding: 4px 12px;
+      font-size: 0.8rem;
       font-weight: 700;
-      letter-spacing: 1.4px;
-      text-shadow: 0 0 6px rgba(251, 191, 36, 0.6);
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+      letter-spacing: 1.5px;
     }
 
     .badge-extra {
       background: linear-gradient(180deg, #7e22ce 0%, #4c1d95 100%);
       border: 1px solid #d8b4fe;
       color: #ffffff;
-      padding: 4px 12px;
-      font-size: calc(0.94rem * var(--text-legibility-scale));
+      padding: 5px 13px;
+      font-size: 1rem;
       font-weight: 700;
       display: inline-block;
-      letter-spacing: 1.4px;
-      text-shadow: 0 0 8px rgba(216, 180, 254, 0.85);
-      box-shadow: 0 0 14px rgba(168, 85, 247, 0.55), inset 1px 1px 0px rgba(255, 255, 255, 0.25);
-      transition: font-size 0.28s var(--smooth-curve);
+      letter-spacing: 1.5px;
     }
 
     .badge-sin-fecha {
-      font-size: calc(0.94rem * var(--text-legibility-scale));
+      font-size: 1rem;
       font-weight: 700;
       color: #f472b6;
       background: rgba(244, 114, 182, 0.12);
       border: 1px solid rgba(244, 114, 182, 0.55);
-      padding: 4px 12px;
+      padding: 5px 13px;
       display: inline-block;
       letter-spacing: 1px;
-      box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.6), 0 0 10px rgba(244, 114, 182, 0.25);
-      transition: font-size 0.28s var(--smooth-curve);
     }
 
     .dual-bars-wrapper {
       background: rgba(11, 16, 28, 0.72);
       border: 1px solid #1a253a;
-      padding: 9px 12px;
+      padding: 11px 13px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      transition: padding 0.28s var(--smooth-curve);
+      gap: 9px;
     }
 
     .dual-bars-wrapper.extra-wrapper {
@@ -734,25 +718,22 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: calc(0.8rem * var(--text-legibility-scale));
+      font-size: 0.82rem;
       color: #ffffff;
       font-weight: 700;
       letter-spacing: 0.5px;
       flex-wrap: wrap;
       gap: 6px;
-      transition: font-size 0.28s var(--smooth-curve);
     }
 
     .bar-container {
       width: 100%;
-      height: var(--bar-height, 14px);
+      height: 15px;
       background: #080d1a;
       border: 1px solid #1e293b;
       position: relative;
       overflow: hidden;
-      box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.8);
       display: flex;
-      transition: height 0.28s var(--smooth-curve);
     }
 
     .bar-base-zone {
@@ -761,24 +742,20 @@
       border-right: 2px solid #ffffff;
       display: flex;
       position: relative;
-      box-shadow: 2px 0 6px rgba(255, 255, 255, 0.35);
     }
 
     .bar-fill {
       height: 100%;
       background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
-      transition: width 0.3s ease;
-      box-shadow: 0 0 6px rgba(56, 189, 248, 0.4);
+      transition: width 0.25s ease;
     }
 
     .bar-fill.bar-gold {
       background: linear-gradient(90deg, #d97706 0%, #fbbf24 100%);
-      box-shadow: 0 0 6px rgba(251, 191, 36, 0.4);
     }
 
     .bar-fill.extra-overflow {
       background: linear-gradient(90deg, #7e22ce 0%, #c084fc 100%);
-      box-shadow: 0 0 10px rgba(192, 132, 252, 0.75);
     }
 
     .input-mini {
@@ -793,34 +770,24 @@
       outline: none;
     }
 
-    .input-mini:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 6px var(--accent-glow);
-    }
-
     .pct-destacado {
-      font-size: calc(1.12rem * var(--text-legibility-scale));
+      font-size: 1.16rem;
       font-weight: 700;
       color: #38bdf8;
-      text-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
       letter-spacing: 0.5px;
-      transition: font-size 0.28s var(--smooth-curve);
     }
 
     .pct-extra {
-      font-size: calc(1.12rem * var(--text-legibility-scale));
+      font-size: 1.16rem;
       font-weight: 700;
       color: #c084fc;
-      text-shadow: 0 0 8px rgba(192, 132, 252, 0.55);
       letter-spacing: 0.5px;
-      transition: font-size 0.28s var(--smooth-curve);
     }
 
     .card-bottom {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: auto;
       padding-top: 10px;
       border-top: 1px solid #1a2333;
       flex-wrap: wrap;
@@ -849,14 +816,12 @@
       background: rgba(16, 185, 129, 0.15);
       border: 1px solid var(--green);
       color: var(--green);
-      text-shadow: 0 0 6px rgba(16, 185, 129, 0.4);
     }
 
     .badge-sync-pending {
       background: rgba(239, 68, 68, 0.15);
       border: 1px solid var(--danger);
       color: var(--danger);
-      text-shadow: 0 0 6px rgba(239, 68, 68, 0.4);
     }
 
     .card-actions {
@@ -872,7 +837,7 @@
       background: #090e1a;
       border: 1px solid #1c2b46;
       border-left: 3px solid var(--accent);
-      animation: panelFade 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: fadePanel 0.2s var(--smooth-ease);
     }
 
     .details-top-bar {
@@ -900,7 +865,7 @@
       cursor: pointer;
     }
 
-    .btn-32 {
+    .btn-ui {
       background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
       border: 1px solid #334155;
       color: #ffffff;
@@ -908,57 +873,46 @@
       font-weight: 700;
       padding: 7px 11px;
       letter-spacing: 0.7px;
-      box-shadow: 
-        inset 1px 1px 0px var(--bevel-high),
-        inset -1px -1px 0px var(--bevel-shadow),
-        0 2px 6px rgba(0, 0, 0, 0.4);
-      transition: all 0.14s var(--smooth-curve);
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
     }
 
-    .btn-32:hover {
+    .btn-ui:hover {
       border-color: var(--accent);
-      color: #ffffff;
       background: #25334c;
     }
 
-    .btn-32:active {
-      box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.8);
+    .btn-ui:active {
       transform: translateY(1px);
     }
 
-    .btn-32-primary {
+    .btn-ui-primary {
       background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
       border-color: #38bdf8;
       color: #ffffff;
-      box-shadow: 
-        inset 1px 1px 0px rgba(255, 255, 255, 0.25),
-        0 0 10px var(--accent-glow);
     }
 
-    .btn-32-primary:hover {
+    .btn-ui-primary:hover {
       background: #0ea5e9;
-      border-color: #7dd3fc;
     }
 
-    .btn-32-layout {
+    .btn-ui-mode {
       background: linear-gradient(180deg, #16243d 0%, #0d1526 100%);
       border-color: var(--accent);
       color: var(--accent);
     }
 
-    .btn-32-layout:hover {
+    .btn-ui-mode:hover {
       background: var(--accent);
       color: #0b0f19;
-      box-shadow: 0 0 10px var(--accent-glow);
     }
 
-    .btn-32-danger {
+    .btn-ui-danger {
       background: linear-gradient(180deg, #37151e 0%, #1c0b0f 100%);
       border-color: #881337;
       color: #f43f5e;
     }
 
-    .btn-32-danger:hover {
+    .btn-ui-danger:hover {
       background: #e11d48;
       border-color: #fda4af;
       color: #ffffff;
@@ -974,14 +928,11 @@
       cursor: pointer;
       display: grid;
       place-content: center;
-      box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.7);
-      transition: all 0.2s ease;
     }
 
     .toggle-crt:checked {
       border-color: var(--accent);
       background: #0284c7;
-      box-shadow: 0 0 8px var(--accent-glow);
     }
 
     .toggle-crt:checked::after {
@@ -989,7 +940,6 @@
       width: 9px;
       height: 9px;
       background: #ffffff;
-      box-shadow: 0 0 4px #ffffff;
     }
 
     .checkbox-panel-row {
@@ -1001,41 +951,22 @@
       background: #090e1a;
       padding: 11px 14px;
       border: 1px solid #23314d;
-      transition: border-color 0.15s ease;
-    }
-
-    .checkbox-panel-row:hover {
-      border-color: var(--accent);
     }
 
     .materia-bloque {
-      margin-bottom: 22px;
+      margin-bottom: 24px;
       background: #0c1220;
       border: 1px solid #1a2438;
-      padding: 15px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-      transition: all 0.32s var(--smooth-curve);
-    }
-
-    .zoom-prune-chrome .materia-bloque {
-      margin-bottom: 12px;
-      padding: 11px 13px;
+      padding: 16px;
     }
 
     .materia-header {
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      margin-bottom: 13px;
+      gap: 10px;
+      margin-bottom: 14px;
       border-bottom: 1px solid #22304d;
-      padding-bottom: 11px;
-      transition: all 0.28s var(--smooth-curve);
-    }
-
-    .zoom-prune-chrome .materia-header {
-      gap: 6px;
-      margin-bottom: 9px;
-      padding-bottom: 8px;
+      padding-bottom: 12px;
     }
 
     .materia-title-row {
@@ -1047,17 +978,9 @@
     }
 
     .materia-titulo {
-      font-size: calc(1.12rem * var(--text-legibility-scale));
+      font-size: 1.12rem;
       font-weight: 700;
       letter-spacing: 1.5px;
-      transition: font-size 0.28s var(--smooth-curve);
-    }
-
-    .materia-universal-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 2px;
     }
 
     .eval-materia-card {
@@ -1065,7 +988,6 @@
       border: 1px solid #1e293b;
       padding: 18px;
       margin-bottom: 24px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
     }
 
     .eval-materia-header {
@@ -1088,8 +1010,6 @@
     .eval-grade-display {
       font-size: 1.55rem;
       font-weight: 700;
-      color: #38bdf8;
-      text-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -1137,7 +1057,6 @@
       margin-bottom: 24px;
       border: 1px solid var(--card-border-default);
       background: #0a0f1d;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     }
 
     .matrix-table {
@@ -1168,10 +1087,6 @@
       vertical-align: middle;
     }
 
-    .matrix-table tr:hover {
-      background: rgba(56, 189, 248, 0.04);
-    }
-
     .partial-cell-content {
       display: flex;
       flex-direction: column;
@@ -1192,16 +1107,9 @@
       height: 36px;
     }
 
-    .input-cell:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 6px var(--accent-glow);
-    }
-
     .p3-grade-display {
       font-size: 1.35rem;
       font-weight: 700;
-      color: #38bdf8;
-      text-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
       height: 36px;
       display: flex;
       align-items: center;
@@ -1221,7 +1129,6 @@
       font-size: 0.68rem;
       color: var(--accent);
       font-weight: 700;
-      letter-spacing: 0.5px;
     }
 
     .input-weight {
@@ -1236,11 +1143,6 @@
       outline: none;
     }
 
-    .input-weight:focus {
-      border-color: #fbbf24;
-      box-shadow: 0 0 6px rgba(251, 191, 36, 0.4);
-    }
-
     .weight-unit {
       font-size: 0.82rem;
       color: #fbbf24;
@@ -1253,7 +1155,6 @@
       padding: 20px;
       text-align: center;
       margin-top: 24px;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.25), inset 1px 1px 0px rgba(255, 255, 255, 0.1);
     }
 
     .hud-title {
@@ -1268,7 +1169,6 @@
       font-size: 3rem;
       font-weight: 700;
       color: #ffffff;
-      text-shadow: 0 0 16px var(--accent-glow);
       line-height: 1;
       margin-bottom: 6px;
     }
@@ -1279,85 +1179,6 @@
       letter-spacing: 1px;
     }
 
-    .chat-box {
-      background: #0d1322;
-      border: 1px solid var(--card-border-default);
-      padding: 16px;
-      margin-bottom: 24px;
-      box-shadow: inset 1px 1px 0px var(--bevel-high), 0 6px 16px rgba(0, 0, 0, 0.4);
-    }
-
-    .chat-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border-bottom: 1px solid #1e293b;
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-    }
-
-    .terminal-tag {
-      background: var(--accent);
-      color: #000;
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      font-weight: 700;
-      letter-spacing: 1px;
-    }
-
-    .chat-history {
-      max-height: 290px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding-right: 4px;
-      margin-bottom: 12px;
-    }
-
-    .chat-msg {
-      padding: 10px 14px;
-      font-size: 0.85rem;
-      line-height: 1.45;
-      border: 1px solid #1e293b;
-      max-width: 92%;
-    }
-
-    .chat-msg.bot {
-      background: #111827;
-      color: #ffffff;
-      border-left: 3px solid var(--accent);
-      align-self: flex-start;
-    }
-
-    .chat-msg.user {
-      background: #032b43;
-      color: #ffffff;
-      border-right: 3px solid var(--accent);
-      align-self: flex-end;
-    }
-
-    .chat-input-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .chat-input-row textarea {
-      flex: 1;
-      background-color: #080c14;
-      border: 1px solid #23314d;
-      color: #ffffff;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      resize: none;
-      height: 52px;
-      outline: none;
-    }
-
-    .chat-input-row textarea:focus {
-      border-color: var(--accent);
-    }
-
     form {
       background: #111827;
       border: 1px solid var(--card-border-default);
@@ -1365,7 +1186,6 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      box-shadow: inset 1px 1px 0px var(--bevel-high), 0 6px 16px rgba(0, 0, 0, 0.4);
     }
 
     label {
@@ -1405,7 +1225,6 @@
       border: 1px solid var(--card-border-default);
       padding: 18px;
       margin-bottom: 16px;
-      box-shadow: inset 1px 1px 0px var(--bevel-high), 0 6px 16px rgba(0, 0, 0, 0.4);
     }
 
     .action-box h3 {
@@ -1429,7 +1248,6 @@
       width: 100%;
       height: 100%;
       background: rgba(5, 8, 15, 0.85);
-      backdrop-filter: blur(4px);
       display: none;
       justify-content: center;
       align-items: center;
@@ -1445,7 +1263,6 @@
       max-height: 90vh;
       overflow-y: auto;
       padding: 24px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), inset 1px 1px 0px var(--bevel-high);
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -1461,184 +1278,145 @@
   </style>
 </head>
 <body>
-  <!-- BARRA VERTICAL FLOTANTE DE ZOOM DE ENCUADRE -->
-  <aside id="floating-zoom-dock" class="floating-zoom-dock" title="Zoom de Encuadre: ajusta progresivamente cuántas tareas caben en pantalla con animación fluida">
-    <span class="zoom-dock-tag">ZOOM</span>
-    <button class="btn-dock-step" onclick="pasoZoomEncuadre(0.10)" title="Acercar / Detalle Completo">+</button>
-    <div class="vertical-slider-track-box">
-      <input type="range" id="zoom-vertical-slider" class="vertical-zoom-slider" min="50" max="100" step="5" value="100" oninput="setZoomEncuadre(this.value / 100)">
-    </div>
-    <button class="btn-dock-step" onclick="pasoZoomEncuadre(-0.10)" title="Alejar / Encajar Más Tareas">−</button>
-    <button class="zoom-dock-readout" id="zoom-dock-readout" onclick="setZoomEncuadre(1.0)" title="Clic para restaurar 100%">100%</button>
-  </aside>
+  <div class="app-container">
+    <header>
+      <div id="cloud-badge" class="cloud-status-badge cloud-offline">NUBE: DESCONECTADA</div>
+      <h1>AMADEUS SYSTEM</h1>
+      <p class="subtitle">V.3.8</p>
+    </header>
 
-  <div id="zoom-viewport-shell">
-    <div id="main-app-container" class="app-container has-zoom-dock">
-      <header>
-        <div id="cloud-badge" class="cloud-status-badge cloud-offline">NUBE: DESCONECTADA</div>
-        <h1>AMADEUS SYSTEM</h1>
-        <p class="subtitle">V.3.8</p>
-      </header>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="cambiarVista('cronograma')">CRONOGRAMA</button>
+      <button class="tab-btn" onclick="cambiarVista('materias')">MATERIAS</button>
+      <button class="tab-btn" onclick="cambiarVista('evaluacion')">EVALUACIÓN</button>
+      <button class="tab-btn" onclick="cambiarVista('datos')">REGISTRO</button>
+      <button class="tab-btn" onclick="cambiarVista('config')">CONFIG</button>
+    </nav>
 
-      <nav class="nav-tabs">
-        <button class="tab-btn active" onclick="cambiarVista('cronograma')">CRONOGRAMA</button>
-        <button class="tab-btn" onclick="cambiarVista('materias')">MATERIAS</button>
-        <button class="tab-btn" onclick="cambiarVista('evaluacion')">EVALUACIÓN</button>
-        <button class="tab-btn" onclick="cambiarVista('datos')">J.A.R.V.I.S</button>
-        <button class="tab-btn" onclick="cambiarVista('config')">CONFIG</button>
-      </nav>
-
-      <!-- 1: CRONOGRAMA -->
-      <section id="vista-cronograma" class="view-panel active">
-        <div class="section-header">
-          <h2>ENTREGAS</h2>
-          <div class="controls-cluster">
-            <button class="btn-32 btn-32-layout" id="btn-modo-crono" onclick="alternarModoCrono()">MODO: CRONOLÓGICO ☰</button>
-            <button class="btn-32" onclick="abrirEditorManualDirecto()">MODIFICADOR MANUAL</button>
-            <button class="btn-32 btn-32-primary" onclick="sincronizarTodasLasTareas()">TODO A CALENDAR</button>
-          </div>
+    <!-- 1: CRONOGRAMA -->
+    <section id="vista-cronograma" class="view-panel active">
+      <div class="section-header">
+        <h2>ENTREGAS</h2>
+        <div class="controls-cluster">
+          <button class="btn-ui btn-ui-mode" id="btn-modo-crono" onclick="alternarModoCronograma()">VISTA: LÍNEA DEL TIEMPO</button>
+          <button class="btn-ui" onclick="abrirEditorManualDirecto()">MODIFICADOR MANUAL</button>
+          <button class="btn-ui btn-ui-primary" onclick="sincronizarTodasLasTareas()">TODO A CALENDAR</button>
         </div>
+      </div>
 
-        <div class="filter-bar">
-          <button class="filter-btn active" id="flt-todas" onclick="setFiltro('todas')">VER TODAS</button>
-          <button class="filter-btn" id="flt-activas" onclick="setFiltro('activas')">ACTIVAS</button>
-          <button class="filter-btn" id="flt-completadas" onclick="setFiltro('completadas')">COMPLETADAS</button>
-          <span class="stage-pill" id="stage-indicator-crono">ENCUADRE 100% // 1 COL</span>
-        </div>
+      <div class="filter-bar">
+        <button class="filter-btn active" id="flt-todas" onclick="setFiltro('todas')">VER TODAS</button>
+        <button class="filter-btn" id="flt-activas" onclick="setFiltro('activas')">ACTIVAS</button>
+        <button class="filter-btn" id="flt-completadas" onclick="setFiltro('completadas')">COMPLETADAS</button>
+      </div>
 
-        <div id="lista-cronograma"></div>
-      </section>
+      <div id="lista-cronograma"></div>
+    </section>
 
-      <!-- 2: MATERIAS -->
-      <section id="vista-materias" class="view-panel">
-        <div class="section-header">
-          <h2>POR MATERIA</h2>
-          <div class="controls-cluster">
-            <span class="stage-pill" id="stage-indicator-mat">ENCUADRE 100% // 1 COL</span>
-            <button class="btn-32" onclick="abrirEditorManualDirecto()">MODIFICADOR MANUAL</button>
-          </div>
-        </div>
-        <div id="lista-materias"></div>
-      </section>
+    <!-- 2: MATERIAS -->
+    <section id="vista-materias" class="view-panel">
+      <div class="section-header">
+        <h2>POR MATERIA</h2>
+        <button class="btn-ui" onclick="abrirEditorManualDirecto()">MODIFICADOR MANUAL</button>
+      </div>
+      <div id="lista-materias"></div>
+    </section>
 
-      <!-- 3: EVALUACIÓN -->
-      <section id="vista-evaluacion" class="view-panel">
-        <div class="section-header">
-          <h2>3ER PARCIAL // RENDIMIENTO</h2>
-        </div>
-        <div id="lista-evaluacion-p3"></div>
+    <!-- 3: EVALUACIÓN -->
+    <section id="vista-evaluacion" class="view-panel">
+      <div class="section-header">
+        <h2>3ER PARCIAL // RENDIMIENTO</h2>
+      </div>
+      <div id="lista-evaluacion-p3"></div>
 
-        <div class="section-header" style="margin-top: 36px;">
-          <h2>MATRIZ SEMESTRAL DE CALIFICACIONES</h2>
-        </div>
+      <div class="section-header" style="margin-top: 36px;">
+        <h2>MATRIZ SEMESTRAL DE CALIFICACIONES</h2>
+      </div>
 
-        <div class="table-container">
-          <table class="matrix-table">
-            <thead>
-              <tr>
-                <th>ASIGNATURA</th>
-                <th>1ER PARCIAL</th>
-                <th>2DO PARCIAL</th>
-                <th>3ER PARCIAL</th>
-                <th>PROMEDIO SAES</th>
-              </tr>
-            </thead>
-            <tbody id="tabla-matriz-body"></tbody>
-          </table>
-        </div>
+      <div class="table-container">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>ASIGNATURA</th>
+              <th>1ER PARCIAL</th>
+              <th>2DO PARCIAL</th>
+              <th>3ER PARCIAL</th>
+              <th>PROMEDIO SAES</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-matriz-body"></tbody>
+        </table>
+      </div>
 
-        <div class="hud-promedio-box">
-          <div class="hud-title">PROMEDIO GENERAL SEMESTRAL SAES</div>
-          <div class="hud-number" id="hud-promedio-general">0.00</div>
-          <div class="hud-meta" id="hud-estado-academico">ESCALA PONDERADA OFICIAL // REDONDEO A ENTEROS POR ASIGNATURA</div>
-        </div>
-      </section>
+      <div class="hud-promedio-box">
+        <div class="hud-title">PROMEDIO GENERAL SEMESTRAL SAES</div>
+        <div class="hud-number" id="hud-promedio-general">0.00</div>
+        <div class="hud-meta" id="hud-estado-academico">ESCALA PONDERADA OFICIAL // REDONDEO A ENTEROS POR ASIGNATURA</div>
+      </div>
+    </section>
 
-      <!-- 4: CONSOLA & REGISTRO (J.A.R.V.I.S) -->
-      <section id="vista-datos" class="view-panel">
-        <div class="chat-box">
-          <div class="chat-header">
-            <span class="terminal-tag">SYS // CORE</span>
-            <span style="font-size: 0.85rem; color: #ffffff; font-weight:600;">PROCESADOR Y CONTROL INTEGRAL</span>
-          </div>
+    <!-- 4: REGISTRO MANUAL DIRECTO -->
+    <section id="vista-datos" class="view-panel">
+      <div class="section-header">
+        <h2>REGISTRO MANUAL DIRECTO</h2>
+      </div>
 
-          <div id="chat-history" class="chat-history">
-            <div class="chat-msg bot">
-              J.A.R.V.I.S EN LÍNEA.<br>
-              • <strong>REGISTRAR:</strong> <em>"problemario de álgebra para el 25 de noviembre a las 21:00 vale 20/30"</em><br>
-              • <strong>CLASIFICACIÓN Y TIEMPO:</strong> palabras clave <em>extra</em>, <em>ordinal</em>, <em>continuo sin fecha</em>, <em>link</em>, <em>notas:</em><br>
-              • <strong>MODIFICAR:</strong> <em>"edita problemario: fecha 28 de noviembre, hora 18:00, valor 25/30, tipo extra, continuo sin fecha"</em><br>
-              • <strong>GESTIONAR:</strong> <em>completa</em>, <em>reactiva</em>, <em>elimina</em>, <em>renombra</em>, <em>saqué</em>, <em>pesos</em>, <em>resumen</em>, <em>comandos</em>
-            </div>
-          </div>
+      <form id="form-tarea" onsubmit="agregarTareaManual(event)">
+        <label>CLASIFICACIÓN DE LA ACTIVIDAD:
+          <select id="input-tipo" onchange="alternarCamposPonderacion(this.value)">
+            <option value="porcentual">PORCENTUAL</option>
+            <option value="ordinal">ORDINAL</option>
+            <option value="extra">EXTRA</option>
+          </select>
+        </label>
+        <label>ASIGNATURA:
+          <select id="input-materia" required></select>
+        </label>
+        <label>ACTIVIDAD:
+          <input type="text" id="input-actividad" placeholder="Ej. Visita Museo / Cuaderno / Problemario" required>
+        </label>
+        <label>ENLACE DE CLASSROOM:
+          <input type="url" id="input-url-classroom" placeholder="https://classroom.google.com/c/.../a/.../details">
+        </label>
 
-          <div class="chat-input-row">
-            <textarea id="chat-input" placeholder="Escribe comando, entrega, edición o consulta a J.A.R.V.I.S..." onkeydown="verificarEnter(event)"></textarea>
-            <button class="btn-32 btn-32-primary" onclick="enviarMensajeChat()">ENVIAR</button>
-          </div>
-        </div>
+        <label class="checkbox-panel-row">
+          <input type="checkbox" id="input-sin-fecha" class="toggle-crt" onchange="alternarCamposFecha(this.checked)">
+          <span>CONTINUO SIN FECHA</span>
+        </label>
 
-        <div class="section-header">
-          <h2>REGISTRO MANUAL DIRECTO</h2>
-        </div>
-
-        <form id="form-tarea" onsubmit="agregarTareaManual(event)">
-          <label>CLASIFICACIÓN DE LA ACTIVIDAD:
-            <select id="input-tipo" onchange="alternarCamposPonderacion(this.value)">
-              <option value="porcentual">PORCENTUAL</option>
-              <option value="ordinal">ORDINAL</option>
-              <option value="extra">EXTRA</option>
-            </select>
+        <div class="row" id="row-fecha-hora-inputs">
+          <label>FECHA LÍMITE:
+            <input type="date" id="input-fecha" required>
           </label>
-          <label>ASIGNATURA:
-            <select id="input-materia" required></select>
+          <label>HORA DE ENTREGA:
+            <input type="time" id="input-hora" value="00:00">
           </label>
-          <label>ACTIVIDAD:
-            <input type="text" id="input-actividad" placeholder="Ej. Visita Museo / Cuaderno / Problemario" required>
-          </label>
-          <label>ENLACE DE CLASSROOM:
-            <input type="url" id="input-url-classroom" placeholder="https://classroom.google.com/c/.../a/.../details">
-          </label>
-
-          <label class="checkbox-panel-row">
-            <input type="checkbox" id="input-sin-fecha" class="toggle-crt" onchange="alternarCamposFecha(this.checked)">
-            <span>CONTINUO SIN FECHA</span>
-          </label>
-
-          <div class="row" id="row-fecha-hora-inputs">
-            <label>FECHA LÍMITE:
-              <input type="date" id="input-fecha" required>
-            </label>
-            <label>HORA DE ENTREGA:
-              <input type="time" id="input-hora" value="00:00">
-            </label>
-          </div>
-          <div class="row" id="row-ponderacion-inputs">
-            <label>VALOR:
-              <input type="number" id="input-puntos" value="20" min="1" max="100">
-            </label>
-            <label>BASE DEL PROFESOR:
-              <input type="number" id="input-base" value="100" min="1" max="100">
-            </label>
-          </div>
-          <label>NOTAS:
-            <textarea id="input-detalles" placeholder="Especificaciones, rúbricas o apuntes de la actividad..." style="height:65px; resize:vertical;"></textarea>
-          </label>
-          <button type="submit" class="btn-32 btn-32-primary" style="margin-top:6px;">GUARDAR REGISTRO</button>
-        </form>
-      </section>
-
-      <!-- 5: CONFIGURACIÓN -->
-      <section id="vista-config" class="view-panel">
-        <div class="section-header">
-          <h2>PARÁMETROS DE SISTEMA</h2>
         </div>
+        <div class="row" id="row-ponderacion-inputs">
+          <label>VALOR:
+            <input type="number" id="input-puntos" value="20" min="1" max="100">
+          </label>
+          <label>BASE DEL PROFESOR:
+            <input type="number" id="input-base" value="100" min="1" max="100">
+          </label>
+        </div>
+        <label>NOTAS:
+          <textarea id="input-detalles" placeholder="Especificaciones, rúbricas o apuntes de la actividad..." style="height:65px; resize:vertical;"></textarea>
+        </label>
+        <button type="submit" class="btn-ui btn-ui-primary" style="margin-top:6px;">GUARDAR REGISTRO</button>
+      </form>
+    </section>
 
-        <!-- PANEL DE CONTROL FIREBASE FIRESTORE EN TIEMPO REAL -->
-        <div class="action-box" style="border-left: 3px solid var(--green);">
-          <h3 style="color:var(--green);">FIREBASE FIRESTORE // NUBE EN TIEMPO REAL</h3>
-          <p>Pega aquí tu <code>firebaseConfig</code> para sincronizar automáticamente tus datos entre tu celular y computadora:</p>
-          <textarea id="input-firebase-config" placeholder='Pega aquí tu configuración:
+    <!-- 5: CONFIGURACIÓN -->
+    <section id="vista-config" class="view-panel">
+      <div class="section-header">
+        <h2>PARÁMETROS DE SISTEMA</h2>
+      </div>
+
+      <div class="action-box" style="border-left: 3px solid var(--green);">
+        <h3 style="color:var(--green);">FIREBASE FIRESTORE // NUBE EN TIEMPO REAL</h3>
+        <p>Pega aquí tu <code>firebaseConfig</code> para sincronizar automáticamente tus datos entre tu celular y computadora:</p>
+        <textarea id="input-firebase-config" placeholder='Pega aquí tu configuración:
 {
   "apiKey": "AIzaSy...",
   "authDomain": "...",
@@ -1647,55 +1425,57 @@
   "messagingSenderId": "...",
   "appId": "..."
 }' style="width:100%; height:110px; font-size:0.78rem; margin-bottom:12px;"></textarea>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button type="button" class="btn-32 btn-32-primary" onclick="guardarConfigFirebase()">GUARDAR Y CONECTAR NUBE</button>
-            <button type="button" class="btn-32 btn-32-danger" onclick="desconectarFirebase()">DESCONECTAR NUBE</button>
-          </div>
-          <p id="firebase-status-msg" style="margin-top:12px; font-size:0.85rem; font-weight:700; color:var(--accent);"></p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn-ui btn-ui-primary" onclick="guardarConfigFirebase()">GUARDAR Y CONECTAR NUBE</button>
+          <button type="button" class="btn-ui btn-ui-danger" onclick="desconectarFirebase()">DESCONECTAR NUBE</button>
         </div>
+        <p id="firebase-status-msg" style="margin-top:12px; font-size:0.85rem; font-weight:700; color:var(--accent);"></p>
+      </div>
 
-        <div class="action-box">
-          <h3>GOOGLE CALENDAR OAUTH 2.0</h3>
-          <p>Configura tu Client ID para habilitar llamadas autorizadas sin intermediarios:</p>
-          <input type="text" id="input-client-id" placeholder="ID...apps.googleusercontent.com" style="width:100%; margin-bottom:12px;">
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button type="button" class="btn-32" onclick="guardarClientId()">GUARDAR ID</button>
-            <button type="button" class="btn-32 btn-32-primary" id="btn-auth-google" onclick="iniciarSesionGoogle()">AUTH GOOGLE</button>
-          </div>
-          <p id="auth-status" style="margin-top:12px; color:var(--accent); font-size:0.85rem; font-weight:600;"></p>
+      <div class="action-box">
+        <h3>GOOGLE CALENDAR OAUTH 2.0</h3>
+        <p>Configura tu Client ID para habilitar llamadas autorizadas sin intermediarios:</p>
+        <input type="text" id="input-client-id" placeholder="ID...apps.googleusercontent.com" style="width:100%; margin-bottom:12px;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn-ui" onclick="guardarClientId()">GUARDAR ID</button>
+          <button type="button" class="btn-ui btn-ui-primary" id="btn-auth-google" onclick="iniciarSesionGoogle()">AUTH GOOGLE</button>
         </div>
+        <p id="auth-status" style="margin-top:12px; color:var(--accent); font-size:0.85rem; font-weight:600;"></p>
+      </div>
 
-        <div class="action-box">
-          <h3>RESTABLECER SINCRONIZACIÓN DE CALENDAR</h3>
-          <p>Si eliminaste eventos en Google Calendar para reprogramarlos con la nueva hora:</p>
-          <button type="button" class="btn-32 btn-32-primary" onclick="resetearSincronizacionCalendar()">REINICIAR ESTADO CALENDAR</button>
-        </div>
+      <div class="action-box">
+        <h3>RESTABLECER SINCRONIZACIÓN DE CALENDAR</h3>
+        <p>Si eliminaste eventos en Google Calendar para reprogramarlos con la nueva hora:</p>
+        <button type="button" class="btn-ui btn-ui-primary" onclick="resetearSincronizacionCalendar()">REINICIAR ESTADO CALENDAR</button>
+      </div>
 
-        <div class="action-box">
-          <h3>RESPALDO Y MIGRACIÓN DE DATOS</h3>
-          <p>Genera o restaura una copia física estructurada de tu base de datos local:</p>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button type="button" class="btn-32" onclick="exportarTareas()">DESCARGAR JSON</button>
-            <input type="file" id="import-file" style="display:none;" onchange="importarTareas(event)">
-            <button type="button" class="btn-32" onclick="document.getElementById('import-file').click()">CARGAR JSON</button>
-          </div>
+      <div class="action-box">
+        <h3>RESPALDO Y MIGRACIÓN DE DATOS</h3>
+        <p>Genera o restaura una copia física estructurada de tu base de datos local:</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn-ui" onclick="exportarTareas()">DESCARGAR JSON</button>
+          <input type="file" id="import-file" style="display:none;" onchange="importarTareas(event)">
+          <button type="button" class="btn-ui" onclick="document.getElementById('import-file').click()">CARGAR JSON</button>
         </div>
+      </div>
 
-        <div class="action-box">
-          <h3>PURGA DE MEMORIA // NUEVO SEMESTRE</h3>
-          <p>Reiniciar semestre actual:</p>
-          <button type="button" class="btn-32 btn-32-danger" onclick="ejecutarReinicioSemestre()">REINICIO TOTAL DE SEMESTRE</button>
-        </div>
-      </section>
-    </div>
+      <div class="action-box">
+        <h3>PURGA DE MEMORIA // NUEVO SEMESTRE</h3>
+        <p>Reiniciar semestre actual:</p>
+        <button type="button" class="btn-ui btn-ui-danger" onclick="ejecutarReinicioSemestre()">REINICIO TOTAL DE SEMESTRE</button>
+      </div>
+    </section>
   </div>
+
+  <!-- VENTANA EMERGENTE DE DETALLE DE BOLITA EN LÍNEA DEL TIEMPO -->
+  <div id="tl-popover" class="tl-popover" role="dialog" aria-live="polite"></div>
 
   <!-- MODAL FLOTANTE DE CONTROL MANUAL DE EDICIÓN -->
   <div id="modal-editor-tarea" class="modal-overlay">
     <div class="modal-container">
       <div class="modal-header">
         <h2 style="font-size:1.05rem;">MODIFICADOR MANUAL // CONTROL DE ENTREGA</h2>
-        <button class="btn-32 btn-32-danger" onclick="cerrarEditorManual()">X</button>
+        <button class="btn-ui btn-ui-danger" onclick="cerrarEditorManual()">X</button>
       </div>
 
       <label>SELECCIONAR ACTIVIDAD A MODIFICAR:
@@ -1750,8 +1530,8 @@
       </label>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px; flex-wrap:wrap;">
-        <button class="btn-32 btn-32-primary" style="flex:1;" onclick="guardarEdicionManualTarea()">GUARDAR CAMBIOS</button>
-        <button class="btn-32" onclick="cerrarEditorManual()">CANCELAR</button>
+        <button class="btn-ui btn-ui-primary" style="flex:1;" onclick="guardarEdicionManualTarea()">GUARDAR CAMBIOS</button>
+        <button class="btn-ui" onclick="cerrarEditorManual()">CANCELAR</button>
       </div>
     </div>
   </div>
@@ -1786,9 +1566,9 @@
       "Orientación Juvenil y Profesional I": "#2dd4bf"
     };
 
-    function detectarMateria(texto) {
-      if (!texto) return null;
-      const m = texto.toLowerCase().trim();
+    function normalizarMateria(nombre) {
+      if (!nombre) return "Álgebra";
+      const m = nombre.toLowerCase().trim();
       if (m.includes("álgebra") || m.includes("algebra")) return "Álgebra";
       if (m.includes("filosofía") || m.includes("filosofia") || /\bfilo\b/.test(m)) return "Filosofía I";
       if (m.includes("computación") || m.includes("computacion") || /\bcompu\b/.test(m)) return "Computación Básica I";
@@ -1798,11 +1578,7 @@
       if (m.includes("historia")) return "Historia de México Contemporáneo I";
       if (m.includes("desarrollo personal") || /\bdp\b/.test(m)) return "Desarrollo Personal";
       if (m.includes("orientación") || m.includes("orientacion") || m.includes("juvenil") || m.includes("profesional") || /\boyp\b/.test(m) || /\bojp\b/.test(m)) return "Orientación Juvenil y Profesional I";
-      return null;
-    }
-
-    function normalizarMateria(nombre) {
-      return detectarMateria(nombre) || nombre || "Álgebra";
+      return nombre;
     }
 
     function getColorMateria(nombre) {
@@ -1836,15 +1612,9 @@
       const prom10 = promedio100 / 10;
       const enteroBase = Math.floor(prom10);
       const decimal = Number((prom10 - enteroBase).toFixed(4));
-      
       let enteroSAES = decimal > 0.5 ? (enteroBase + 1) : enteroBase;
       enteroSAES = Math.min(Math.max(enteroSAES, 0), 10);
-
-      return {
-        prom10: Number(prom10.toFixed(2)),
-        enteroSAES: enteroSAES,
-        decimal: decimal
-      };
+      return { prom10: Number(prom10.toFixed(2)), enteroSAES, decimal };
     }
 
     function abrirClassroom(url) {
@@ -1871,7 +1641,6 @@
     }
 
     let tareas = (JSON.parse(localStorage.getItem("tareas_workstation")) || []).map(normalizarObjetoTarea);
-
     let calificacionesSemestre = JSON.parse(localStorage.getItem("calif_semestre_workstation")) || {};
 
     for (let k in calificacionesSemestre) {
@@ -1921,131 +1690,16 @@
       }
     });
 
-    let tareaEnEspera = null;
-    let esperandoMateriaCreacion = false;
-    let esperandoConfirmacionReset = false;
     let tokenClient = null;
     let accessToken = localStorage.getItem("gcal_access_token") || null;
     let filtroActual = 'todas';
 
-    /* =========================================================================
-       MOTOR DE ZOOM DE ENCUADRE PROGRESIVO (0.50 -> 1.00) + 2 MODOS
-       Al alejar (bajar zoomFactor), el escenario se ajusta con animación fluida
-       y aumenta la densidad de columnas para que quepan más tareas sin scroll,
-       podando elementos secundarios y reforzando la legibilidad del texto.
-       ========================================================================= */
-    let zoomFactor = parseFloat(localStorage.getItem("zoom_factor_amadeus"));
-    if (isNaN(zoomFactor) || zoomFactor < 0.50 || zoomFactor > 1.00) zoomFactor = 1.00;
+    // Dos modos de cronograma: 'timeline' (Línea del Tiempo) o 'scroll' (Semanas)
+    let modoCronograma = localStorage.getItem("modo_crono_amadeus") || 'timeline';
+    if (!['timeline', 'scroll'].includes(modoCronograma)) modoCronograma = 'timeline';
 
-    let modoCronograma = localStorage.getItem("modo_crono_amadeus") || 'cronologico';
-    if (!['cronologico', 'urgencia'].includes(modoCronograma)) modoCronograma = 'cronologico';
-
-    function calcularEstadoEncuadre(z) {
-      let cols = 1;
-      if (z <= 0.60) cols = 3;
-      else if (z <= 0.85) cols = 2;
-      else cols = 1;
-
-      // Compensación tipográfica para que el texto siga legible al hacer zoom out
-      const legibilityScale = Number((1 / Math.pow(z, 0.28)).toFixed(3));
-      const padY = Math.round(11 + z * 5);
-      const padX = Math.round(12 + z * 4);
-      const gap = Math.round(8 + z * 4);
-      const barH = Math.round(12 + z * 3);
-
-      return {
-        cols,
-        legibilityScale,
-        padY,
-        padX,
-        gap,
-        barH,
-        ocultarBottom: z <= 0.85,
-        ocultarCountdown: z <= 0.65,
-        podarCabecera: z <= 0.70,
-        podarControles: z <= 0.80
-      };
-    }
-
-    function aplicarParametrosEncuadre(z) {
-      const root = document.documentElement;
-      const appCont = document.getElementById("main-app-container");
-      const est = calcularEstadoEncuadre(z);
-
-      root.style.setProperty('--zoom-factor', z.toFixed(2));
-      root.style.setProperty('--fit-cols', String(est.cols));
-      root.style.setProperty('--text-legibility-scale', String(est.legibilityScale));
-      root.style.setProperty('--card-pad-y', `${est.padY}px`);
-      root.style.setProperty('--card-pad-x', `${est.padX}px`);
-      root.style.setProperty('--card-gap', `${est.gap}px`);
-      root.style.setProperty('--bar-height', `${est.barH}px`);
-
-      if (appCont) {
-        appCont.classList.toggle("zoom-hide-bottom", est.ocultarBottom);
-        appCont.classList.toggle("zoom-hide-countdown", est.ocultarCountdown);
-        appCont.classList.toggle("zoom-prune-header", est.podarCabecera);
-        appCont.classList.toggle("zoom-prune-chrome", est.podarControles);
-      }
-
-      const pct = `${Math.round(z * 100)}%`;
-      const slider = document.getElementById("zoom-vertical-slider");
-      const readout = document.getElementById("zoom-dock-readout");
-      const pillCrono = document.getElementById("stage-indicator-crono");
-      const pillMat = document.getElementById("stage-indicator-mat");
-
-      if (slider) slider.value = String(Math.round(z * 100));
-      if (readout) readout.innerText = pct;
-
-      const etiquetaEstado = `ENCUADRE ${pct} // ${est.cols} COL${est.cols > 1 ? 'S' : ''}`;
-      if (pillCrono) pillCrono.innerText = etiquetaEstado;
-      if (pillMat) pillMat.innerText = etiquetaEstado;
-    }
-
-    function setZoomEncuadre(nuevoValor) {
-      const clamped = Math.min(Math.max(Number(parseFloat(nuevoValor).toFixed(2)), 0.50), 1.00);
-      const prevCols = calcularEstadoEncuadre(zoomFactor).cols;
-      zoomFactor = clamped;
-      localStorage.setItem("zoom_factor_amadeus", zoomFactor.toFixed(2));
-      aplicarParametrosEncuadre(zoomFactor);
-
-      const nextCols = calcularEstadoEncuadre(zoomFactor).cols;
-      if (prevCols !== nextCols) {
-        render();
-      }
-    }
-
-    function pasoZoomEncuadre(delta) {
-      setZoomEncuadre(zoomFactor + delta);
-    }
-
-    function alternarModoCrono() {
-      modoCronograma = (modoCronograma === 'cronologico') ? 'urgencia' : 'cronologico';
-      localStorage.setItem("modo_crono_amadeus", modoCronograma);
-      actualizarUIModo();
-      render();
-    }
-
-    function actualizarUIModo() {
-      const appCont = document.getElementById("main-app-container");
-      const btnModo = document.getElementById("btn-modo-crono");
-      const dock = document.getElementById("floating-zoom-dock");
-
-      if (btnModo) {
-        btnModo.innerText = (modoCronograma === 'cronologico')
-          ? 'MODO: CRONOLÓGICO ☰'
-          : 'MODO: URGENCIA ⚡';
-      }
-
-      const vistaActivaId = document.querySelector(".view-panel.active")?.id || "vista-cronograma";
-      const mostrarDock = (vistaActivaId === "vista-cronograma" || vistaActivaId === "vista-materias");
-
-      if (dock) {
-        dock.style.display = mostrarDock ? "flex" : "none";
-      }
-      if (appCont) {
-        appCont.classList.toggle("has-zoom-dock", mostrarDock);
-      }
-    }
+    let tareaActivaPopoverId = null;
+    let hidePopoverTimeout = null;
 
     function guardarLocal(origenRemoto = false) {
       localStorage.setItem("tareas_workstation", JSON.stringify(tareas));
@@ -2054,12 +1708,12 @@
 
       if (!origenRemoto && db) {
         db.collection("workstation").doc("datos_academicos").set({
-          tareas: tareas,
-          calificacionesSemestre: calificacionesSemestre,
-          pesosParciales: pesosParciales,
+          tareas,
+          calificacionesSemestre,
+          pesosParciales,
           ultimaActualizacion: Date.now()
         }).catch(err => {
-          console.error("Error al emitir actualización a Firestore:", err);
+          console.error("Error Firestore:", err);
           actualizarEstadoNube(false, "ERROR DE ESCRITURA EN FIRESTORE");
         });
       }
@@ -2069,53 +1723,32 @@
       const badge = document.getElementById("cloud-badge");
       const msgStatus = document.getElementById("firebase-status-msg");
       if (badge) {
-        if (conectado) {
-          badge.className = "cloud-status-badge cloud-online";
-          badge.innerText = "NUBE: SINCRONIZADA 🟢";
-        } else {
-          badge.className = "cloud-status-badge cloud-offline";
-          badge.innerText = "NUBE: LOCAL ⚪";
-        }
+        badge.className = conectado ? "cloud-status-badge cloud-online" : "cloud-status-badge cloud-offline";
+        badge.innerText = conectado ? "NUBE: SINCRONIZADA 🟢" : "NUBE: LOCAL ⚪";
       }
-      if (msgStatus && mensaje) {
-        msgStatus.innerText = mensaje;
-      }
+      if (msgStatus && mensaje) msgStatus.innerText = mensaje;
     }
 
     function inicializarFirebase() {
       let config = FIREBASE_CONFIG_DEFAULT;
       const configGuardada = localStorage.getItem("firebase_config_custom");
-      
       if (configGuardada) {
-        try {
-          config = JSON.parse(configGuardada);
-        } catch (e) {
-          console.error("Configuración de Firebase en localStorage corrupta.");
-        }
+        try { config = JSON.parse(configGuardada); } catch (e) {}
       }
-
       if (!config || !config.apiKey || !config.projectId) {
         actualizarEstadoNube(false, "Modo local activo.");
         return;
       }
-
       try {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(config);
-        }
+        if (!firebase.apps.length) firebase.initializeApp(config);
         db = firebase.firestore();
-
         if (unsubscribeFirestore) unsubscribeFirestore();
-        
         unsubscribeFirestore = db.collection("workstation").doc("datos_academicos").onSnapshot(doc => {
           if (doc.exists) {
             const data = doc.data();
-            if (data.tareas) {
-              tareas = data.tareas.map(normalizarObjetoTarea);
-            }
+            if (data.tareas) tareas = data.tareas.map(normalizarObjetoTarea);
             if (data.calificacionesSemestre) calificacionesSemestre = data.calificacionesSemestre;
             if (data.pesosParciales) pesosParciales = data.pesosParciales;
-
             guardarLocal(true);
             render();
             actualizarEstadoNube(true, "CONEXIÓN ACTIVA // SINCRONIZANDO EN TIEMPO REAL");
@@ -2123,39 +1756,27 @@
             guardarLocal(false);
             actualizarEstadoNube(true, "BASE DE DATOS INICIALIZADA EN FIRESTORE");
           }
-        }, err => {
-          console.error("Fallo de conexión con Firestore:", err);
-          actualizarEstadoNube(false, "ERROR: Revisa las reglas de Firestore.");
-        });
-
+        }, () => actualizarEstadoNube(false, "ERROR: Revisa las reglas de Firestore."));
       } catch (err) {
-        console.error("Error al inicializar Firebase:", err);
-        actualizarEstadoNube(false, "ERROR AL INICIALIZAR SDK: " + err.message);
+        actualizarEstadoNube(false, "ERROR SDK: " + err.message);
       }
     }
 
     function guardarConfigFirebase() {
       const txt = document.getElementById("input-firebase-config").value.trim();
       if (!txt) return alert("Pega tu configuración de Firebase primero.");
-
       try {
         let limpio = txt;
-        if (limpio.includes("firebaseConfig =")) {
-          limpio = limpio.split("firebaseConfig =")[1].replace(";", "").trim();
-        }
+        if (limpio.includes("firebaseConfig =")) limpio = limpio.split("firebaseConfig =")[1].replace(";", "").trim();
         if (!limpio.startsWith("{")) limpio = "{" + limpio + "}";
         limpio = limpio.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
-        
         const configObj = JSON.parse(limpio);
-        if (!configObj.apiKey || !configObj.projectId) {
-          throw new Error("El objeto debe contener al menos 'apiKey' y 'projectId'.");
-        }
-
+        if (!configObj.apiKey || !configObj.projectId) throw new Error("Falta apiKey o projectId.");
         localStorage.setItem("firebase_config_custom", JSON.stringify(configObj));
-        alert("CONFIGURACIÓN DE FIREBASE REGISTRADA. INICIANDO CONEXIÓN...");
+        alert("CONFIGURACIÓN REGISTRADA. INICIANDO CONEXIÓN...");
         inicializarFirebase();
       } catch (e) {
-        alert("Error de formato en el texto pegado: " + e.message);
+        alert("Error de formato: " + e.message);
       }
     }
 
@@ -2177,6 +1798,21 @@
       render();
     }
 
+    function alternarModoCronograma() {
+      modoCronograma = (modoCronograma === 'timeline') ? 'scroll' : 'timeline';
+      localStorage.setItem("modo_crono_amadeus", modoCronograma);
+      ocultarPopoverTimeline();
+      actualizarBotonModo();
+      render();
+    }
+
+    function actualizarBotonModo() {
+      const btn = document.getElementById("btn-modo-crono");
+      if (btn) {
+        btn.innerText = (modoCronograma === 'timeline') ? 'VISTA: LÍNEA DEL TIEMPO' : 'VISTA: SCROLL';
+      }
+    }
+
     function alternarCamposPonderacion(tipo) {
       const row = document.getElementById("row-ponderacion-inputs");
       if (row) row.style.display = tipo === 'ordinal' ? 'none' : 'flex';
@@ -2187,12 +1823,8 @@
       const inputFecha = document.getElementById("input-fecha");
       if (row) row.style.display = sinFecha ? 'none' : 'flex';
       if (inputFecha) {
-        if (sinFecha) {
-          inputFecha.removeAttribute("required");
-          inputFecha.value = "";
-        } else {
-          inputFecha.setAttribute("required", "required");
-        }
+        if (sinFecha) { inputFecha.removeAttribute("required"); inputFecha.value = ""; }
+        else { inputFecha.setAttribute("required", "required"); }
       }
     }
 
@@ -2206,11 +1838,8 @@
       const editFecha = document.getElementById("edit-fecha");
       if (row) row.style.display = sinFecha ? 'none' : 'flex';
       if (editFecha) {
-        if (sinFecha) {
-          editFecha.removeAttribute("required");
-        } else {
-          editFecha.setAttribute("required", "required");
-        }
+        if (sinFecha) editFecha.removeAttribute("required");
+        else editFecha.setAttribute("required", "required");
       }
     }
 
@@ -2229,6 +1858,7 @@
 
     function abrirEditorManualDirecto(idPreseleccionado = null) {
       if (!tareas.length) return alert("Aún no tienes actividades registradas para editar.");
+      ocultarPopoverTimeline();
       const modal = document.getElementById("modal-editor-tarea");
       const selectTarea = document.getElementById("edit-select-tarea");
       const selectMat = document.getElementById("edit-materia");
@@ -2237,7 +1867,6 @@
       selectTarea.innerHTML = tareas.map(t => `<option value="${t.id}">[${t.materia.toUpperCase()}] ${t.actividad}${t.tipo === 'extra' ? ' [EXTRA]' : ''}${t.sinFecha ? ' - CONTINUO SIN FECHA' : ''}</option>`).join("");
 
       if (idPreseleccionado) selectTarea.value = idPreseleccionado;
-
       cargarDatosEnFormularioEdicion(selectTarea.value);
       modal.style.display = "flex";
     }
@@ -2250,7 +1879,6 @@
       const id = Number(idStr);
       const t = tareas.find(x => x.id === id);
       if (!t) return;
-
       const sinFecha = Boolean(t.sinFecha) || !t.fecha;
 
       document.getElementById("edit-materia").value = t.materia;
@@ -2274,9 +1902,7 @@
 
       const sinFecha = document.getElementById("edit-sin-fecha").checked;
       const fechaVal = document.getElementById("edit-fecha").value;
-      if (!sinFecha && !fechaVal) {
-        return alert("Selecciona una fecha límite o marca CONTINUO SIN FECHA.");
-      }
+      if (!sinFecha && !fechaVal) return alert("Selecciona una fecha límite o marca CONTINUO SIN FECHA.");
 
       const tipo = document.getElementById("edit-tipo").value;
       const nuevoPuntos = tipo === 'ordinal' ? 0 : (Number(document.getElementById("edit-puntos").value) || 20);
@@ -2305,6 +1931,17 @@
       cerrarEditorManual();
     }
 
+    /* =====================================================================
+       FORMATO CORTO DE DÍA Y MES ABREVIADO (EJ. 1 MAR / 11 NOV)
+       ===================================================================== */
+    const MESES_CORTOS = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+
+    function formatearDiaMesCorto(fechaObj) {
+      const dia = fechaObj.getDate();
+      const mes = MESES_CORTOS[fechaObj.getMonth()] || "";
+      return `${dia} ${mes}`;
+    }
+
     function obtenerInfoSemanaMes(fechaStr) {
       const partes = fechaStr.split("-");
       const anio = parseInt(partes[0], 10);
@@ -2319,17 +1956,14 @@
       const mesNombre = mesesNombres[mesIdx] || "";
       return {
         key: `${anio}-${String(mesIdx + 1).padStart(2, '0')}-W${numSemana}`,
-        titulo: `${numSemana} SEMANA DE ${mesNombre}`,
-        numSemana,
-        mesNombre,
-        anio
+        titulo: `${numSemana} SEMANA DE ${mesNombre}`
       };
     }
 
     function obtenerKeySemanaActual() {
       const hoy = new Date();
-      const fechaHoyStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
-      return obtenerInfoSemanaMes(fechaHoyStr).key;
+      const str = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+      return obtenerInfoSemanaMes(str).key;
     }
 
     function formatearFechaLarga(fechaStr) {
@@ -2344,20 +1978,11 @@
       if (!fechaStr) return { texto: "CONTINUO SIN FECHA", urgente: false, zero: true, diffMs: Infinity };
       const horaFinal = horaStr && horaStr.length >= 5 ? (horaStr.length === 5 ? horaStr + ":00" : horaStr) : "00:00:00";
       const target = new Date(`${fechaStr}T${horaFinal}`);
-      const ahora = new Date();
-      const diff = target - ahora;
-
+      const diff = target - new Date();
       if (diff <= 0) return { texto: "PLAZO CUMPLIDO", urgente: false, zero: true, diffMs: diff };
-
       const dias = Math.floor(diff / (1000 * 60 * 60 * 24));
       const horas = Math.floor((diff / (1000 * 60 * 60)) % 24);
-
-      return {
-        texto: `${dias} dias y ${horas} horas`,
-        urgente: dias < 1,
-        zero: false,
-        diffMs: diff
-      };
+      return { texto: `${dias} dias y ${horas} horas`, urgente: dias < 1, zero: false, diffMs: diff };
     }
 
     setInterval(() => {
@@ -2367,16 +1992,216 @@
         if (fecha) {
           const res = calcularCuentaRegresiva(fecha, hora);
           el.innerText = res.texto;
-          if (res.zero) {
-            el.className = "countdown-timer zero";
-          } else if (res.urgente) {
-            el.className = "countdown-timer urgente";
-          } else {
-            el.className = "countdown-timer";
-          }
+          el.className = res.zero ? "countdown-timer zero" : (res.urgente ? "countdown-timer urgente" : "countdown-timer");
         }
       });
-    }, 1000);
+      if (modoCronograma === 'timeline' && document.getElementById("vista-cronograma")?.classList.contains("active")) {
+        actualizarRelojTimeline();
+      }
+    }, 30000);
+
+    function obtenerMomentoDelDiaTexto(ahora = new Date()) {
+      const h = ahora.getHours();
+      const m = String(ahora.getMinutes()).padStart(2, '0');
+      let fase = "MADRUGADA";
+      if (h >= 6 && h < 12) fase = "MAÑANA";
+      else if (h >= 12 && h < 19) fase = "TARDE";
+      else if (h >= 19) fase = "NOCHE";
+      return `${formatearDiaMesCorto(ahora)} · ${h}:${m} (${fase})`;
+    }
+
+    function actualizarRelojTimeline() {
+      const relojEl = document.getElementById("tl-clock-display");
+      if (relojEl) relojEl.innerText = obtenerMomentoDelDiaTexto(new Date());
+    }
+
+    /* =====================================================================
+       CONSTRUCTOR DE LÍNEA DEL TIEMPO (MÁX. 40 DÍAS POR ANCHO DE PANTALLA)
+       ===================================================================== */
+    function construirLineaDelTiempo(items) {
+      if (!items.length) {
+        return `<div class="timeline-shell"><p style="color:#94a3b8; text-align:center; padding:24px;">NO HAY ENTREGAS CON FECHA EN ESTE FILTRO</p></div>`;
+      }
+
+      const MS_POR_DIA = 1000 * 60 * 60 * 24;
+      const ahora = new Date();
+      const inicioHoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()).getTime();
+      const fraccionDiaHoy = (ahora.getTime() - inicioHoy) / MS_POR_DIA;
+      const ahoraExactoMs = inicioHoy + fraccionDiaHoy * MS_POR_DIA;
+
+      const timestamps = items.map(t => {
+        const hStr = (t.hora && t.hora.length >= 5) ? (t.hora.length === 5 ? t.hora + ":00" : t.hora) : "00:00:00";
+        return new Date(`${t.fecha}T${hStr}`).getTime();
+      });
+
+      const minTs = Math.min(ahoraExactoMs, ...timestamps);
+      const maxTs = Math.max(ahoraExactoMs, ...timestamps);
+
+      const startDayTs = new Date(new Date(minTs).getFullYear(), new Date(minTs).getMonth(), new Date(minTs).getDate()).getTime();
+      const endDayTs = new Date(new Date(maxTs).getFullYear(), new Date(maxTs).getMonth(), new Date(maxTs).getDate()).getTime() + MS_POR_DIA;
+
+      const totalDiasRango = Math.max(1, (endDayTs - startDayTs) / MS_POR_DIA);
+      const VENTANA_MAX_DIAS = 40;
+      const viewportAncho = Math.max(320, (window.innerWidth || 1024) - 64);
+      const pxPorDia = viewportAncho / VENTANA_MAX_DIAS;
+      const anchoCanvas = Math.max(viewportAncho, Math.ceil(totalDiasRango * pxPorDia));
+
+      const diaActualRelativo = (ahoraExactoMs - startDayTs) / MS_POR_DIA;
+      const xAhora = Math.max(0, Math.min(anchoCanvas, diaActualRelativo * pxPorDia));
+
+      // Divisores abreviados (día y mes corto, ej. 1 MAR, 11 NOV) sin saturar
+      const pasoDias = totalDiasRango > 28 ? 2 : 1;
+      let ticksHtml = "";
+      let ultimoMesMostrado = "";
+
+      for (let d = 0; d <= Math.ceil(totalDiasRango); d += pasoDias) {
+        const fechaTick = new Date(startDayTs + d * MS_POR_DIA);
+        const xPos = d * pxPorDia;
+        const esPasado = (fechaTick.getTime() + MS_POR_DIA) <= ahoraExactoMs;
+        const esSemana = (d > 0 && d % 7 === 0);
+        const etiquetaCorta = esSemana ? `SEM ${d / 7} · ${formatearDiaMesCorto(fechaTick)}` : formatearDiaMesCorto(fechaTick);
+        const mesActualCorto = `${MESES_CORTOS[fechaTick.getMonth()]} ${String(fechaTick.getFullYear()).slice(-2)}`;
+
+        if (mesActualCorto !== ultimoMesMostrado && (d === 0 || fechaTick.getDate() <= pasoDias + 1)) {
+          ultimoMesMostrado = mesActualCorto;
+          ticksHtml += `<div class="tl-month-banner" style="left:${Math.max(4, xPos)}px;">${mesActualCorto}</div>`;
+        }
+
+        ticksHtml += `
+          <div class="tl-tick ${esPasado ? 'past-tick' : ''} ${esSemana ? 'week-tick' : ''}" style="left:${xPos}px;">
+            <div class="tl-tick-line"></div>
+            <span class="tl-tick-label">${etiquetaCorta}</span>
+          </div>
+        `;
+      }
+
+      // Bolitas de tareas sobre la línea
+      const nodosHtml = items.map(t => {
+        const hStr = (t.hora && t.hora.length >= 5) ? (t.hora.length === 5 ? t.hora + ":00" : t.hora) : "00:00:00";
+        const tsTarea = new Date(`${t.fecha}T${hStr}`).getTime();
+        const diaRel = (tsTarea - startDayTs) / MS_POR_DIA;
+        const xNodo = Math.max(14, Math.min(anchoCanvas - 14, diaRel * pxPorDia));
+
+        const yaPaso = tsTarea < ahoraExactoMs;
+        const colorMat = getColorMateria(t.materia);
+        const colorBolita = t.tipo === 'extra' ? '#c084fc' : colorMat;
+        const fechaObjTarea = new Date(`${t.fecha}T00:00:00`);
+        const etiquetaBolita = formatearDiaMesCorto(fechaObjTarea);
+
+        let claseBolita = "tl-ball";
+        if (t.completada) claseBolita += " done-ball";
+        else if (yaPaso) claseBolita += " past-ball";
+
+        const activeClass = (tareaActivaPopoverId === t.id) ? "active-node" : "";
+
+        return `
+          <div class="tl-node-wrapper ${activeClass}" style="left:${xNodo}px;"
+               onmouseenter="mostrarPopoverTarea(${t.id}, true)"
+               onmouseleave="programarOcultarPopover()">
+            <button type="button" class="${claseBolita}"
+                    style="background:${colorBolita};"
+                    onclick="mostrarPopoverTarea(${t.id}, false)"
+                    title="${t.materia.toUpperCase()}: ${t.actividad} (${etiquetaBolita})">
+            </button>
+            <span class="tl-mini-date" style="color:${yaPaso ? '#64748b' : '#ffffff'};">${etiquetaBolita}</span>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="timeline-shell">
+          <div class="timeline-topbar">
+            <span class="timeline-clock-pill" id="tl-clock-display">${obtenerMomentoDelDiaTexto(ahora)}</span>
+            <span class="timeline-legend-hint">ESCALA: 40 DÍAS / PANTALLA · PASADO EN GRIS · PASA EL CURSOR O TOCA UNA BOLITA</span>
+          </div>
+          <div class="timeline-scroll-viewport" id="tl-scroll-viewport">
+            <div class="timeline-track-canvas" style="width:${anchoCanvas}px;">
+              <div class="timeline-rail-past" style="width:${xAhora}px;"></div>
+              <div class="timeline-rail-future" style="left:${xAhora}px; width:${Math.max(0, anchoCanvas - xAhora)}px;"></div>
+              <div class="timeline-now-marker" style="left:${xAhora}px;">
+                <span class="timeline-now-tag">AHORA</span>
+              </div>
+              ${ticksHtml}
+              ${nodosHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function mostrarPopoverTarea(id, esHover) {
+      if (hidePopoverTimeout) {
+        clearTimeout(hidePopoverTimeout);
+        hidePopoverTimeout = null;
+      }
+      const t = tareas.find(x => x.id === id);
+      const pop = document.getElementById("tl-popover");
+      if (!t || !pop) return;
+
+      tareaActivaPopoverId = id;
+      document.querySelectorAll(".tl-node-wrapper").forEach(el => el.classList.remove("active-node"));
+
+      const colorMat = getColorMateria(t.materia);
+      const fechaObj = t.fecha ? new Date(`${t.fecha}T00:00:00`) : null;
+      const fechaCorta = fechaObj ? formatearDiaMesCorto(fechaObj) : "CONTINUO SIN FECHA";
+      const doom = calcularCuentaRegresiva(t.fecha, t.hora);
+
+      let ponderacionTexto = "ACTIVIDAD ORDINAL";
+      if (t.tipo !== 'ordinal') {
+        const porc = formatearPorcentaje(((Number(t.puntos) || 20) / (Number(t.base) || 100)) * 100);
+        ponderacionTexto = t.tipo === 'extra' ? `+${porc} EXTRA` : `${porc} (${t.puntos}/${t.base || 100} PTS)`;
+      }
+
+      pop.innerHTML = `
+        <div class="tl-pop-header">
+          <div class="tl-pop-title">
+            <span class="materia-tag" style="color:${colorMat};">${t.materia.toUpperCase()}:</span>
+            <span>${t.actividad}</span>
+          </div>
+          <button type="button" class="btn-ui btn-ui-danger" style="padding:3px 8px; font-size:0.72rem;" onclick="ocultarPopoverTimeline()">X</button>
+        </div>
+        <div class="tl-pop-meta">
+          <span style="color:${colorMat};">${fechaCorta}</span>
+          <span>·</span>
+          <span>${t.hora || '00:00:00'} HRS</span>
+          <span>·</span>
+          <span>${doom.texto}</span>
+        </div>
+        <div style="font-size:0.86rem; font-weight:700; color:#e2e8f0; margin-bottom:8px;">
+          PONDERACIÓN: <span style="color:${t.tipo === 'extra' ? '#c084fc' : colorMat};">${ponderacionTexto}</span>
+        </div>
+        <div class="tl-pop-notes">${t.detalles ? t.detalles : '<em>Sin notas registradas.</em>'}</div>
+        <div class="tl-pop-actions" onmouseenter="cancelarCierrePopover()" onmouseleave="programarOcultarPopover()">
+          ${t.urlClassroom ? `<button type="button" class="btn-ui" style="border-color:var(--accent); color:var(--accent);" onclick="abrirClassroom('${t.urlClassroom}')">CLASSROOM ↗</button>` : ''}
+          <button type="button" class="btn-ui btn-ui-primary" onclick="abrirEditorManualDirecto(${t.id})">EDITAR</button>
+          <button type="button" class="btn-ui" onclick="alternarTarea(${t.id}); ocultarPopoverTimeline();">${t.completada ? 'REACTIVAR' : 'COMPLETAR'}</button>
+        </div>
+      `;
+
+      pop.onmouseenter = cancelarCierrePopover;
+      pop.onmouseleave = esHover ? programarOcultarPopover : null;
+      pop.classList.add("visible");
+    }
+
+    function cancelarCierrePopover() {
+      if (hidePopoverTimeout) {
+        clearTimeout(hidePopoverTimeout);
+        hidePopoverTimeout = null;
+      }
+    }
+
+    function programarOcultarPopover() {
+      cancelarCierrePopover();
+      hidePopoverTimeout = setTimeout(() => {
+        ocultarPopoverTimeline();
+      }, 240);
+    }
+
+    function ocultarPopoverTimeline() {
+      tareaActivaPopoverId = null;
+      const pop = document.getElementById("tl-popover");
+      if (pop) pop.classList.remove("visible");
+    }
 
     function actualizarCalifTarea(id, valor) {
       const valNum = parseFloat(valor);
@@ -2398,24 +2223,18 @@
         if (t.tipo === 'ordinal') return;
         const base = t.base || 100;
         const pesoBase100 = (t.puntos / base) * 100;
-
         if (t.tipo === 'extra') {
           puntosProgramadosExtra100 += pesoBase100;
-          if (t.califX !== null && t.califX !== undefined) {
-            puntosGanadosExtra100 += (t.califX / base) * 100;
-          }
+          if (t.califX !== null && t.califX !== undefined) puntosGanadosExtra100 += (t.califX / base) * 100;
         } else {
           puntosProgramadosBase100 += pesoBase100;
-          if (t.califX !== null && t.califX !== undefined) {
-            puntosGanadosBase100 += (t.califX / base) * 100;
-          }
+          if (t.califX !== null && t.califX !== undefined) puntosGanadosBase100 += (t.califX / base) * 100;
         }
       });
 
       const extraManual = (calificacionesSemestre[matNorm] && Number(calificacionesSemestre[matNorm].extraP3)) || 0;
       const totalExtraProgramado = puntosProgramadosExtra100 + extraManual;
       const totalAcumulado = puntosGanadosBase100 + puntosGanadosExtra100 + extraManual;
-      
       const califBase100 = Math.min(100.0, totalAcumulado);
       const colchon = Math.max(0, totalAcumulado - 100.0);
 
@@ -2429,13 +2248,10 @@
 
     function actualizarNotaParcial(mat, parcialKey, valor) {
       const matNorm = normalizarMateria(mat);
-      if (!calificacionesSemestre[matNorm]) {
-        calificacionesSemestre[matNorm] = { p1: null, p2: null, extraP3: 0 };
-      }
+      if (!calificacionesSemestre[matNorm]) calificacionesSemestre[matNorm] = { p1: null, p2: null, extraP3: 0 };
       let valNum = parseFloat(valor);
-      if (isNaN(valNum)) {
-        calificacionesSemestre[matNorm][parcialKey] = null;
-      } else {
+      if (isNaN(valNum)) calificacionesSemestre[matNorm][parcialKey] = null;
+      else {
         if (valNum <= 10 && valNum > 0) valNum = valNum * 10;
         calificacionesSemestre[matNorm][parcialKey] = Math.max(valNum, 0);
       }
@@ -2448,26 +2264,22 @@
       const valNum = parseFloat(valor);
       if (isNaN(valNum) || valNum <= 0) return;
       if (!pesosParciales[matNorm]) pesosParciales[matNorm] = { p1: 33.33, p2: 33.33, p3: 33.33 };
-      
       if (Math.abs(valNum - 100 / 3) < 0.15 || valNum === 33.3 || valNum === 33.33 || valNum === 33.34) {
         pesosParciales[matNorm][parcialKey] = 33.33;
       } else {
         pesosParciales[matNorm][parcialKey] = Number(valNum.toFixed(2));
       }
-
       guardarLocal();
       render();
     }
 
     function ejecutarReinicioSemestre() {
-      if (confirm("ADVERTENCIA DE SEGURIDAD:\n¿Confirmar reinicio de semestre? Todas las tareas y notas de los 3 parciales serán eliminadas.")) {
+      if (confirm("ADVERTENCIA DE SEGURIDAD:\n¿Confirmar reinicio de semestre?")) {
         tareas = [];
-        for (let k in calificacionesSemestre) {
-          calificacionesSemestre[k] = { p1: null, p2: null, extraP3: 0 };
-        }
+        for (let k in calificacionesSemestre) calificacionesSemestre[k] = { p1: null, p2: null, extraP3: 0 };
         guardarLocal();
         render();
-        alert("SISTEMA RESTABLECIDO. BASE DE DATOS EN CEROS.");
+        alert("SISTEMA RESTABLECIDO.");
         cambiarVista('evaluacion');
       }
     }
@@ -2476,19 +2288,17 @@
       const val = document.getElementById("input-client-id").value.trim();
       if (!val) return alert("CLIENT ID INVÁLIDO.");
       localStorage.setItem("gcal_client_id", val);
-      alert("CLIENT ID REGISTRADO. PROCEDE CON AUTH GOOGLE.");
+      alert("CLIENT ID REGISTRADO.");
       configurarClienteOAuth();
     }
 
     function configurarClienteOAuth() {
       const clientId = localStorage.getItem("gcal_client_id");
       if (!clientId) return;
-
       if (typeof google === "undefined" || !google.accounts || !google.accounts.oauth2) {
         setTimeout(configurarClienteOAuth, 500);
         return;
       }
-
       tokenClient = google.accounts.oauth2.initTokenClient({
         client_id: clientId,
         scope: "https://www.googleapis.com/auth/calendar.events",
@@ -2507,130 +2317,84 @@
 
     function iniciarSesionGoogle() {
       const clientId = localStorage.getItem("gcal_client_id");
-      if (!clientId) {
-        alert("CONFIGURA Y GUARDA TU CLIENT ID PRIMERO.");
-        return;
-      }
+      if (!clientId) return alert("CONFIGURA Y GUARDA TU CLIENT ID PRIMERO.");
       if (!tokenClient) configurarClienteOAuth();
-
-      if (tokenClient) {
-        tokenClient.requestAccessToken({ prompt: 'consent' });
-      } else {
-        alert("INICIALIZANDO LIBRERÍAS... REINTENTA EN 2 SEGUNDOS.");
-      }
+      if (tokenClient) tokenClient.requestAccessToken({ prompt: 'consent' });
+      else alert("INICIALIZANDO LIBRERÍAS... REINTENTA EN 2 SEGUNDOS.");
     }
 
     window.addEventListener("load", () => {
       const selectMat = document.getElementById("input-materia");
-      if (selectMat) {
-        selectMat.innerHTML = MATERIAS_OFICIALES.map(m => `<option value="${m}">${m.toUpperCase()}</option>`).join("");
-      }
-
+      if (selectMat) selectMat.innerHTML = MATERIAS_OFICIALES.map(m => `<option value="${m}">${m.toUpperCase()}</option>`).join("");
       const savedClientId = localStorage.getItem("gcal_client_id");
       if (savedClientId) {
         const input = document.getElementById("input-client-id");
         if (input) input.value = savedClientId;
         configurarClienteOAuth();
       }
-      if (accessToken) {
-        document.getElementById("auth-status").innerText = "ESTADO: SESIÓN ACTIVA CON GOOGLE CALENDAR";
-      }
-
+      if (accessToken) document.getElementById("auth-status").innerText = "ESTADO: SESIÓN ACTIVA CON GOOGLE CALENDAR";
       const savedFb = localStorage.getItem("firebase_config_custom");
       if (savedFb) {
         const fbArea = document.getElementById("input-firebase-config");
         if (fbArea) fbArea.value = savedFb;
       }
-
-      aplicarParametrosEncuadre(zoomFactor);
-      actualizarUIModo();
+      actualizarBotonModo();
       inicializarFirebase();
+    });
+
+    window.addEventListener("resize", () => {
+      if (modoCronograma === 'timeline' && document.getElementById("vista-cronograma")?.classList.contains("active")) {
+        render();
+      }
     });
 
     async function insertarEventoGoogle(t) {
       if (t.sinFecha || !t.fecha) return false;
-      if (!accessToken) {
-        iniciarSesionGoogle();
-        return false;
-      }
-
+      if (!accessToken) { iniciarSesionGoogle(); return false; }
       const horaEvento = (t.hora && t.hora.length >= 5) ? (t.hora.length === 5 ? t.hora + ":00" : t.hora) : "00:00:00";
-      const inicioStr = `${t.fecha}T${horaEvento}`;
-      const fechaInicio = new Date(inicioStr);
+      const fechaInicio = new Date(`${t.fecha}T${horaEvento}`);
       const fechaFin = new Date(fechaInicio.getTime() + 30 * 60000);
 
       const evento = {
         summary: `[${t.materia}]${t.tipo === 'extra' ? ' [EXTRA]' : ''} ${t.actividad}`,
-        description: t.tipo === 'ordinal' ? `Actividad ordinal.\nHora: ${horaEvento}\nClassroom: ${t.urlClassroom || 'N/A'}\nNotas: ${t.detalles || 'Sin notas'}` : `Entrega académica Amadeus System.\nTipo: ${t.tipo.toUpperCase()}\nValor: ${t.puntos}/${t.base || 100} pts.\nHora: ${horaEvento}\nClassroom: ${t.urlClassroom || 'N/A'}\nNotas: ${t.detalles || 'Sin notas'}`,
+        description: `Entrega Amadeus System.\nHora: ${horaEvento}\nClassroom: ${t.urlClassroom || 'N/A'}\nNotas: ${t.detalles || 'Sin notas'}`,
         start: { dateTime: fechaInicio.toISOString() },
         end: { dateTime: fechaFin.toISOString() },
         reminders: {
           useDefault: false,
-          overrides: [
-            { method: 'popup', minutes: 10080 },
-            { method: 'popup', minutes: 4320 },
-            { method: 'popup', minutes: 1440 }
-          ]
+          overrides: [{ method: 'popup', minutes: 10080 }, { method: 'popup', minutes: 4320 }, { method: 'popup', minutes: 1440 }]
         }
       };
 
       try {
         const res = await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events", {
           method: "POST",
-          headers: {
-            "Authorization": `Bearer ${accessToken}`,
-            "Content-Type": "application/json"
-          },
+          headers: { "Authorization": `Bearer ${accessToken}`, "Content-Type": "application/json" },
           body: JSON.stringify(evento)
         });
-
-        if (res.ok) {
-          t.sincronizada = true;
-          guardarLocal();
-          render();
-          return true;
-        } else if (res.status === 401) {
-          accessToken = null;
-          localStorage.removeItem("gcal_access_token");
-          alert("SESIÓN EXPIRADA. AUTORIZA NUEVAMENTE CON AUTH GOOGLE.");
-          iniciarSesionGoogle();
-          return false;
-        }
-      } catch (err) {
-        console.error("Fallo de red al insertar evento:", err);
-      }
+        if (res.ok) { t.sincronizada = true; guardarLocal(); render(); return true; }
+        if (res.status === 401) { accessToken = null; localStorage.removeItem("gcal_access_token"); iniciarSesionGoogle(); }
+      } catch (err) {}
       return false;
     }
 
     async function agendarTareaDirecta(id) {
       const t = tareas.find(x => x.id === id);
       if (!t || t.sinFecha || !t.fecha) return;
-      const exito = await insertarEventoGoogle(t);
-      if (exito) {
-        alert(`EVENTO AGENDADO: "${t.actividad}" A LAS ${t.hora || '00:00:00'} HRS CON ALERTAS A 7D, 3D Y 24H.`);
-      }
+      if (await insertarEventoGoogle(t)) alert(`EVENTO AGENDADO: "${t.actividad}".`);
     }
 
     async function sincronizarTodasLasTareas() {
       const pendientes = tareas.filter(t => !t.sincronizada && !t.sinFecha && t.fecha);
       if (!pendientes.length) return alert("TODAS LAS ENTREGAS CON FECHA YA ESTÁN SINCRONIZADAS.");
-      if (!accessToken) {
-        alert("INICIA SESIÓN CON GOOGLE EN CONFIGURACIÓN.");
-        cambiarVista("config");
-        return;
-      }
-
+      if (!accessToken) { alert("INICIA SESIÓN CON GOOGLE EN CONFIGURACIÓN."); cambiarVista("config"); return; }
       let subidas = 0;
-      for (const t of pendientes) {
-        const ok = await insertarEventoGoogle(t);
-        if (ok) subidas++;
-      }
+      for (const t of pendientes) { if (await insertarEventoGoogle(t)) subidas++; }
       alert(`SINCRONIZACIÓN FINALIZADA: ${subidas} NUEVAS ENTREGAS AGENDADAS.`);
     }
 
     function exportarTareas() {
-      const respaldoCompleto = { tareas, calificacionesSemestre, pesosParciales };
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(respaldoCompleto, null, 2));
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ tareas, calificacionesSemestre, pesosParciales }, null, 2));
       const a = document.createElement("a");
       a.setAttribute("href", dataStr);
       a.setAttribute("download", "cab_respaldo_academico_1im9.json");
@@ -2645,38 +2409,33 @@
       const reader = new FileReader();
       reader.onload = function(evt) {
         try {
-          const importadas = JSON.parse(evt.target.result);
-          if (importadas.tareas && importadas.calificacionesSemestre) {
-            tareas = importadas.tareas.map(normalizarObjetoTarea);
-            calificacionesSemestre = importadas.calificacionesSemestre;
-            if (importadas.pesosParciales) pesosParciales = importadas.pesosParciales;
-          } else if (Array.isArray(importadas)) {
-            tareas = importadas.map(normalizarObjetoTarea);
+          const imp = JSON.parse(evt.target.result);
+          if (imp.tareas && imp.calificacionesSemestre) {
+            tareas = imp.tareas.map(normalizarObjetoTarea);
+            calificacionesSemestre = imp.calificacionesSemestre;
+            if (imp.pesosParciales) pesosParciales = imp.pesosParciales;
+          } else if (Array.isArray(imp)) {
+            tareas = imp.map(normalizarObjetoTarea);
           }
           guardarLocal();
           render();
-          alert("BASE DE DATOS RESTAURADA CON ÉXITO.");
+          alert("BASE DE DATOS RESTAURADA.");
           cambiarVista("evaluacion");
-        } catch (err) {
-          alert("ARCHIVO CORRUPTO O INCOMPATIBLE.");
-        }
+        } catch (err) { alert("ARCHIVO CORRUPTO."); }
       };
       reader.readAsText(file);
     }
 
     function cambiarVista(vista) {
+      ocultarPopoverTimeline();
       document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
       const botones = document.querySelectorAll(".nav-tabs button");
       botones.forEach(b => b.classList.remove("active"));
-
       const panel = document.getElementById("vista-" + vista);
       if (panel) panel.classList.add("active");
-
       const nombres = ['cronograma', 'materias', 'evaluacion', 'datos', 'config'];
       const idx = nombres.indexOf(vista);
       if (idx !== -1 && botones[idx]) botones[idx].classList.add("active");
-
-      actualizarUIModo();
       render();
     }
 
@@ -2690,11 +2449,7 @@
       const card = elementoBoton.closest(".card");
       if (card) {
         card.classList.add("borrando");
-        setTimeout(() => {
-          tareas = tareas.filter(t => t.id !== id);
-          guardarLocal();
-          render();
-        }, 180);
+        setTimeout(() => { tareas = tareas.filter(t => t.id !== id); guardarLocal(); render(); }, 180);
       } else {
         tareas = tareas.filter(t => t.id !== id);
         guardarLocal();
@@ -2706,9 +2461,7 @@
       e.preventDefault();
       const sinFecha = document.getElementById("input-sin-fecha").checked;
       const fechaVal = document.getElementById("input-fecha").value;
-      if (!sinFecha && !fechaVal) {
-        return alert("Selecciona una fecha límite o marca CONTINUO SIN FECHA.");
-      }
+      if (!sinFecha && !fechaVal) return alert("Selecciona una fecha límite o marca CONTINUO SIN FECHA.");
 
       const tipo = document.getElementById("input-tipo").value;
       const puntos = tipo === 'ordinal' ? 0 : (Number(document.getElementById("input-puntos").value) || 20);
@@ -2720,24 +2473,23 @@
       if (!horaInput) horaInput = "00:00:00";
       else if (horaInput.length === 5) horaInput += ":00";
 
-      const nueva = {
+      tareas.push({
         id: Date.now(),
-        tipo: tipo,
+        tipo,
         materia: normalizarMateria(document.getElementById("input-materia").value.trim()),
         actividad: document.getElementById("input-actividad").value.trim(),
-        urlClassroom: urlClassroom,
-        sinFecha: sinFecha,
+        urlClassroom,
+        sinFecha,
         fecha: sinFecha ? "" : fechaVal,
         hora: sinFecha ? "" : horaInput,
-        puntos: puntos,
-        base: base,
-        detalles: detalles,
+        puntos,
+        base,
+        detalles,
         califX: null,
         completada: false,
         sincronizada: false,
         parcial: 3
-      };
-      tareas.push(nueva);
+      });
       guardarLocal();
       e.target.reset();
       document.getElementById("input-hora").value = "00:00";
@@ -2746,719 +2498,16 @@
       cambiarVista(sinFecha ? "materias" : "cronograma");
     }
 
-    /* =========================================================================
-       MOTOR INTELIGENTE J.A.R.V.I.S // PARIDAD TOTAL CON MODIFICADOR MANUAL
-       ========================================================================= */
-
-    function extraerFechaInteligente(t) {
-      const lower = t.toLowerCase();
-
-      if (/\bpasado\s+ma[ñn]ana\b/.test(lower)) {
-        const d = new Date();
-        d.setDate(d.getDate() + 2);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      }
-      if (/\bma[ñn]ana\b/.test(lower)) {
-        const d = new Date();
-        d.setDate(d.getDate() + 1);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      }
-      if (/\bhoy\b/.test(lower)) {
-        const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      }
-
-      const meses = {
-        "enero": "01", "ene": "01",
-        "febrero": "02", "feb": "02",
-        "marzo": "03", "mar": "03",
-        "abril": "04", "abr": "04",
-        "mayo": "05", "may": "05",
-        "junio": "06", "jun": "06",
-        "julio": "07", "jul": "07",
-        "agosto": "08", "ago": "08",
-        "septiembre": "09", "sep": "09", "sept": "09",
-        "octubre": "10", "oct": "10",
-        "noviembre": "11", "nov": "11",
-        "diciembre": "12", "dic": "12"
-      };
-
-      const fechaMatch = lower.match(/(\d{1,2})\s+(?:de\s+)?(enero|ene|febrero|feb|marzo|mar|abril|abr|mayo|may|junio|jun|julio|jul|agosto|ago|septiembre|sept|sep|octubre|oct|noviembre|nov|diciembre|dic)\b/);
-      if (fechaMatch) {
-        const dia = fechaMatch[1].padStart(2, '0');
-        const mes = meses[fechaMatch[2]];
-        return `2026-${mes}-${dia}`;
-      }
-
-      const isoMatch = lower.match(/\b(202\d-\d{2}-\d{2})\b/);
-      if (isoMatch) return isoMatch[1];
-
-      const slashMatch = lower.match(/\b(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](202\d|\d{2}))?\b/);
-      if (slashMatch) {
-        const dNum = parseInt(slashMatch[1], 10);
-        const mNum = parseInt(slashMatch[2], 10);
-        if (dNum >= 1 && dNum <= 31 && mNum >= 1 && mNum <= 12 && !lower.includes("vale " + slashMatch[0])) {
-          const anio = slashMatch[3] ? (slashMatch[3].length === 2 ? "20" + slashMatch[3] : slashMatch[3]) : "2026";
-          return `${anio}-${String(mNum).padStart(2, '0')}-${String(dNum).padStart(2, '0')}`;
-        }
-      }
-
-      return null;
-    }
-
-    function extraerHoraInteligente(texto) {
-      if (!texto) return null;
-      const t = texto.toLowerCase();
-
-      const matchALas = t.match(/(?:a las|hora)\s*:?\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|hrs)?\b/i);
-      if (matchALas) {
-        let h = parseInt(matchALas[1], 10);
-        let m = matchALas[2] ? parseInt(matchALas[2], 10) : 0;
-        const ap = matchALas[3] ? matchALas[3].toLowerCase() : null;
-        if (ap === "pm" && h < 12) h += 12;
-        if (ap === "am" && h === 12) h = 0;
-        if (h >= 0 && h < 24 && m >= 0 && m < 60) {
-          return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`;
-        }
-      }
-
-      const matchColon = t.match(/\b(\d{1,2}):(\d{2})\s*(am|pm|hrs)?\b/i);
-      if (matchColon) {
-        let h = parseInt(matchColon[1], 10);
-        let m = parseInt(matchColon[2], 10);
-        const ap = matchColon[3] ? matchColon[3].toLowerCase() : null;
-        if (ap === "pm" && h < 12) h += 12;
-        if (ap === "am" && h === 12) h = 0;
-        if (h >= 0 && h < 24 && m >= 0 && m < 60) {
-          return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`;
-        }
-      }
-
-      return null;
-    }
-
-    function extraerValorYBase(texto) {
-      const lower = texto.toLowerCase();
-
-      const matchExplicitBoth = lower.match(/(?:valor|vale|puntos)\s*:?\s*(\d+(?:\.\d+)?)\s*(?:\/|sobre|de|base)\s*(\d+(?:\.\d+)?)/);
-      if (matchExplicitBoth) {
-        return { puntos: parseFloat(matchExplicitBoth[1]), base: parseFloat(matchExplicitBoth[2]) };
-      }
-
-      const matchBaseSeparada = lower.match(/(?:valor|vale)\s*:?\s*(\d+(?:\.\d+)?).*?base\s*(?:del profesor)?\s*:?\s*(\d+(?:\.\d+)?)/);
-      if (matchBaseSeparada) {
-        return { puntos: parseFloat(matchBaseSeparada[1]), base: parseFloat(matchBaseSeparada[2]) };
-      }
-
-      const matchSoloBase = lower.match(/\bbase\s*(?:del profesor)?\s*:?\s*(\d+(?:\.\d+)?)/);
-      const matchSoloValor = lower.match(/(?:valor|vale)\s*:?\s*(\d+(?:\.\d+)?)/) || lower.match(/(\d+(?:\.\d+)?)\s*(?:puntos|pts|porciento|%)\b/);
-
-      if (matchSoloBase || matchSoloValor) {
-        return {
-          puntos: matchSoloValor ? parseFloat(matchSoloValor[1]) : null,
-          base: matchSoloBase ? parseFloat(matchSoloBase[1]) : null
-        };
-      }
-
-      return null;
-    }
-
-    function encontrarTareaPorTexto(texto, materiaFiltro = null) {
-      if (!tareas.length) return null;
-      const lower = texto.toLowerCase();
-      const stopWords = new Set([
-        "para", "del", "las", "los", "con", "sin", "por", "que", "una", "uno",
-        "cambia", "cambiar", "edita", "editar", "modifica", "modificar", "actualiza", "actualizar",
-        "mueve", "mover", "pasa", "pasar", "pon", "poner", "renombra", "renombrar",
-        "elimina", "eliminar", "borra", "borrar", "quita", "quitar",
-        "completa", "completar", "terminé", "termine", "reactiva", "reactivar",
-        "notas", "detalles", "link", "enlace", "classroom", "fecha", "hora",
-        "valor", "base", "profesor", "tipo", "extra", "ordinal", "porcentual",
-        "continuo", "saqué", "saque", "obtuve", "califica", "materia"
-      ]);
-
-      const palabrasQuery = lower
-        .replace(/https?:\/\/[^\s]+/gi, "")
-        .replace(/[^a-záéíóúñ0-9\s]/gi, " ")
-        .split(/\s+/)
-        .filter(w => w.length > 2 && !stopWords.has(w));
-
-      let mejorTarea = null;
-      let mejorScore = 0;
-
-      for (const t of tareas) {
-        let score = 0;
-        const actLower = t.actividad.toLowerCase();
-        const matLower = t.materia.toLowerCase();
-
-        if (materiaFiltro && matLower === materiaFiltro.toLowerCase()) {
-          score += 4;
-        } else if (lower.includes(matLower)) {
-          score += 3;
-        }
-
-        if (actLower.length >= 4 && lower.includes(actLower)) {
-          score += 12;
-        }
-
-        const palabrasAct = actLower
-          .replace(/[^a-záéíóúñ0-9\s]/gi, " ")
-          .split(/\s+/)
-          .filter(w => w.length > 2);
-
-        for (const wq of palabrasQuery) {
-          for (const wa of palabrasAct) {
-            if (wa === wq) score += 4;
-            else if (wa.length >= 5 && wq.length >= 5 && (wa.includes(wq) || wq.includes(wa))) score += 2.5;
-          }
-        }
-
-        if (score > mejorScore) {
-          mejorScore = score;
-          mejorTarea = t;
-        }
-      }
-
-      return mejorScore >= 3.5 ? mejorTarea : null;
-    }
-
-    function limpiarNombreActividad(textoBruto) {
-      let limpio = textoBruto
-        .split(/\b(?:notas?|detalles?)\s*:/i)[0]
-        .replace(/https?:\/\/[^\s]+/gi, "")
-        .replace(/\b(?:para\s+el|entrega\s+el|el\s+d[ií]a)\s+\d{1,2}\s+(?:de\s+)?[a-záéíóúñ]+/gi, "")
-        .replace(/\b\d{1,2}\s+de\s+(?:enero|ene|febrero|feb|marzo|mar|abril|abr|mayo|may|junio|jun|julio|jul|agosto|ago|septiembre|sept|sep|octubre|oct|noviembre|nov|diciembre|dic)\b/gi, "")
-        .replace(/\b202\d-\d{2}-\d{2}\b/g, "")
-        .replace(/\b(?:para\s+)?(?:pasado\s+ma[ñn]ana|ma[ñn]ana|hoy)\b/gi, "")
-        .replace(/\b(?:a\s+las|hora)\s*:?\s*\d{1,2}(?::\d{2})?\s*(?:am|pm|hrs)?\b/gi, "")
-        .replace(/\b\d{1,2}:\d{2}\s*(?:am|pm|hrs)?\b/gi, "")
-        .replace(/\b(?:valor|vale)\s*:?\s*\d+(?:\.\d+)?(?:\s*(?:\/|sobre|de|base)\s*\d+(?:\.\d+)?)?/gi, "")
-        .replace(/\bbase\s*(?:del\s+profesor)?\s*:?\s*\d+(?:\.\d+)?/gi, "")
-        .replace(/\b\d+(?:\.\d+)?\s*(?:puntos|pts|porciento|%)\b/gi, "")
-        .replace(/\bcontinuo\s+sin\s+fecha\b/gi, "")
-        .replace(/\bsin\s+fecha\b/gi, "")
-        .replace(/\bno\s+fecha\b/gi, "")
-        .replace(/\bno\s+tiene\s+fecha\b/gi, "")
-        .replace(/\b(?:actividad|tarea|tipo|clasificaci[oó]n)\s+(?:extra|ordinal|porcentual)\b/gi, "")
-        .replace(/\b(?:extra|extras|ordinal|ordinales|porcentual|porcentuales)\b/gi, "")
-        .replace(/\b(?:en|de)\s+(?:álgebra|algebra|filosofía|filosofia|filo|computación|computacion|compu|inglés|ingles|expresión|expresion|oral y escrita|dhp|historia de méxico contemporáneo i|historia de mexico|historia|desarrollo personal|orientación juvenil y profesional i|orientación|orientacion)\b/gi, "")
-        .replace(/\b(?:álgebra|algebra|filosofía|filosofia|computación|computacion|inglés|ingles|expresión oral y escrita i|dhp|historia de méxico contemporáneo i|desarrollo personal|orientación juvenil y profesional i)\b/gi, "")
-        .replace(/\b(?:registra|agrega|crea|nueva\s+tarea|nueva\s+actividad|entregar|entrega|link|enlace)\b/gi, "")
-        .replace(/^[\s,.:;-]+|[\s,.:;-]+$/g, "")
-        .replace(/\s{2,}/g, " ")
-        .trim();
-
-      if (!limpio || limpio.length < 2) return "";
-      return limpio.charAt(0).toUpperCase() + limpio.slice(1);
-    }
-
-    function agregarMensajeChat(remitente, texto) {
-      const history = document.getElementById("chat-history");
-      const div = document.createElement("div");
-      div.className = `chat-msg ${remitente}`;
-      div.innerHTML = texto;
-      history.appendChild(div);
-      history.scrollTop = history.scrollHeight;
-    }
-
-    function verificarEnter(e) {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        enviarMensajeChat();
-      }
-    }
-
-    async function enviarMensajeChat() {
-      const input = document.getElementById("chat-input");
-      const texto = input.value.trim();
-      if (!texto) return;
-
-      agregarMensajeChat("user", texto);
-      input.value = "";
-      const lower = texto.toLowerCase();
-
-      if (lower === "cancelar" || lower === "salir") {
-        tareaEnEspera = null;
-        esperandoMateriaCreacion = false;
-        esperandoConfirmacionReset = false;
-        agregarMensajeChat("bot", "OPERACIÓN CANCELADA.");
-        return;
-      }
-
-      if (tareaEnEspera) {
-        if (esperandoMateriaCreacion) {
-          const matDetectada = detectarMateria(lower);
-          if (matDetectada) {
-            tareaEnEspera.materia = matDetectada;
-            esperandoMateriaCreacion = false;
-            if (!tareaEnEspera.sinFecha && !tareaEnEspera.fecha) {
-              agregarMensajeChat("bot", `MATERIA ASIGNADA: <span style="color:${getColorMateria(matDetectada)}; font-weight:700;">${matDetectada.toUpperCase()}</span>. INDICA FECHA DE ENTREGA O ESCRIBE <strong>CONTINUO SIN FECHA</strong>.`);
-              return;
-            }
-            tareas.push(tareaEnEspera);
-            guardarLocal();
-            const g = tareaEnEspera;
-            tareaEnEspera = null;
-            render();
-            agregarMensajeChat("bot", `REGISTRO COMPLETADO [${g.tipo.toUpperCase()}]: <span style="color:${getColorMateria(g.materia)}; font-weight:700;">${g.materia.toUpperCase()}</span>: "${g.actividad}".`);
-            return;
-          } else {
-            esperandoMateriaCreacion = false;
-            tareaEnEspera = null;
-          }
-        } else {
-          const esSinFechaResp = lower.includes("sin fecha") || lower.includes("no fecha") || lower.includes("no tiene fecha") || lower.includes("continuo");
-          const fechaResp = extraerFechaInteligente(lower);
-          const horaResp = extraerHoraInteligente(lower);
-
-          if (esSinFechaResp || fechaResp) {
-            tareaEnEspera.sinFecha = esSinFechaResp;
-            tareaEnEspera.fecha = esSinFechaResp ? "" : fechaResp;
-            tareaEnEspera.hora = esSinFechaResp ? "" : (horaResp || tareaEnEspera.hora || "00:00:00");
-            tareas.push(tareaEnEspera);
-            guardarLocal();
-            const guardada = tareaEnEspera;
-            tareaEnEspera = null;
-            render();
-            agregarMensajeChat("bot", `REGISTRO COMPLETADO [${guardada.tipo.toUpperCase()}]: <span style="color:${getColorMateria(guardada.materia)}; font-weight:700;">${guardada.materia.toUpperCase()}</span>: "${guardada.actividad}" // ${esSinFechaResp ? 'CONTINUO SIN FECHA' : formatearFechaLarga(guardada.fecha) + ' - ' + guardada.hora + ' HRS'}.`);
-            return;
-          } else {
-            tareaEnEspera = null;
-          }
-        }
-      }
-
-      if (esperandoConfirmacionReset) {
-        if (lower.includes("confirmar") || lower === "si" || lower === "sí" || lower.includes("adelante")) {
-          tareas = [];
-          for (let k in calificacionesSemestre) {
-            calificacionesSemestre[k] = { p1: null, p2: null, extraP3: 0 };
-          }
-          guardarLocal();
-          render();
-          esperandoConfirmacionReset = false;
-          agregarMensajeChat("bot", "REINICIO TOTAL DE SEMESTRE EJECUTADO. BASE DE DATOS EN CEROS.");
-          return;
-        } else {
-          esperandoConfirmacionReset = false;
-          agregarMensajeChat("bot", "REINICIO CANCELADO.");
-          return;
-        }
-      }
-
-      if (lower === "comandos" || lower === "ayuda" || lower.includes("lista de comandos")) {
-        agregarMensajeChat("bot", `
-          <strong>PALABRAS CLAVE DE J.A.R.V.I.S:</strong><br>
-          • <strong>CREAR:</strong> <em>"[actividad] de [materia] para el [fecha] a las [hora] vale [valor/base] [extra / ordinal] [continuo sin fecha] [link] notas: [texto]"</em><br>
-          • <strong>MODIFICAR TODO:</strong> <em>"edita [actividad]: materia [x], renombra a [y], tipo [porcentual/ordinal/extra], fecha [z], hora [hh:mm], continuo sin fecha, valor [a/b], link [url], notas: [texto]"</em><br>
-          • <strong>ESTADO TAREA:</strong> <em>"completa [actividad]"</em>, <em>"reactiva [actividad]"</em>, <em>"elimina [actividad]"</em><br>
-          • <strong>CALIFICACIONES:</strong> <em>"en [actividad] saqué [nota]"</em>, <em>"en p1 de [materia] saqué [nota]"</em>, <em>"pesos de [materia] 30 30 40"</em>, <em>"bono [n] puntos en [materia]"</em><br>
-          • <strong>CONSULTA Y CALENDAR:</strong> <em>"resumen"</em>, <em>"estado de [materia]"</em>, <em>"sincronizar calendar"</em>, <em>"desincronizar calendar"</em>
-        `);
-        return;
-      }
-
-      if (lower.includes("reinicio de semestre") || lower.includes("reiniciar semestre") || lower.includes("nuevo semestre")) {
-        esperandoConfirmacionReset = true;
-        agregarMensajeChat("bot", "ADVERTENCIA: ¿Confirmar purga completa del semestre? Escribe <strong>CONFIRMAR</strong> para reiniciar todas las materias a ceros.");
-        return;
-      }
-
-      if (lower.includes("desincronizar") || lower.includes("no agendadas") || lower.includes("reset calendar") || lower.includes("reiniciar calendar")) {
-        resetearSincronizacionCalendar();
-        agregarMensajeChat("bot", "ESTADO REINICIADO: Todas las entregas se marcaron como pendientes por agendar.");
-        return;
-      }
-
-      if (lower.includes("agendalas") || lower.includes("sincronizar") || lower.includes("sincroniza") || lower.includes("todo a calendar")) {
-        agregarMensajeChat("bot", "SINCRONIZANDO ENTREGAS CON FECHA A GOOGLE CALENDAR...");
-        await sincronizarTodasLasTareas();
-        agregarMensajeChat("bot", "SINCRONIZACIÓN CONCLUIDA.");
-        return;
-      }
-
-      if (/^(?:resumen|pendientes|estado|cu[aá]nto llevo|promedio|ver tareas|tareas)\b/.test(lower)) {
-        const matConsulta = detectarMateria(lower);
-        if (matConsulta) {
-          const p3Info = calcularP3Materia(matConsulta);
-          const califs = calificacionesSemestre[matConsulta] || { p1: null, p2: null };
-          const activasMat = tareas.filter(t => t.materia === matConsulta && !t.completada);
-          const listaAct = activasMat.length
-            ? activasMat.map(t => `• ${t.actividad} [${t.sinFecha ? 'CONTINUO SIN FECHA' : formatearFechaLarga(t.fecha)}]`).join("<br>")
-            : "• Sin entregas pendientes.";
-          agregarMensajeChat("bot", `
-            <span style="color:${getColorMateria(matConsulta)}; font-weight:700;">${matConsulta.toUpperCase()}</span><br>
-            P1: <strong>${califs.p1 ?? '--'}</strong> | P2: <strong>${califs.p2 ?? '--'}</strong> | P3 ACUMULADO: <strong>${formatearPorcentaje(p3Info.puntosAcumulados)}</strong>${p3Info.colchon > 0 ? ' + ' + formatearPorcentaje(p3Info.colchon) + ' COLCHÓN' : ''}<br>
-            <strong>ACTIVAS:</strong><br>${listaAct}
-          `);
-          return;
-        } else {
-          const activas = tareas.filter(t => !t.completada);
-          const conFecha = activas.filter(t => !t.sinFecha && t.fecha).length;
-          const sinFechaCount = activas.filter(t => t.sinFecha || !t.fecha).length;
-          const promHud = document.getElementById("hud-promedio-general")?.innerText || "0.00";
-          agregarMensajeChat("bot", `
-            <strong>ESTADO GENERAL AMADEUS SYSTEM:</strong><br>
-            • Entregas activas con fecha: <strong>${conFecha}</strong><br>
-            • Actividades continuo sin fecha: <strong>${sinFechaCount}</strong><br>
-            • Promedio general SAES actual: <strong>${promHud}</strong>
-          `);
-          return;
-        }
-      }
-
-      if (/^(?:elimina|eliminar|borra|borrar|quita|quitar)\b/.test(lower)) {
-        const matRef = detectarMateria(lower);
-        const tareaEliminar = encontrarTareaPorTexto(texto, matRef);
-        if (!tareaEliminar) {
-          agregarMensajeChat("bot", "NO SE ENCONTRÓ LA ACTIVIDAD A ELIMINAR. INDICA EL NOMBRE EXACTO O SU ASIGNATURA.");
-          return;
-        }
-        tareas = tareas.filter(t => t.id !== tareaEliminar.id);
-        guardarLocal();
-        render();
-        agregarMensajeChat("bot", `ACTIVIDAD ELIMINADA: <span style="color:${getColorMateria(tareaEliminar.materia)}; font-weight:700;">${tareaEliminar.materia.toUpperCase()}</span>: "${tareaEliminar.actividad}".`);
-        return;
-      }
-
-      const esCompletar = /^(?:completa|completar|termin[eé]|finalic[eé]|marca\s+como\s+(?:hecha|completada|entregada)|entregu[eé])\b/.test(lower);
-      const esReactivar = /^(?:reactiva|reactivar|desmarca|desmarcar|reabre|reabrir)\b/.test(lower);
-      if (esCompletar || esReactivar) {
-        const matRef = detectarMateria(lower);
-        const tareaEstado = encontrarTareaPorTexto(texto, matRef);
-        if (!tareaEstado) {
-          agregarMensajeChat("bot", "NO SE IDENTIFICÓ LA ACTIVIDAD. INDICA EL NOMBRE DE LA ENTREGA.");
-          return;
-        }
-        tareaEstado.completada = esCompletar;
-        guardarLocal();
-        render();
-        agregarMensajeChat("bot", `ESTADO ACTUALIZADO [${esCompletar ? 'COMPLETADA' : 'ACTIVA'}]: <span style="color:${getColorMateria(tareaEstado.materia)}; font-weight:700;">${tareaEstado.materia.toUpperCase()}</span>: "${tareaEstado.actividad}".`);
-        return;
-      }
-
-      if (lower.includes("pesos") || lower.includes("ponderacion parcial") || lower.includes("ponderación parcial")) {
-        const matPesos = detectarMateria(lower);
-        const nums = lower.match(/\b(\d+(?:\.\d+)?)\b/g);
-        if (matPesos && nums && nums.length >= 3) {
-          const p1 = parseFloat(nums[nums.length - 3]);
-          const p2 = parseFloat(nums[nums.length - 2]);
-          const p3 = parseFloat(nums[nums.length - 1]);
-          pesosParciales[matPesos] = { p1, p2, p3 };
-          guardarLocal();
-          render();
-          agregarMensajeChat("bot", `PONDERACIÓN SEMESTRAL ACTUALIZADA EN <span style="color:${getColorMateria(matPesos)}; font-weight:700;">${matPesos.toUpperCase()}</span>: P1 ${p1}% | P2 ${p2}% | P3 ${p3}%.`);
-          return;
-        }
-      }
-
-      const esComandoBonoDirecto = (lower.includes("bono") || lower.includes("colchon") || lower.includes("colchón") || /^(?:agrega|suma|pon)?\s*\d+(?:\.\d+)?\s*(?:punto|pts|puntos)\s*extra/i.test(lower));
-      if (esComandoBonoDirecto) {
-        const materia = detectarMateria(lower);
-        const puntosMatch = lower.match(/(\d+(?:\.\d+)?)\s*(?:punto|pts|puntos)/);
-        if (materia && puntosMatch) {
-          const extraPts = parseFloat(puntosMatch[1]);
-          if (!calificacionesSemestre[materia]) calificacionesSemestre[materia] = { p1: null, p2: null, extraP3: 0 };
-          calificacionesSemestre[materia].extraP3 = (calificacionesSemestre[materia].extraP3 || 0) + extraPts;
-          guardarLocal();
-          render();
-          const p3Info = calcularP3Materia(materia);
-          agregarMensajeChat("bot", `BONO ASIGNADO: +${formatearPorcentaje(extraPts)} en <span style="color:${getColorMateria(materia)}; font-weight:700;">${materia.toUpperCase()}</span>. Total en P3: <strong>${formatearPorcentaje(p3Info.puntosAcumulados)}</strong>${p3Info.colchon > 0 ? ' + ' + formatearPorcentaje(p3Info.colchon) + ' COLCHÓN' : ''}.`);
-          return;
-        }
-      }
-
-      if (/\bp[12]\b/.test(lower) || lower.includes("primer parcial") || lower.includes("segundo parcial")) {
-        const numParcial = (lower.includes("primer") || lower.includes("1er") || /\bp1\b/.test(lower)) ? "p1" : "p2";
-        const materia = detectarMateria(lower);
-        const numeros = lower.match(/(\d+(?:\.\d+)?)/g);
-        let nota = null;
-
-        if (numeros) {
-          for (let n of numeros) {
-            const val = parseFloat(n);
-            if (!new RegExp(`p${n}\\b`).test(lower)) {
-              nota = val;
-            }
-          }
-          if (nota === null) nota = parseFloat(numeros[numeros.length - 1]);
-        }
-
-        if (materia && nota !== null) {
-          if (nota <= 10 && nota > 0) nota = nota * 10;
-          if (!calificacionesSemestre[materia]) calificacionesSemestre[materia] = { p1: null, p2: null, extraP3: 0 };
-          calificacionesSemestre[materia][numParcial] = Math.max(nota, 0);
-          guardarLocal();
-          render();
-          agregarMensajeChat("bot", `REGISTRO: <span style="color:${getColorMateria(materia)}; font-weight:700;">${materia.toUpperCase()}</span> ${numParcial.toUpperCase()} = <strong>${nota.toFixed(0)}</strong>. Matriz semestral actualizada.`);
-          return;
-        }
-      }
-
-      if (lower.includes("saqué") || lower.includes("saque") || lower.includes("obtuve") || lower.includes("califica")) {
-        const matRef = detectarMateria(lower);
-        const tarea = encontrarTareaPorTexto(texto, matRef);
-
-        if (tarea && tarea.tipo !== 'ordinal') {
-          const fracMatch = lower.match(/(\d+(?:\.\d+)?)\s*(?:\/|de)\s*(\d+(?:\.\d+)?)/);
-          let notaObt = tarea.puntos;
-          if (fracMatch) {
-            notaObt = parseFloat(fracMatch[1]);
-          } else {
-            const singleMatch = lower.match(/(\d+(?:\.\d+)?)/);
-            if (singleMatch) notaObt = parseFloat(singleMatch[1]);
-          }
-
-          tarea.califX = notaObt;
-          guardarLocal();
-          render();
-
-          const ptsGanados100 = ((notaObt / tarea.base) * 100);
-          const p3Info = calcularP3Materia(tarea.materia);
-
-          agregarMensajeChat("bot", `CALIFICACIÓN [${tarea.tipo.toUpperCase()}]: "${tarea.actividad}" asignada con ${notaObt} / ${tarea.puntos} // +${formatearPorcentaje(ptsGanados100)}. Total en <span style="color:${getColorMateria(tarea.materia)}; font-weight:700;">${tarea.materia.toUpperCase()}</span>: <strong>${formatearPorcentaje(p3Info.puntosAcumulados)}</strong>.`);
-          return;
-        }
-      }
-
-      const esComandoEdicion = /^(?:edita|editar|modifica|modificar|cambia|cambiar|actualiza|actualizar|mueve|mover|pasa|pasar|renombra|renombrar|pon\s+link|agrega\s+link|pon\s+notas|notas\s+de|detalles\s+de)\b/i.test(lower);
-
-      if (esComandoEdicion) {
-        const partesNotas = texto.split(/\b(?:notas?|detalles?)\s*:/i);
-        const cuerpoComando = partesNotas[0];
-        const nuevasNotas = partesNotas.length > 1 ? partesNotas[1].trim() : null;
-
-        const targetPart = cuerpoComando.split(/[:,]/)[0];
-        const tareaEditar = encontrarTareaPorTexto(targetPart) || encontrarTareaPorTexto(cuerpoComando);
-
-        if (!tareaEditar) {
-          agregarMensajeChat("bot", "NO SE ENCONTRÓ LA ACTIVIDAD A MODIFICAR. ESPECIFICA EL NOMBRE DE LA ENTREGA.");
-          return;
-        }
-
-        const cambios = [];
-
-        const matchRenombra = cuerpoComando.match(/\b(?:renombra|renombrar|nombre|titulo|t[ií]tulo)\s+(?:a\s+|por\s+|:)?\s*([^,]+)$/i) ||
-                              cuerpoComando.match(/\brenombra\s+.*?\s+(?:a|por)\s+([^,]+)/i);
-        if (matchRenombra && matchRenombra[1]) {
-          const nuevoNombre = matchRenombra[1].trim();
-          if (nuevoNombre.length >= 2) {
-            tareaEditar.actividad = nuevoNombre.charAt(0).toUpperCase() + nuevoNombre.slice(1);
-            cambios.push(`ACTIVIDAD: "${tareaEditar.actividad}"`);
-          }
-        }
-
-        const matchMatCmd = cuerpoComando.match(/\b(?:materia|asignatura|a\s+la\s+materia)\s*:?\s*([a-záéíóúñ\s]+?)(?:,|$)/i) ||
-                            cuerpoComando.match(/\b(?:mueve|pasa)\s+.*?\s+a\s+([a-záéíóúñ\s]+?)(?:,|$)/i);
-        if (matchMatCmd) {
-          const nuevaMat = detectarMateria(matchMatCmd[1]);
-          if (nuevaMat && nuevaMat !== tareaEditar.materia) {
-            tareaEditar.materia = nuevaMat;
-            cambios.push(`MATERIA: ${nuevaMat.toUpperCase()}`);
-          }
-        }
-
-        const lowerCmd = cuerpoComando.toLowerCase();
-        if (/\b(?:tipo|clasificaci[oó]n|a|en)\s*:?\s*extra\b/.test(lowerCmd) || /\bhaz\s+extra\b/.test(lowerCmd)) {
-          tareaEditar.tipo = 'extra';
-          if (tareaEditar.puntos === 0) { tareaEditar.puntos = 20; tareaEditar.base = 100; }
-          cambios.push("CLASIFICACIÓN: EXTRA");
-        } else if (/\b(?:tipo|clasificaci[oó]n|a|en)\s*:?\s*ordinal\b/.test(lowerCmd) || /\bhaz\s+ordinal\b/.test(lowerCmd)) {
-          tareaEditar.tipo = 'ordinal';
-          tareaEditar.puntos = 0;
-          tareaEditar.base = 0;
-          tareaEditar.califX = null;
-          cambios.push("CLASIFICACIÓN: ORDINAL");
-        } else if (/\b(?:tipo|clasificaci[oó]n|a|en)\s*:?\s*porcentual\b/.test(lowerCmd) || /\bhaz\s+porcentual\b/.test(lowerCmd)) {
-          tareaEditar.tipo = 'porcentual';
-          if (tareaEditar.puntos === 0) { tareaEditar.puntos = 20; tareaEditar.base = 100; }
-          cambios.push("CLASIFICACIÓN: PORCENTUAL");
-        }
-
-        if (lowerCmd.includes("continuo sin fecha") || lowerCmd.includes("sin fecha") || lowerCmd.includes("no fecha")) {
-          tareaEditar.sinFecha = true;
-          tareaEditar.fecha = "";
-          tareaEditar.hora = "";
-          cambios.push("TIEMPO: CONTINUO SIN FECHA");
-        } else {
-          const nuevaFecha = extraerFechaInteligente(cuerpoComando);
-          if (nuevaFecha) {
-            tareaEditar.sinFecha = false;
-            tareaEditar.fecha = nuevaFecha;
-            if (!tareaEditar.hora) tareaEditar.hora = "00:00:00";
-            cambios.push(`FECHA: ${formatearFechaLarga(nuevaFecha)}`);
-          }
-        }
-
-        const nuevaHora = extraerHoraInteligente(cuerpoComando);
-        if (nuevaHora && !tareaEditar.sinFecha) {
-          tareaEditar.hora = nuevaHora;
-          cambios.push(`HORA: ${nuevaHora} HRS`);
-        }
-
-        const valBase = extraerValorYBase(cuerpoComando);
-        if (valBase && tareaEditar.tipo !== 'ordinal') {
-          if (valBase.puntos !== null && valBase.puntos > 0) {
-            if (tareaEditar.puntos !== valBase.puntos) tareaEditar.califX = null;
-            tareaEditar.puntos = valBase.puntos;
-          }
-          if (valBase.base !== null && valBase.base > 0) {
-            tareaEditar.base = valBase.base;
-          }
-          cambios.push(`VALOR: ${tareaEditar.puntos}/${tareaEditar.base} PTS`);
-        }
-
-        const urlEditMatch = cuerpoComando.match(/https?:\/\/[^\s,]+/i);
-        if (urlEditMatch) {
-          tareaEditar.urlClassroom = urlEditMatch[0];
-          cambios.push("LINK ACTUALIZADO");
-        } else if (/\b(?:quita|elimina|borra)\s+link\b/i.test(lowerCmd)) {
-          tareaEditar.urlClassroom = "";
-          cambios.push("LINK ELIMINADO");
-        }
-
-        if (nuevasNotas !== null) {
-          tareaEditar.detalles = nuevasNotas;
-          cambios.push("NOTAS ACTUALIZADAS");
-        }
-
-        if (!cambios.length) {
-          agregarMensajeChat("bot", `ACTIVIDAD LOCALIZADA: "${tareaEditar.actividad}". INDICA QUÉ DESEAS MODIFICAR: <em>fecha</em>, <em>hora</em>, <em>valor</em>, <em>tipo</em>, <em>materia</em>, <em>renombra a</em>, <em>continuo sin fecha</em>, <em>link</em> o <em>notas:</em>.`);
-          return;
-        }
-
-        tareaEditar.sincronizada = false;
-        guardarLocal();
-        render();
-        agregarMensajeChat("bot", `MODIFICACIÓN APLICADA EN <span style="color:${getColorMateria(tareaEditar.materia)}; font-weight:700;">${tareaEditar.materia.toUpperCase()}</span>: "${tareaEditar.actividad}"<br>• ${cambios.join(" | ")}`);
-        return;
-      }
-
-      const partesNotasCreacion = texto.split(/\b(?:notas?|detalles?)\s*:/i);
-      const textoSinNotas = partesNotasCreacion[0];
-      const notasCreacion = partesNotasCreacion.length > 1 ? partesNotasCreacion[1].trim() : "";
-
-      const esOrdinal = /\b(?:ordinal|ordinales)\b/.test(lower) || lower.includes("sin valor") || lower.includes("sin porcentaje");
-      const esExtra = !esOrdinal && /\b(?:extra|extras)\b/.test(lower);
-      const esSinFecha = lower.includes("continuo sin fecha") || lower.includes("sin fecha") || lower.includes("no fecha") || lower.includes("no tiene fecha");
-      const tipo = esOrdinal ? 'ordinal' : (esExtra ? 'extra' : 'porcentual');
-
-      const materiaDetectada = detectarMateria(textoSinNotas);
-      const fecha = esSinFecha ? "" : extraerFechaInteligente(textoSinNotas);
-      const hora = esSinFecha ? "" : (extraerHoraInteligente(textoSinNotas) || "00:00:00");
-      const urlMatch = textoSinNotas.match(/https?:\/\/[^\s]+/i);
-      const urlClassroom = urlMatch ? urlMatch[0] : "";
-
-      let puntos = 20;
-      let base = 100;
-      if (!esOrdinal) {
-        const vb = extraerValorYBase(textoSinNotas);
-        if (vb) {
-          if (vb.puntos !== null) puntos = vb.puntos;
-          if (vb.base !== null) base = vb.base;
-        }
-      } else {
-        puntos = 0;
-        base = 0;
-      }
-
-      const actividad = limpiarNombreActividad(textoSinNotas) || "ENTREGA PROGRAMADA";
-
-      if (!materiaDetectada) {
-        tareaEnEspera = {
-          id: Date.now(),
-          tipo,
-          materia: "Álgebra",
-          actividad,
-          urlClassroom,
-          sinFecha: esSinFecha,
-          fecha,
-          hora,
-          puntos,
-          base,
-          detalles: notasCreacion,
-          califX: null,
-          completada: false,
-          sincronizada: false,
-          parcial: 3
-        };
-        esperandoMateriaCreacion = true;
-        agregarMensajeChat("bot", `DETECTADO [${tipo.toUpperCase()}]: "${actividad}". INDICA LA ASIGNATURA.`);
-        return;
-      }
-
-      if (!fecha && !esSinFecha) {
-        tareaEnEspera = {
-          id: Date.now(),
-          tipo,
-          materia: materiaDetectada,
-          actividad,
-          urlClassroom,
-          sinFecha: false,
-          fecha: "",
-          hora,
-          puntos,
-          base,
-          detalles: notasCreacion,
-          califX: null,
-          completada: false,
-          sincronizada: false,
-          parcial: 3
-        };
-        esperandoMateriaCreacion = false;
-        agregarMensajeChat("bot", `DETECTADO [${tipo.toUpperCase()}]: <span style="color:${getColorMateria(materiaDetectada)}; font-weight:700;">${materiaDetectada.toUpperCase()}</span>: "${actividad}". INDICA LA FECHA DE ENTREGA O ESCRIBE <strong>CONTINUO SIN FECHA</strong>.`);
-        return;
-      }
-
-      const nueva = {
-        id: Date.now(),
-        tipo,
-        materia: materiaDetectada,
-        actividad,
-        urlClassroom,
-        sinFecha: esSinFecha,
-        fecha: esSinFecha ? "" : fecha,
-        hora: esSinFecha ? "" : hora,
-        puntos,
-        base,
-        detalles: notasCreacion,
-        califX: null,
-        completada: false,
-        sincronizada: false,
-        parcial: 3
-      };
-
-      tareas.push(nueva);
-      guardarLocal();
-      render();
-
-      const infoTiempo = esSinFecha ? "CONTINUO SIN FECHA" : `${formatearFechaLarga(nueva.fecha)} - ${nueva.hora} HRS`;
-      const infoValor = esOrdinal ? "ORDINAL" : `VALOR: ${nueva.puntos}/${nueva.base} PTS // ${esExtra ? '+' : ''}${formatearPorcentaje((nueva.puntos / nueva.base) * 100)}`;
-
-      agregarMensajeChat("bot", `ENTREGA REGISTRADA [${tipo.toUpperCase()}]: <span style="color:${getColorMateria(nueva.materia)}; font-weight:700;">${nueva.materia.toUpperCase()}</span>: "${nueva.actividad}" // ${infoTiempo} // ${infoValor}${urlClassroom ? ' // LINK GUARDADO' : ''}.`);
-    }
-
-    /* =========================================================================
-       BARRAS LIMPIAS CON COLOR NEÓN DE LA MATERIA
-       ========================================================================= */
-
     function generarBloqueBarrasActividad(t) {
       if (t.tipo === 'ordinal') {
-        return `
-          <div class="ordinal-card-box">
-            <span style="font-size:0.8rem; color:#cbd5e1; font-weight:700;">ACTIVIDAD FORMATIVA:</span>
-            <span class="badge-ordinal">ORDINALES</span>
-          </div>
-        `;
+        return `<div class="ordinal-card-box"><span style="font-size:0.8rem; color:#cbd5e1; font-weight:700;">ACTIVIDAD FORMATIVA:</span><span class="badge-ordinal">ORDINALES</span></div>`;
       }
-
       const esExtra = (t.tipo === 'extra');
       const colorMat = getColorMateria(t.materia);
       const puntosX = Number(t.puntos) || 20;
       const baseX = Number(t.base) || 100;
       const porcBaseX = Math.min((puntosX / baseX) * 100, 100);
       const valorEn100 = ((puntosX / baseX) * 100);
-
       const esBase100 = (baseX === 100);
 
       const wrapperClass = esExtra ? "dual-bars-wrapper extra-wrapper" : "dual-bars-wrapper";
@@ -3466,12 +2515,12 @@
       const fillClass = esExtra ? "bar-fill extra-overflow" : "bar-fill";
       const fillStyle = esExtra
         ? `width: ${Math.min(valorEn100, 100)}%;`
-        : `width: ${Math.min(valorEn100, 100)}%; background: linear-gradient(90deg, ${colorMat}99 0%, ${colorMat} 100%); box-shadow: 0 0 8px ${colorMat}88;`;
+        : `width: ${Math.min(valorEn100, 100)}%; background: linear-gradient(90deg, ${colorMat}99 0%, ${colorMat} 100%);`;
       const baseFillStyle = esExtra
         ? `width: ${porcBaseX}%;`
-        : `width: ${porcBaseX}%; background: linear-gradient(90deg, ${colorMat}66 0%, ${colorMat}cc 100%); box-shadow: 0 0 6px ${colorMat}66;`;
+        : `width: ${porcBaseX}%; background: linear-gradient(90deg, ${colorMat}66 0%, ${colorMat}cc 100%);`;
       const pctClass = esExtra ? "pct-extra" : "pct-destacado";
-      const pctStyle = esExtra ? "" : `color: ${colorMat}; text-shadow: 0 0 10px ${colorMat}88;`;
+      const pctStyle = esExtra ? "" : `color: ${colorMat};`;
       const labelTitle = esExtra ? "PORCENTAJE EXTRA" : "PORCENTAJE";
 
       if (esBase100) {
@@ -3482,40 +2531,29 @@
                 <span>${labelTitle}</span>
                 <span class="${pctClass}" style="${pctStyle}">${esExtra ? '+' : ''}${formatearPorcentaje(valorEn100)}</span>
               </div>
-              <div class="bar-container">
-                <div class="${fillClass}" style="${fillStyle}"></div>
-              </div>
-            </div>
-          </div>
-        `;
-      } else {
-        return `
-          <div class="${wrapperClass}" style="${wrapperStyle}">
-            <div class="bar-row-block">
-              <div class="bar-label-sub">
-                <span>BASE DEL PROFESOR</span>
-                <span>${puntosX} / ${baseX} PTS</span>
-              </div>
-              <div class="bar-container">
-                <div class="bar-fill ${esExtra ? 'bar-gold' : ''}" style="${baseFillStyle}"></div>
-              </div>
-            </div>
-
-            <div class="bar-row-block">
-              <div class="bar-label-sub">
-                <span>${labelTitle}</span>
-                <span class="${pctClass}" style="${pctStyle}">${esExtra ? '+' : ''}${formatearPorcentaje(valorEn100)}</span>
-              </div>
-              <div class="bar-container">
-                <div class="${fillClass}" style="${fillStyle}"></div>
-              </div>
+              <div class="bar-container"><div class="${fillClass}" style="${fillStyle}"></div></div>
             </div>
           </div>
         `;
       }
+      return `
+        <div class="${wrapperClass}" style="${wrapperStyle}">
+          <div class="bar-row-block">
+            <div class="bar-label-sub"><span>BASE DEL PROFESOR</span><span>${puntosX} / ${baseX} PTS</span></div>
+            <div class="bar-container"><div class="bar-fill ${esExtra ? 'bar-gold' : ''}" style="${baseFillStyle}"></div></div>
+          </div>
+          <div class="bar-row-block">
+            <div class="bar-label-sub">
+              <span>${labelTitle}</span>
+              <span class="${pctClass}" style="${pctStyle}">${esExtra ? '+' : ''}${formatearPorcentaje(valorEn100)}</span>
+            </div>
+            <div class="bar-container"><div class="${fillClass}" style="${fillStyle}"></div></div>
+          </div>
+        </div>
+      `;
     }
 
-    function renderizarTarjetaCronograma(t) {
+    function renderizarTarjetaScroll(t) {
       const doom = calcularCuentaRegresiva(t.fecha, t.hora);
       const doomClase = doom.zero ? 'countdown-timer zero' : (doom.urgente ? 'countdown-timer urgente' : 'countdown-timer');
       const syncClase = t.sincronizada ? 'sync-ok' : 'sync-pending';
@@ -3525,45 +2563,36 @@
 
       return `
         <div class="card ${syncClase} ${t.completada ? 'completada' : ''}">
-          <div class="card-body-main">
-            <div class="card-top">
-              <span class="materia-tag" style="color:${colorMat}; text-shadow:0 0 8px ${colorMat}66;">${normalizarMateria(t.materia).toUpperCase()}:</span>
-              <span class="actividad-texto">${t.actividad}</span>
-            </div>
-
-            <div class="card-timing">
-              <span class="fecha-destacada" style="color:${colorMat}; text-shadow:0 0 6px ${colorMat}55;">${formatearFechaLarga(t.fecha)}</span>
-              <span class="${doomClase}" data-fecha="${t.fecha}" data-hora="${t.hora || '00:00:00'}">${doom.texto}</span>
-              ${extraTimingBadge}
-            </div>
-
-            ${bloqueVisual}
+          <div class="card-top">
+            <span class="materia-tag" style="color:${colorMat};">${normalizarMateria(t.materia).toUpperCase()}:</span>
+            <span>${t.actividad}</span>
           </div>
-
-          <div>
-            <div class="card-bottom">
-              <div class="card-meta">
-                <span>HORA: ${t.hora || '00:00:00'} HRS</span>
-                ${t.sincronizada ? '<span class="badge badge-sync-ok">AGENDADO</span>' : '<span class="badge badge-sync-pending">PENDIENTE POR AGENDAR</span>'}
-                ${t.completada ? '<span class="badge" style="border: 1px solid #334155; color:#64748b; background:transparent;">ARCHIVADO</span>' : ''}
-              </div>
-              <div class="card-actions">
-                ${t.urlClassroom ? `<button class="btn-32" style="border-color:var(--accent); color:var(--accent);" onclick="abrirClassroom('${t.urlClassroom}')">CLASSROOM ↗</button>` : ''}
-                <button class="btn-32" onclick="toggleDesgloseDetalles(${t.id})">DETALLES ▾</button>
-                <button class="btn-32" onclick="agendarTareaDirecta(${t.id})">CALENDAR</button>
-                <input type="checkbox" class="toggle-crt" ${t.completada ? 'checked' : ''} onclick="alternarTarea(${t.id})" title="Marcar completada / pendiente">
-                <button class="btn-32 btn-32-danger" onclick="eliminarTarea(${t.id}, this)">X</button>
-              </div>
+          <div class="card-timing">
+            <span class="fecha-destacada" style="color:${colorMat};">${formatearFechaLarga(t.fecha)}</span>
+            <span class="${doomClase}" data-fecha="${t.fecha}" data-hora="${t.hora || '00:00:00'}">${doom.texto}</span>
+            ${extraTimingBadge}
+          </div>
+          ${bloqueVisual}
+          <div class="card-bottom">
+            <div class="card-meta">
+              <span>HORA: ${t.hora || '00:00:00'} HRS</span>
+              ${t.sincronizada ? '<span class="badge badge-sync-ok">AGENDADO</span>' : '<span class="badge badge-sync-pending">PENDIENTE POR AGENDAR</span>'}
+              ${t.completada ? '<span class="badge" style="border: 1px solid #334155; color:#64748b;">ARCHIVADO</span>' : ''}
             </div>
-
-            <div id="drawer-detalles-${t.id}" class="card-details-drawer" style="display:none;">
-              <div class="details-top-bar">
-                <span class="details-title-tag">NOTAS DE LA ACTIVIDAD:</span>
-                <button class="btn-32 btn-32-primary" style="font-size:0.75rem; padding:4px 10px;" onclick="abrirEditorManualDirecto(${t.id})">EDITAR</button>
-              </div>
-              <div class="details-text-content">${t.detalles ? t.detalles : '<em>Sin notas registradas. Haz clic en EDITAR para agregar especificaciones o rúbricas.</em>'}</div>
-              ${t.urlClassroom ? `<div style="margin-top:8px;"><a href="${t.urlClassroom}" target="_blank" style="color:var(--accent); font-size:0.8rem; text-decoration:none;">🔗 ENLACE DIRECTO A CLASSROOM</a></div>` : ''}
+            <div class="card-actions">
+              ${t.urlClassroom ? `<button class="btn-ui" style="border-color:var(--accent); color:var(--accent);" onclick="abrirClassroom('${t.urlClassroom}')">CLASSROOM ↗</button>` : ''}
+              <button class="btn-ui" onclick="toggleDesgloseDetalles(${t.id})">DETALLES ▾</button>
+              <button class="btn-ui" onclick="agendarTareaDirecta(${t.id})">CALENDAR</button>
+              <input type="checkbox" class="toggle-crt" ${t.completada ? 'checked' : ''} onclick="alternarTarea(${t.id})" title="Marcar completada / pendiente">
+              <button class="btn-ui btn-ui-danger" onclick="eliminarTarea(${t.id}, this)">X</button>
             </div>
+          </div>
+          <div id="drawer-detalles-${t.id}" class="card-details-drawer" style="display:none;">
+            <div class="details-top-bar">
+              <span class="details-title-tag">NOTAS DE LA ACTIVIDAD:</span>
+              <button class="btn-ui btn-ui-primary" style="font-size:0.75rem; padding:4px 10px;" onclick="abrirEditorManualDirecto(${t.id})">EDITAR</button>
+            </div>
+            <div class="details-text-content">${t.detalles ? t.detalles : '<em>Sin notas registradas.</em>'}</div>
           </div>
         </div>
       `;
@@ -3571,57 +2600,21 @@
 
     function render() {
       const semanaActualKey = obtenerKeySemanaActual();
-
-      // 1. RENDER CRONOGRAMA (SOLO DOS MODOS: CRONOLÓGICO POR SEMANAS O URGENCIA)
       const cronogramaEl = document.getElementById("lista-cronograma");
+
       let ordenadas = tareas
         .filter(t => !t.sinFecha && Boolean(t.fecha))
         .sort((a, b) => new Date(`${a.fecha}T${a.hora || '00:00:00'}`) - new Date(`${b.fecha}T${b.hora || '00:00:00'}`));
-      
-      if (filtroActual === 'activas') {
-        ordenadas = ordenadas.filter(t => !t.completada);
-      } else if (filtroActual === 'completadas') {
-        ordenadas = ordenadas.filter(t => t.completada);
-      }
 
-      if (ordenadas.length) {
-        if (modoCronograma === 'urgencia') {
-          const dosDiasMs = 48 * 60 * 60 * 1000;
-          const gruposUrgencia = [
-            { titulo: 'CRÍTICO // MENOS DE 48 HRS', claseExtra: 'urgencia-critica', tareas: [] },
-            { titulo: 'SEMANA EN CURSO', claseExtra: 'semana-actual', tareas: [] },
-            { titulo: 'PRÓXIMAS SEMANAS', claseExtra: '', tareas: [] }
-          ];
+      if (filtroActual === 'activas') ordenadas = ordenadas.filter(t => !t.completada);
+      else if (filtroActual === 'completadas') ordenadas = ordenadas.filter(t => t.completada);
 
-          ordenadas.forEach(t => {
-            const c = calcularCuentaRegresiva(t.fecha, t.hora);
-            const infoSem = obtenerInfoSemanaMes(t.fecha);
-            if (!c.zero && c.diffMs <= dosDiasMs) {
-              gruposUrgencia[0].tareas.push(t);
-            } else if (infoSem.key === semanaActualKey) {
-              gruposUrgencia[1].tareas.push(t);
-            } else {
-              gruposUrgencia[2].tareas.push(t);
-            }
-          });
-
-          cronogramaEl.innerHTML = gruposUrgencia
-            .filter(g => g.tareas.length > 0)
-            .map(g => `
-              <div class="semana-bloque ${g.claseExtra}">
-                <div class="semana-header">
-                  <span class="semana-titulo">${g.titulo}</span>
-                  <span class="badge-semana-actual">${g.tareas.length} ENTREGA${g.tareas.length > 1 ? 'S' : ''}</span>
-                </div>
-                <div class="tasks-grid">
-                  ${g.tareas.map(t => renderizarTarjetaCronograma(t)).join("")}
-                </div>
-              </div>
-            `).join("");
-        } else {
+      if (modoCronograma === 'timeline') {
+        cronogramaEl.innerHTML = construirLineaDelTiempo(ordenadas);
+      } else {
+        if (ordenadas.length) {
           const gruposSemanales = [];
           const mapaSemanas = {};
-
           ordenadas.forEach(t => {
             const infoSem = obtenerInfoSemanaMes(t.fecha);
             if (!mapaSemanas[infoSem.key]) {
@@ -3640,18 +2633,16 @@
                   <span class="semana-titulo">${grupo.titulo}</span>
                   ${esActual ? '<span class="badge-semana-actual">SEMANA EN CURSO</span>' : ''}
                 </div>
-                <div class="tasks-grid">
-                  ${grupo.tareas.map(t => renderizarTarjetaCronograma(t)).join("")}
-                </div>
+                <div class="tasks-stack">${grupo.tareas.map(t => renderizarTarjetaScroll(t)).join("")}</div>
               </div>
             `;
           }).join("");
+        } else {
+          cronogramaEl.innerHTML = "<p style='color:#ffffff; text-align:center; padding:24px;'>NO HAY ENTREGAS CON FECHA REGISTRADAS</p>";
         }
-      } else {
-        cronogramaEl.innerHTML = "<p style='color:#ffffff; text-align:center; padding:24px;'>NO HAY ENTREGAS CON FECHA REGISTRADAS</p>";
       }
 
-      // 2. RENDER MATERIAS (POR MATERIA CON GRAN BARRA NEÓN + LECTURA LINEAL POR ZOOM)
+      // 2. MATERIAS
       const materiasEl = document.getElementById("lista-materias");
       const materiasConTareas = MATERIAS_OFICIALES.filter(mat =>
         tareas.some(t => normalizarMateria(t.materia).toLowerCase() === mat.toLowerCase()) ||
@@ -3670,25 +2661,20 @@
             return new Date(`${a.fecha}T${a.hora || '00:00:00'}`) - new Date(`${b.fecha}T${b.hora || '00:00:00'}`);
           });
         const colorMat = getColorMateria(mat);
-        
         const extraManualMat = (calificacionesSemestre[mat] && Number(calificacionesSemestre[mat].extraP3)) || 0;
         let puntosBase100 = 0;
         let puntosExtraAct100 = 0;
 
         tareasMat.forEach(curr => {
           if (curr.tipo === 'ordinal') return;
-          const b = curr.base || 100;
-          const val = (curr.puntos / b) * 100;
-          if (curr.tipo === 'extra') {
-            puntosExtraAct100 += val;
-          } else {
-            puntosBase100 += val;
-          }
+          const val = (curr.puntos / (curr.base || 100)) * 100;
+          if (curr.tipo === 'extra') puntosExtraAct100 += val;
+          else puntosBase100 += val;
         });
 
         const totalExtra100 = Number((puntosExtraAct100 + extraManualMat).toFixed(2));
-        const matBarStyle = `background: linear-gradient(90deg, ${colorMat}99 0%, ${colorMat} 100%); box-shadow: 0 0 10px ${colorMat}88;`;
-        const matPctStyle = `color: ${colorMat}; text-shadow: 0 0 10px ${colorMat}88;`;
+        const matBarStyle = `background: linear-gradient(90deg, ${colorMat}99 0%, ${colorMat} 100%);`;
+        const matPctStyle = `color: ${colorMat};`;
 
         let badgeCoberturaHtml = '';
         let textoCoberturaHtml = '';
@@ -3701,130 +2687,57 @@
           const baseFillInsideZonePct = Math.min((puntosBase100 / baseLimit) * 100, 100);
           const extraBarPct = (totalExtra100 / totalScale) * 100;
 
-          badgeCoberturaHtml = `<span class="badge" style="border: 1px solid #c084fc; color:#e9d5ff; background: rgba(168,85,247,0.22); box-shadow: 0 0 10px rgba(168,85,247,0.4);">${formatearPorcentaje(puntosBase100)} + ${formatearPorcentaje(totalExtra100)} EXTRA</span>`;
-          textoCoberturaHtml = `
-            <div style="display:flex; align-items:center; gap:8px;">
-              <strong class="pct-destacado" style="font-size:1.22rem; ${matPctStyle}">${formatearPorcentaje(puntosBase100)}</strong>
-              <strong class="pct-extra" style="font-size:1.22rem;">+ ${formatearPorcentaje(totalExtra100)} EXTRA</strong>
-            </div>
-          `;
-          barraUniversalHtml = `
-            <div class="bar-container" style="height: 15px;">
-              <div class="bar-base-zone" style="width: ${baseZonePct}%;">
-                <div class="bar-fill" style="width: ${baseFillInsideZonePct}%; ${matBarStyle}"></div>
-              </div>
-              <div class="bar-fill extra-overflow" style="width: ${extraBarPct}%;"></div>
-            </div>
-          `;
+          badgeCoberturaHtml = `<span class="badge" style="border: 1px solid #c084fc; color:#e9d5ff; background: rgba(168,85,247,0.22);">${formatearPorcentaje(puntosBase100)} + ${formatearPorcentaje(totalExtra100)} EXTRA</span>`;
+          textoCoberturaHtml = `<div style="display:flex; align-items:center; gap:8px;"><strong class="pct-destacado" style="font-size:1.22rem; ${matPctStyle}">${formatearPorcentaje(puntosBase100)}</strong><strong class="pct-extra" style="font-size:1.22rem;">+ ${formatearPorcentaje(totalExtra100)} EXTRA</strong></div>`;
+          barraUniversalHtml = `<div class="bar-container" style="height: 15px;"><div class="bar-base-zone" style="width: ${baseZonePct}%;"><div class="bar-fill" style="width: ${baseFillInsideZonePct}%; ${matBarStyle}"></div></div><div class="bar-fill extra-overflow" style="width: ${extraBarPct}%;"></div></div>`;
         } else {
           badgeCoberturaHtml = `<span class="badge" style="border: 1px solid ${colorMat}; color:${colorMat}; background: ${colorMat}1a;">${formatearPorcentaje(puntosBase100)}</span>`;
           textoCoberturaHtml = `<span><strong class="pct-destacado" style="font-size:1.22rem; ${matPctStyle}">${formatearPorcentaje(puntosBase100)}</strong></span>`;
-          barraUniversalHtml = `
-            <div class="bar-container" style="height: 15px;">
-              <div class="bar-fill" style="width: ${Math.min(Math.max(puntosBase100, 0), 100)}%; ${matBarStyle}"></div>
-            </div>
-          `;
-        }
-
-        const califs = calificacionesSemestre[mat] || { p1: null, p2: null, extraP3: 0 };
-        const pesos = pesosParciales[mat] || { p1: 33.33, p2: 33.33, p3: 33.33 };
-        const p1Val = califs.p1 !== null && califs.p1 !== undefined ? califs.p1 : "";
-        const p2Val = califs.p2 !== null && califs.p2 !== undefined ? califs.p2 : "";
-        const p3Info = calcularP3Materia(mat);
-        const p3Val = p3Info.puntosAcumulados;
-        const p1Num = parseFloat(p1Val);
-        const p2Num = parseFloat(p2Val);
-
-        const peso1 = valorRealPonderado(pesos.p1);
-        const peso2 = valorRealPonderado(pesos.p2);
-        const peso3 = valorRealPonderado(pesos.p3);
-
-        let sumaPonderada = 0;
-        let pesoAcumulado = 0;
-        if (!isNaN(p1Num)) { sumaPonderada += p1Num * peso1; pesoAcumulado += peso1; }
-        if (!isNaN(p2Num)) { sumaPonderada += p2Num * peso2; pesoAcumulado += peso2; }
-        if (p3Val !== null && p3Val !== undefined) { sumaPonderada += p3Val * peso3; pesoAcumulado += peso3; }
-
-        let saesMateriaBadge = '';
-        if (pesoAcumulado > 0) {
-          const promMateria = sumaPonderada / pesoAcumulado;
-          const saesData = calcularRedondeoSAES(promMateria);
-          saesMateriaBadge = `<span class="badge" style="border:1px solid #ffffff; color:#ffffff; background:#1e293b;">SAES: ${saesData.enteroSAES}</span>`;
+          barraUniversalHtml = `<div class="bar-container" style="height: 15px;"><div class="bar-fill" style="width: ${Math.min(Math.max(puntosBase100, 0), 100)}%; ${matBarStyle}"></div></div>`;
         }
 
         return `
           <div class="materia-bloque" style="border-color: ${colorMat}44;">
             <div class="materia-header">
               <div class="materia-title-row">
-                <span class="materia-titulo" style="color:${colorMat}; text-shadow:0 0 10px ${colorMat}66;">${mat.toUpperCase()}</span>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  ${saesMateriaBadge}
-                  ${badgeCoberturaHtml}
-                </div>
+                <span class="materia-titulo" style="color:${colorMat};">${mat.toUpperCase()}</span>
+                <div>${badgeCoberturaHtml}</div>
               </div>
-              
               <div class="materia-universal-bar">
-                <div class="bar-label-sub">
-                  <span>COBERTURA TOTAL:</span>
-                  ${textoCoberturaHtml}
-                </div>
+                <div class="bar-label-sub"><span>COBERTURA TOTAL:</span>${textoCoberturaHtml}</div>
                 ${barraUniversalHtml}
               </div>
             </div>
-
-            <div class="tasks-grid">
+            <div class="tasks-stack">
               ${tareasMat.map(t => {
                 const esSinFecha = t.sinFecha || !t.fecha;
                 const doom = !esSinFecha ? calcularCuentaRegresiva(t.fecha, t.hora) : null;
                 const doomClase = doom ? (doom.zero ? 'countdown-timer zero' : (doom.urgente ? 'countdown-timer urgente' : 'countdown-timer')) : '';
-                const bloqueMateriaVisual = generarBloqueBarrasActividad(t);
                 const extraTimingBadge = t.tipo === 'extra' ? `<span class="badge-extra">EXTRA</span>` : '';
-
                 const timingHtml = esSinFecha
                   ? `<span class="badge-sin-fecha">CONTINUO SIN FECHA</span>${extraTimingBadge}`
-                  : `<span class="fecha-destacada" style="color:${colorMat};">${formatearFechaLarga(t.fecha)}</span>
-                     <span class="${doomClase}" data-fecha="${t.fecha}" data-hora="${t.hora || '00:00:00'}">${doom.texto}</span>
-                     ${extraTimingBadge}`;
-
-                const horaHtml = esSinFecha
-                  ? `<span>CONTINUO SIN FECHA</span>`
-                  : `<span>HORA: ${t.hora || '00:00:00'} HRS</span>`;
+                  : `<span class="fecha-destacada" style="color:${colorMat};">${formatearFechaLarga(t.fecha)}</span><span class="${doomClase}" data-fecha="${t.fecha}" data-hora="${t.hora || '00:00:00'}">${doom.texto}</span>${extraTimingBadge}`;
 
                 return `
                   <div class="card ${t.completada ? 'completada' : ''}">
-                    <div class="card-body-main">
-                      <div class="card-top">
-                        <span class="actividad-texto" style="font-weight:700; color:#ffffff;">${t.actividad}</span>
+                    <div class="card-top"><span style="font-weight:700;">${t.actividad}</span></div>
+                    <div class="card-timing">${timingHtml}</div>
+                    ${generarBloqueBarrasActividad(t)}
+                    <div class="card-bottom">
+                      <div class="card-meta"><span>${esSinFecha ? 'CONTINUO SIN FECHA' : 'HORA: ' + (t.hora || '00:00:00') + ' HRS'}</span></div>
+                      <div class="card-actions">
+                        ${t.urlClassroom ? `<button class="btn-ui" style="border-color:var(--accent); color:var(--accent);" onclick="abrirClassroom('${t.urlClassroom}')">CLASSROOM ↗</button>` : ''}
+                        <button class="btn-ui" onclick="toggleDesgloseDetalles('mat-${t.id}')">DETALLES ▾</button>
+                        <input type="checkbox" class="toggle-crt" ${t.completada ? 'checked' : ''} onclick="alternarTarea(${t.id})" title="Marcar completada / pendiente">
+                        <button class="btn-ui btn-ui-danger" onclick="eliminarTarea(${t.id}, this)">X</button>
                       </div>
-
-                      <div class="card-timing">
-                        ${timingHtml}
-                      </div>
-
-                      ${bloqueMateriaVisual}
                     </div>
-
-                    <div>
-                      <div class="card-bottom">
-                        <div class="card-meta">
-                          ${horaHtml}
-                        </div>
-                        <div class="card-actions">
-                          ${t.urlClassroom ? `<button class="btn-32" style="border-color:var(--accent); color:var(--accent);" onclick="abrirClassroom('${t.urlClassroom}')">CLASSROOM ↗</button>` : ''}
-                          <button class="btn-32" onclick="toggleDesgloseDetalles('mat-${t.id}')">DETALLES ▾</button>
-                          <input type="checkbox" class="toggle-crt" ${t.completada ? 'checked' : ''} onclick="alternarTarea(${t.id})" title="Marcar completada / pendiente">
-                          <button class="btn-32 btn-32-danger" onclick="eliminarTarea(${t.id}, this)">X</button>
-                        </div>
+                    <div id="drawer-detalles-mat-${t.id}" class="card-details-drawer" style="display:none;">
+                      <div class="details-top-bar">
+                        <span class="details-title-tag">NOTAS DE LA ACTIVIDAD:</span>
+                        <button class="btn-ui btn-ui-primary" style="font-size:0.75rem; padding:4px 10px;" onclick="abrirEditorManualDirecto(${t.id})">EDITAR</button>
                       </div>
-
-                      <div id="drawer-detalles-mat-${t.id}" class="card-details-drawer" style="display:none;">
-                        <div class="details-top-bar">
-                          <span class="details-title-tag">NOTAS DE LA ACTIVIDAD:</span>
-                          <button class="btn-32 btn-32-primary" style="font-size:0.75rem; padding:4px 10px;" onclick="abrirEditorManualDirecto(${t.id})">EDITAR</button>
-                        </div>
-                        <div class="details-text-content">${t.detalles ? t.detalles : '<em>Sin notas registradas.</em>'}</div>
-                        ${t.urlClassroom ? `<div style="margin-top:8px;"><a href="${t.urlClassroom}" target="_blank" style="color:var(--accent); font-size:0.8rem; text-decoration:none;">🔗 ENLACE DIRECTO A CLASSROOM</a></div>` : ''}
-                      </div>
+                      <div class="details-text-content">${t.detalles ? t.detalles : '<em>Sin notas registradas.</em>'}</div>
                     </div>
                   </div>
                 `;
@@ -3834,7 +2747,7 @@
         `;
       }).join("") : "<p style='color:#ffffff; text-align:center; padding:24px;'>NO HAY REGISTROS POR ASIGNATURA</p>";
 
-      // 3. RENDER EVALUACIÓN
+      // 3. EVALUACIÓN Y MATRIZ
       const evalP3El = document.getElementById("lista-evaluacion-p3");
       const matrizBody = document.getElementById("tabla-matriz-body");
 
@@ -3842,166 +2755,58 @@
         const p3Info = calcularP3Materia(mat);
         const tareasP3 = tareas.filter(t => normalizarMateria(t.materia).toLowerCase() === mat.toLowerCase() && (t.parcial === 3 || !t.parcial));
         const colorMat = getColorMateria(mat);
-        const matBarStyle = `background: linear-gradient(90deg, ${colorMat}99 0%, ${colorMat} 100%); box-shadow: 0 0 10px ${colorMat}88;`;
-        const matPctStyle = `color: ${colorMat}; text-shadow: 0 0 10px ${colorMat}88;`;
-
-        const totalConColchon = p3Info.puntosAcumulados + p3Info.colchon;
-        let barraEvalHtml = '';
-        if (p3Info.colchon > 0) {
-          const baseEvalPct = (100 / totalConColchon) * 100;
-          const colchonEvalPct = (p3Info.colchon / totalConColchon) * 100;
-          barraEvalHtml = `
-            <div class="bar-container" style="height:16px; margin-top:6px;">
-              <div class="bar-base-zone" style="width: ${baseEvalPct}%;">
-                <div class="bar-fill" style="width: 100%; ${matBarStyle}"></div>
-              </div>
-              <div class="bar-fill extra-overflow" style="width: ${colchonEvalPct}%;"></div>
-            </div>
-          `;
-        } else {
-          barraEvalHtml = `
-            <div class="bar-container" style="height:16px; margin-top:6px;">
-              <div class="bar-fill" style="width: ${p3Info.puntosAcumulados}%; ${matBarStyle}"></div>
-            </div>
-          `;
-        }
-
-        const progExtraHtml = p3Info.puntosProgramadosExtra > 0
-          ? ` <span style="color:#c084fc; font-weight:700;">+ ${formatearPorcentaje(p3Info.puntosProgramadosExtra)} EXTRA</span>`
-          : '';
+        const matBarStyle = `background: linear-gradient(90deg, ${colorMat}99 0%, ${colorMat} 100%);`;
+        const matPctStyle = `color: ${colorMat};`;
 
         return `
           <div class="eval-materia-card" style="border-color: ${colorMat}44;">
             <div class="eval-materia-header">
               <div class="eval-materia-topline">
-                <span class="materia-tag" style="font-size:1.15rem; color:${colorMat}; text-shadow:0 0 10px ${colorMat}66;">${mat.toUpperCase()}</span>
+                <span class="materia-tag" style="font-size:1.15rem; color:${colorMat};">${mat.toUpperCase()}</span>
                 <div class="eval-grade-display" style="${matPctStyle}">
                   <span>${formatearPorcentaje(p3Info.puntosAcumulados)}</span>
-                  ${p3Info.colchon > 0 ? `<span class="badge" style="border:1px solid #a855f7; color:#c084fc; background:rgba(168,85,247,0.15); text-shadow:none;">+${formatearPorcentaje(p3Info.colchon)} COLCHÓN</span>` : ''}
+                  ${p3Info.colchon > 0 ? `<span class="badge" style="border:1px solid #a855f7; color:#c084fc; background:rgba(168,85,247,0.15);">+${formatearPorcentaje(p3Info.colchon)} COLCHÓN</span>` : ''}
                 </div>
               </div>
-              ${barraEvalHtml}
+              <div class="bar-container" style="height:16px; margin-top:6px;"><div class="bar-fill" style="width: ${p3Info.puntosAcumulados}%; ${matBarStyle}"></div></div>
               <div class="coverage-meta-row">
-                <span>TOTAL PROGRAMADO: <span class="pct-destacado" style="font-size:0.95rem; ${matPctStyle}">${formatearPorcentaje(p3Info.puntosProgramadosBase)}</span>${progExtraHtml}</span>
-                <span>TOTAL EVALUADO: <span class="pct-destacado" style="font-size:0.95rem; ${matPctStyle}">${formatearPorcentaje(p3Info.puntosAcumulados)}</span></span>
+                <span>TOTAL PROGRAMADO: <strong style="${matPctStyle}">${formatearPorcentaje(p3Info.puntosProgramadosBase)}</strong></span>
+                <span>TOTAL EVALUADO: <strong style="${matPctStyle}">${formatearPorcentaje(p3Info.puntosAcumulados)}</strong></span>
               </div>
             </div>
-
             <div class="eval-activities-list">
               ${tareasP3.length ? tareasP3.map(t => {
                 const badgeSinFechaHtml = (t.sinFecha || !t.fecha) ? `<span class="badge-sin-fecha" style="font-size:0.78rem; padding:3px 10px;">CONTINUO SIN FECHA</span>` : '';
-
                 if (t.tipo === 'ordinal') {
-                  return `
-                    <div class="eval-act-card" style="border-left: 3px solid var(--amber);">
-                      <div class="eval-act-header">
-                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                          <strong style="color:#ffffff; font-size:0.95rem;">${t.actividad}</strong>
-                          ${badgeSinFechaHtml}
-                        </div>
-                        <div style="display:flex; align-items:center; gap:10px;">
-                          <span class="badge-ordinal">ORDINALES</span>
-                          <input type="checkbox" class="toggle-crt" ${t.completada ? 'checked' : ''} onclick="alternarTarea(${t.id})" title="Marcar entregada / pendiente">
-                        </div>
-                      </div>
-                      ${t.detalles ? `<div style="font-size:0.8rem; color:#cbd5e1; margin-top:4px;">${t.detalles}</div>` : ''}
-                    </div>
-                  `;
+                  return `<div class="eval-act-card" style="border-left: 3px solid var(--amber);"><div class="eval-act-header"><div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><strong style="font-size:0.95rem;">${t.actividad}</strong>${badgeSinFechaHtml}</div><div style="display:flex; align-items:center; gap:10px;"><span class="badge-ordinal">ORDINALES</span><input type="checkbox" class="toggle-crt" ${t.completada ? 'checked' : ''} onclick="alternarTarea(${t.id})"></div></div></div>`;
                 }
-
                 const esExtra = (t.tipo === 'extra');
                 const puntosX = Number(t.puntos) || 20;
                 const baseX = Number(t.base) || 100;
-                
                 const califVal = (t.califX !== null && t.califX !== undefined) ? t.califX : "";
                 const califNum = parseFloat(califVal);
                 const hasGrade = !isNaN(califNum);
-                
                 const porcRendimientoX = hasGrade ? Math.min((califNum / puntosX) * 100, 100) : 0;
-                const aporteBase100 = hasGrade ? ((califNum / baseX) * 100) : 0;
 
-                const esBase100 = (baseX === 100);
-                const cardExtraStyle = esExtra ? "border-left: 3px solid #a855f7;" : `border-left: 3px solid ${colorMat};`;
-                const wrapperExtraClass = esExtra ? "dual-bars-wrapper extra-wrapper" : "dual-bars-wrapper";
-                const fillExtraClass = esExtra ? "bar-fill extra-overflow" : "bar-fill";
-                const fillEvalStyle = esExtra
-                  ? `width: ${porcRendimientoX}%;`
-                  : `width: ${porcRendimientoX}%; ${matBarStyle}`;
-                const fillEvalAporteStyle = esExtra
-                  ? `width: ${Math.min(aporteBase100, 100)}%;`
-                  : `width: ${Math.min(aporteBase100, 100)}%; ${matBarStyle}`;
-                const baseGoldStyle = esExtra
-                  ? `width: ${porcRendimientoX}%;`
-                  : `width: ${porcRendimientoX}%; background: linear-gradient(90deg, ${colorMat}66 0%, ${colorMat}cc 100%); box-shadow: 0 0 6px ${colorMat}66;`;
-                const pctExtraClass = esExtra ? "pct-extra" : "pct-destacado";
-                const pctEvalStyle = esExtra ? "font-size:1.2rem;" : `font-size:1.2rem; ${matPctStyle}`;
-                const badgeExtraHtml = esExtra ? `<span class="badge-extra" style="font-size:0.78rem; padding:3px 10px;">EXTRA</span>` : "";
-
-                if (esBase100) {
-                  return `
-                    <div class="eval-act-card" style="${cardExtraStyle}">
-                      <div class="eval-act-header">
-                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                          <strong style="color:#ffffff; font-size:0.95rem;">${t.actividad}</strong>
-                          ${badgeExtraHtml}
-                          ${badgeSinFechaHtml}
-                        </div>
-                      </div>
-
-                      <div class="${wrapperExtraClass}" style="background:#090d17;">
-                        <div class="bar-row-block">
-                          <div class="bar-label-sub">
-                            <span>${esExtra ? 'PORCENTAJE EXTRA' : 'PORCENTAJE'}</span>
-                            <div style="display:flex; align-items:center; gap:6px;">
-                              <input type="number" class="input-mini" step="0.1" min="0" max="${puntosX}" value="${califVal}" placeholder="--" onchange="actualizarCalifTarea(${t.id}, this.value)">
-                              <span class="${pctExtraClass}" style="${pctEvalStyle}">/ ${esExtra ? '+' : ''}${formatearPorcentaje(puntosX)}</span>
-                            </div>
-                          </div>
-                          <div class="bar-container">
-                            <div class="${fillExtraClass}" style="${fillEvalStyle}"></div>
+                return `
+                  <div class="eval-act-card" style="border-left: 3px solid ${esExtra ? '#a855f7' : colorMat};">
+                    <div class="eval-act-header">
+                      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><strong style="font-size:0.95rem;">${t.actividad}</strong>${esExtra ? `<span class="badge-extra" style="font-size:0.78rem; padding:3px 10px;">EXTRA</span>` : ''}${badgeSinFechaHtml}</div>
+                    </div>
+                    <div class="${esExtra ? 'dual-bars-wrapper extra-wrapper' : 'dual-bars-wrapper'}" style="background:#090d17;">
+                      <div class="bar-row-block">
+                        <div class="bar-label-sub">
+                          <span>${esExtra ? 'PORCENTAJE EXTRA' : 'PORCENTAJE'}</span>
+                          <div style="display:flex; align-items:center; gap:6px;">
+                            <input type="number" class="input-mini" step="0.1" min="0" max="${puntosX}" value="${califVal}" placeholder="--" onchange="actualizarCalifTarea(${t.id}, this.value)">
+                            <span class="${esExtra ? 'pct-extra' : 'pct-destacado'}" style="${esExtra ? '' : matPctStyle}">/ ${esExtra ? '+' : ''}${formatearPorcentaje(puntosX)}</span>
                           </div>
                         </div>
+                        <div class="bar-container"><div class="${esExtra ? 'bar-fill extra-overflow' : 'bar-fill'}" style="width:${porcRendimientoX}%; ${esExtra ? '' : matBarStyle}"></div></div>
                       </div>
                     </div>
-                  `;
-                } else {
-                  return `
-                    <div class="eval-act-card" style="${cardExtraStyle}">
-                      <div class="eval-act-header">
-                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                          <strong style="color:#ffffff; font-size:0.95rem;">${t.actividad}</strong>
-                          ${badgeExtraHtml}
-                          ${badgeSinFechaHtml}
-                        </div>
-                      </div>
-
-                      <div class="${wrapperExtraClass}" style="background:#090d17;">
-                        <div class="bar-row-block">
-                          <div class="bar-label-sub">
-                            <span>BASE DEL PROFESOR</span>
-                            <div style="display:flex; align-items:center; gap:6px;">
-                              <input type="number" class="input-mini" step="0.1" min="0" max="${puntosX}" value="${califVal}" placeholder="--" onchange="actualizarCalifTarea(${t.id}, this.value)">
-                              <span>/ ${puntosX} PTS</span>
-                            </div>
-                          </div>
-                          <div class="bar-container">
-                            <div class="bar-fill ${esExtra ? 'bar-gold' : ''}" style="${baseGoldStyle}"></div>
-                          </div>
-                        </div>
-
-                        <div class="bar-row-block">
-                          <div class="bar-label-sub">
-                            <span>${esExtra ? 'PORCENTAJE EXTRA' : 'PORCENTAJE'}</span>
-                            <span class="${pctExtraClass}" style="${pctEvalStyle}">${esExtra ? '+' : ''}${formatearPorcentaje(aporteBase100)}</span>
-                          </div>
-                          <div class="bar-container">
-                            <div class="${fillExtraClass}" style="${fillEvalAporteStyle}"></div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  `;
-                }
+                  </div>
+                `;
               }).join("") : "<p style='font-size:0.8rem; color:#64748b;'>Sin actividades registradas para el 3er parcial.</p>"}
             </div>
           </div>
@@ -4015,106 +2820,44 @@
         const califs = calificacionesSemestre[mat] || { p1: null, p2: null, extraP3: 0 };
         const pesos = pesosParciales[mat] || { p1: 33.33, p2: 33.33, p3: 33.33 };
         const colorMat = getColorMateria(mat);
-
         const p1Val = califs.p1 !== null && califs.p1 !== undefined ? califs.p1 : "";
         const p2Val = califs.p2 !== null && califs.p2 !== undefined ? califs.p2 : "";
-        const p3Info = calcularP3Materia(mat);
-        const p3Val = p3Info.puntosAcumulados;
-
+        const p3Val = calcularP3Materia(mat).puntosAcumulados;
         const p1Num = parseFloat(p1Val);
         const p2Num = parseFloat(p2Val);
-
         const peso1 = valorRealPonderado(pesos.p1);
         const peso2 = valorRealPonderado(pesos.p2);
         const peso3 = valorRealPonderado(pesos.p3);
 
         let sumaPonderada = 0;
         let pesoAcumulado = 0;
-
-        if (!isNaN(p1Num)) {
-          sumaPonderada += p1Num * peso1;
-          pesoAcumulado += peso1;
-        }
-        if (!isNaN(p2Num)) {
-          sumaPonderada += p2Num * peso2;
-          pesoAcumulado += peso2;
-        }
-        if (p3Val !== null && p3Val !== undefined) {
-          sumaPonderada += p3Val * peso3;
-          pesoAcumulado += peso3;
-        }
+        if (!isNaN(p1Num)) { sumaPonderada += p1Num * peso1; pesoAcumulado += peso1; }
+        if (!isNaN(p2Num)) { sumaPonderada += p2Num * peso2; pesoAcumulado += peso2; }
+        if (p3Val !== null && p3Val !== undefined) { sumaPonderada += p3Val * peso3; pesoAcumulado += peso3; }
 
         let saesHtml = "--";
-
         if (pesoAcumulado > 0) {
-          const promMateria = sumaPonderada / pesoAcumulado;
-          const saesData = calcularRedondeoSAES(promMateria);
-          
+          const saesData = calcularRedondeoSAES(sumaPonderada / pesoAcumulado);
           sumaEnterosSAES += saesData.enteroSAES;
           materiasEvaluadasCount++;
-
-          saesHtml = `
-            <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
-              <span style="font-size:1.55rem; font-weight:700; color:#ffffff; line-height:1;">
-                ${saesData.enteroSAES}
-              </span>
-              <span style="font-size:0.75rem; color:#94a3b8; font-weight:600; letter-spacing:0.5px;">
-                REAL: ${saesData.prom10.toFixed(1)}
-              </span>
-            </div>
-          `;
+          saesHtml = `<div style="display:flex; flex-direction:column; align-items:center; gap:2px;"><span style="font-size:1.55rem; font-weight:700; line-height:1;">${saesData.enteroSAES}</span><span style="font-size:0.75rem; color:#94a3b8; font-weight:600;">REAL: ${saesData.prom10.toFixed(1)}</span></div>`;
         }
 
         return `
           <tr>
-            <td style="font-weight:700;"><span class="materia-tag" style="color:${colorMat}; text-shadow:0 0 6px ${colorMat}55;">${mat.toUpperCase()}</span></td>
-            
-            <td>
-              <div class="partial-cell-content">
-                <input type="number" class="input-cell" step="1" min="0" value="${p1Val}" placeholder="--" onchange="actualizarNotaParcial('${mat}', 'p1', this.value)">
-                <div class="weight-box" title="Porcentaje del 1er Parcial">
-                  <span class="weight-label">VALOR</span>
-                  <input type="number" class="input-weight" step="0.1" min="1" max="100" value="${formatearPorcentajeNum(pesos.p1)}" onchange="actualizarPesoMateria('${mat}', 'p1', this.value)">
-                  <span class="weight-unit">%</span>
-                </div>
-              </div>
-            </td>
-
-            <td>
-              <div class="partial-cell-content">
-                <input type="number" class="input-cell" step="1" min="0" value="${p2Val}" placeholder="--" onchange="actualizarNotaParcial('${mat}', 'p2', this.value)">
-                <div class="weight-box" title="Porcentaje del 2do Parcial">
-                  <span class="weight-label">VALOR</span>
-                  <input type="number" class="input-weight" step="0.1" min="1" max="100" value="${formatearPorcentajeNum(pesos.p2)}" onchange="actualizarPesoMateria('${mat}', 'p2', this.value)">
-                  <span class="weight-unit">%</span>
-                </div>
-              </div>
-            </td>
-
-            <td>
-              <div class="partial-cell-content">
-                <div class="p3-grade-display" style="color:${colorMat}; text-shadow:0 0 8px ${colorMat}66;">${formatearPorcentaje(p3Val)}</div>
-                <div class="weight-box" title="Porcentaje del 3er Parcial">
-                  <span class="weight-label">VALOR</span>
-                  <input type="number" class="input-weight" step="0.1" min="1" max="100" value="${formatearPorcentajeNum(pesos.p3)}" onchange="actualizarPesoMateria('${mat}', 'p3', this.value)">
-                  <span class="weight-unit">%</span>
-                </div>
-              </div>
-            </td>
-
-            <td style="text-align:center;">
-              ${saesHtml}
-            </td>
+            <td style="font-weight:700;"><span class="materia-tag" style="color:${colorMat};">${mat.toUpperCase()}</span></td>
+            <td><div class="partial-cell-content"><input type="number" class="input-cell" step="1" min="0" value="${p1Val}" placeholder="--" onchange="actualizarNotaParcial('${mat}', 'p1', this.value)"><div class="weight-box"><span class="weight-label">VALOR</span><input type="number" class="input-weight" step="0.1" min="1" max="100" value="${formatearPorcentajeNum(pesos.p1)}" onchange="actualizarPesoMateria('${mat}', 'p1', this.value)"><span class="weight-unit">%</span></div></div></td>
+            <td><div class="partial-cell-content"><input type="number" class="input-cell" step="1" min="0" value="${p2Val}" placeholder="--" onchange="actualizarNotaParcial('${mat}', 'p2', this.value)"><div class="weight-box"><span class="weight-label">VALOR</span><input type="number" class="input-weight" step="0.1" min="1" max="100" value="${formatearPorcentajeNum(pesos.p2)}" onchange="actualizarPesoMateria('${mat}', 'p2', this.value)"><span class="weight-unit">%</span></div></div></td>
+            <td><div class="partial-cell-content"><div class="p3-grade-display" style="color:${colorMat};">${formatearPorcentaje(p3Val)}</div><div class="weight-box"><span class="weight-label">VALOR</span><input type="number" class="input-weight" step="0.1" min="1" max="100" value="${formatearPorcentajeNum(pesos.p3)}" onchange="actualizarPesoMateria('${mat}', 'p3', this.value)"><span class="weight-unit">%</span></div></div></td>
+            <td style="text-align:center;">${saesHtml}</td>
           </tr>
         `;
       }).join("");
 
       const hudNumero = document.getElementById("hud-promedio-general");
       const hudEstado = document.getElementById("hud-estado-academico");
-
       if (materiasEvaluadasCount > 0) {
-        const promGeneralSAES = (sumaEnterosSAES / materiasEvaluadasCount).toFixed(2);
-        hudNumero.innerText = promGeneralSAES;
+        hudNumero.innerText = (sumaEnterosSAES / materiasEvaluadasCount).toFixed(2);
         hudEstado.innerText = `PROMEDIO OFICIAL SAES // SUMA DE ENTEROS: ${sumaEnterosSAES} PTS / ${materiasEvaluadasCount} ASIGNATURAS`;
       } else {
         hudNumero.innerText = "0.00";
