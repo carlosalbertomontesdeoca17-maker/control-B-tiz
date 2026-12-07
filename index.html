@@ -231,7 +231,7 @@
     }
 
     /* =====================================================================
-       LÍNEA DEL TIEMPO HORIZONTAL DESPLAZABLE (+50% ESPACIADO ENTRE FECHAS)
+       LÍNEA DEL TIEMPO PROPORCIONAL POR DÍAS Y CANTIDAD DE TAREAS
        ===================================================================== */
     .timeline-shell {
       background: linear-gradient(180deg, #0d1424 0%, #090e1a 100%);
@@ -273,7 +273,7 @@
       width: 100%;
       overflow-x: auto;
       overflow-y: visible;
-      padding: 28px 32px 26px 32px;
+      padding: 32px 28px 28px 28px;
       -webkit-overflow-scrolling: touch;
       scrollbar-color: #334155 #080d1a;
       scrollbar-width: thin;
@@ -295,14 +295,14 @@
 
     .timeline-track-canvas {
       position: relative;
-      height: 224px;
+      height: 230px;
       will-change: transform;
     }
 
     /* Riel horizontal dividido en tramo transcurrido (gris) y futuro activo */
     .timeline-rail-past {
       position: absolute;
-      top: 106px;
+      top: 110px;
       left: 0;
       height: 5px;
       background: #475569;
@@ -312,7 +312,7 @@
 
     .timeline-rail-future {
       position: absolute;
-      top: 106px;
+      top: 110px;
       height: 5px;
       background: linear-gradient(90deg, #38bdf8 0%, #818cf8 55%, #c084fc 100%);
       box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
@@ -322,7 +322,7 @@
     /* Marcador en tiempo real del momento actual del día */
     .timeline-now-marker {
       position: absolute;
-      top: 38px;
+      top: 40px;
       bottom: 24px;
       width: 2px;
       background: #38bdf8;
@@ -347,10 +347,10 @@
       white-space: nowrap;
     }
 
-    /* Divisores de fecha espaciados (ej. 1 MAR, 11 NOV) */
+    /* Divisores de cada día (sin omitir días) */
     .tl-tick {
       position: absolute;
-      top: 86px;
+      top: 88px;
       transform: translateX(-50%);
       display: flex;
       flex-direction: column;
@@ -363,33 +363,32 @@
       opacity: 0.45;
     }
 
-    .tl-tick-line {
-      width: 1px;
-      height: 20px;
-      background: #334155;
-    }
-
-    .tl-tick.week-tick .tl-tick-line {
-      height: 28px;
-      top: -4px;
+    .tl-tick.has-tasks .tl-tick-line {
+      height: 26px;
+      top: -2px;
       position: relative;
       background: var(--accent);
       width: 2px;
     }
 
+    .tl-tick-line {
+      width: 1px;
+      height: 22px;
+      background: #334155;
+    }
+
     .tl-tick-label {
       margin-top: 10px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: #cbd5e1;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       white-space: nowrap;
     }
 
-    .tl-tick.week-tick .tl-tick-label {
-      margin-top: 4px;
-      color: var(--accent);
-      font-size: 0.8rem;
+    .tl-tick.has-tasks .tl-tick-label {
+      margin-top: 6px;
+      color: #ffffff;
     }
 
     .tl-month-banner {
@@ -406,10 +405,10 @@
       z-index: 3;
     }
 
-    /* Bolitas de tareas escalonadas con amplia separación */
+    /* Bolitas de tareas sobre el día correspondiente */
     .tl-node-wrapper {
       position: absolute;
-      top: 108.5px;
+      top: 112.5px;
       transform: translate(-50%, -50%);
       z-index: 5;
       will-change: transform;
@@ -432,7 +431,7 @@
       font-size: 0.68rem;
       font-weight: 700;
       color: #0b0f19;
-      transition: transform 0.22s var(--smooth-ease), opacity 0.22s ease, filter 0.22s ease;
+      transition: transform 0.22s var(--smooth-ease), opacity 0.22s ease;
       transform: translate3d(0, 0, 0) scale(1);
       will-change: transform;
     }
@@ -460,12 +459,12 @@
       position: absolute;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: #ffffff;
-      background: rgba(11, 15, 25, 0.9);
+      background: rgba(11, 15, 25, 0.92);
       border: 1px solid #263856;
-      padding: 2px 8px;
+      padding: 2px 7px;
       white-space: nowrap;
       pointer-events: none;
     }
@@ -674,7 +673,6 @@
       border-color: #475569;
     }
 
-    /* Recuadros universales intactos */
     .ordinal-card-box {
       background: rgba(245, 158, 11, 0.08);
       border: 1px dashed var(--amber);
@@ -2035,7 +2033,7 @@
     }
 
     /* =====================================================================
-       CONSTRUCTOR DE LÍNEA DEL TIEMPO DESPLAZABLE (+50% ESPACIO ENTRE FECHAS)
+       LÍNEA DEL TIEMPO PROPORCIONAL: CADA DÍA VISIBLE + EXTENSIÓN POR TAREA
        ===================================================================== */
     function construirLineaDelTiempo(items) {
       if (!items.length) {
@@ -2048,104 +2046,138 @@
       const fraccionDiaHoy = (ahora.getTime() - inicioHoy) / MS_POR_DIA;
       const ahoraExactoMs = inicioHoy + fraccionDiaHoy * MS_POR_DIA;
 
+      // Agrupar tareas por clave de día YYYY-MM-DD para calcular el peso proporcional de cada día
+      const tareasPorDia = {};
       const timestamps = items.map(t => {
         const hStr = (t.hora && t.hora.length >= 5) ? (t.hora.length === 5 ? t.hora + ":00" : t.hora) : "00:00:00";
-        return new Date(`${t.fecha}T${hStr}`).getTime();
+        const ts = new Date(`${t.fecha}T${hStr}`).getTime();
+        const fObj = new Date(`${t.fecha}T00:00:00`);
+        const diaKey = `${fObj.getFullYear()}-${String(fObj.getMonth() + 1).padStart(2, '0')}-${String(fObj.getDate()).padStart(2, '0')}`;
+        if (!tareasPorDia[diaKey]) tareasPorDia[diaKey] = [];
+        tareasPorDia[diaKey].push({ tarea: t, ts });
+        return ts;
       });
 
       const minTs = Math.min(ahoraExactoMs, ...timestamps);
       const maxTs = Math.max(ahoraExactoMs, ...timestamps);
 
       const startDayTs = new Date(new Date(minTs).getFullYear(), new Date(minTs).getMonth(), new Date(minTs).getDate()).getTime();
-      const endDayTs = new Date(new Date(maxTs).getFullYear(), new Date(maxTs).getMonth(), new Date(maxTs).getDate()).getTime() + MS_POR_DIA;
+      const endDayTs = new Date(new Date(maxTs).getFullYear(), new Date(maxTs).getMonth(), new Date(maxTs).getDate()).getTime();
 
-      const totalDiasRango = Math.max(1, (endDayTs - startDayTs) / MS_POR_DIA);
-      const VENTANA_MAX_DIAS = 40;
-      const viewportAncho = Math.max(360, (window.innerWidth || 1024) - 96);
+      const totalDiasEnteros = Math.max(0, Math.round((endDayTs - startDayTs) / MS_POR_DIA));
 
-      // +50% de espaciado respecto al anterior (de 46px a 70px mínimos por día)
-      const pxPorDia = Math.max(70, (viewportAncho * 1.5) / VENTANA_MAX_DIAS);
-      const anchoCanvas = Math.max(viewportAncho, Math.ceil(totalDiasRango * pxPorDia) + 120);
+      // Espacio base por día + extensión proporcional por cada tarea en ese día
+      const ANCHO_BASE_DIA = 84;
+      const EXTRA_POR_TAREA = 56;
+      const MARGEN_LATERAL = 36;
 
-      const diaActualRelativo = (ahoraExactoMs - startDayTs) / MS_POR_DIA;
-      const xAhora = Math.max(28, Math.min(anchoCanvas - 28, 36 + diaActualRelativo * pxPorDia));
+      // Construir mapa acumulativo de posiciones X para cada día
+      const diaInicioX = [];
+      const diaAncho = [];
+      let cursorX = MARGEN_LATERAL;
 
-      // Separación mínima entre marcas aumentada en +50% (de 64px a 96px)
-      const minPxEntreTicks = 96;
-      const pasoDias = Math.max(1, Math.ceil(minPxEntreTicks / pxPorDia));
+      for (let d = 0; d <= totalDiasEnteros; d++) {
+        const tsDia = startDayTs + d * MS_POR_DIA;
+        const fObj = new Date(tsDia);
+        const diaKey = `${fObj.getFullYear()}-${String(fObj.getMonth() + 1).padStart(2, '0')}-${String(fObj.getDate()).padStart(2, '0')}`;
+        const cantTareasDia = tareasPorDia[diaKey] ? tareasPorDia[diaKey].length : 0;
+        const anchoEsteDia = ANCHO_BASE_DIA + cantTareasDia * EXTRA_POR_TAREA;
+
+        diaInicioX[d] = cursorX;
+        diaAncho[d] = anchoEsteDia;
+        cursorX += anchoEsteDia;
+      }
+
+      const anchoCanvas = Math.max(360, cursorX + MARGEN_LATERAL);
+
+      function obtenerXPorTimestamp(ts) {
+        const diffDias = (ts - startDayTs) / MS_POR_DIA;
+        if (diffDias <= 0) return MARGEN_LATERAL;
+        if (diffDias >= totalDiasEnteros) {
+          const extraDias = diffDias - totalDiasEnteros;
+          return diaInicioX[totalDiasEnteros] + extraDias * ANCHO_BASE_DIA;
+        }
+        const idx = Math.floor(diffDias);
+        const frac = diffDias - idx;
+        return diaInicioX[idx] + frac * diaAncho[idx];
+      }
+
+      const xAhora = Math.max(MARGEN_LATERAL, Math.min(anchoCanvas - MARGEN_LATERAL, obtenerXPorTimestamp(ahoraExactoMs)));
+
+      // Divisores de CADA DÍA (sin omitir ninguno) con formato corto (ej. 1 MAR, 11 NOV)
       let ticksHtml = "";
       let ultimoMesMostrado = "";
 
-      for (let d = 0; d <= Math.ceil(totalDiasRango); d += pasoDias) {
+      for (let d = 0; d <= totalDiasEnteros; d++) {
         const fechaTick = new Date(startDayTs + d * MS_POR_DIA);
-        const xPos = 36 + d * pxPorDia;
+        const diaKey = `${fechaTick.getFullYear()}-${String(fechaTick.getMonth() + 1).padStart(2, '0')}-${String(fechaTick.getDate()).padStart(2, '0')}`;
+        const tieneTareas = Boolean(tareasPorDia[diaKey] && tareasPorDia[diaKey].length > 0);
+        const xPos = diaInicioX[d] + diaAncho[d] / 2;
         const esPasado = (fechaTick.getTime() + MS_POR_DIA) <= ahoraExactoMs;
-        const esSemana = (d > 0 && d % 7 === 0);
         const etiquetaCorta = formatearDiaMesCorto(fechaTick);
         const mesActualCorto = `${MESES_CORTOS[fechaTick.getMonth()]} ${String(fechaTick.getFullYear()).slice(-2)}`;
 
-        if (mesActualCorto !== ultimoMesMostrado && (d === 0 || fechaTick.getDate() <= pasoDias + 1)) {
+        if (mesActualCorto !== ultimoMesMostrado) {
           ultimoMesMostrado = mesActualCorto;
-          ticksHtml += `<div class="tl-month-banner" style="left:${Math.max(12, xPos - 28)}px;">${mesActualCorto}</div>`;
+          ticksHtml += `<div class="tl-month-banner" style="left:${Math.max(8, diaInicioX[d])}px;">${mesActualCorto}</div>`;
         }
 
         ticksHtml += `
-          <div class="tl-tick ${esPasado ? 'past-tick' : ''} ${esSemana ? 'week-tick' : ''}" style="left:${xPos}px;">
+          <div class="tl-tick ${esPasado ? 'past-tick' : ''} ${tieneTareas ? 'has-tasks' : ''}" style="left:${xPos}px;">
             <div class="tl-tick-line"></div>
             <span class="tl-tick-label">${etiquetaCorta}</span>
           </div>
         `;
       }
 
-      // Bolitas de tareas alternando arriba/abajo con umbral +50% (114px)
-      let ultimaXNodo = -999;
-      let alternadorTier = false;
+      // Bolitas repartidas proporcionalmente dentro del ancho de su día
+      const nodosHtml = [];
+      for (let d = 0; d <= totalDiasEnteros; d++) {
+        const fechaTick = new Date(startDayTs + d * MS_POR_DIA);
+        const diaKey = `${fechaTick.getFullYear()}-${String(fechaTick.getMonth() + 1).padStart(2, '0')}-${String(fechaTick.getDate()).padStart(2, '0')}`;
+        const listaDia = tareasPorDia[diaKey];
+        if (!listaDia || !listaDia.length) continue;
 
-      const nodosHtml = items.map(t => {
-        const hStr = (t.hora && t.hora.length >= 5) ? (t.hora.length === 5 ? t.hora + ":00" : t.hora) : "00:00:00";
-        const tsTarea = new Date(`${t.fecha}T${hStr}`).getTime();
-        const diaRel = (tsTarea - startDayTs) / MS_POR_DIA;
-        const xNodo = Math.max(36, Math.min(anchoCanvas - 36, 36 + diaRel * pxPorDia));
+        listaDia.sort((a, b) => a.ts - b.ts);
 
-        if (Math.abs(xNodo - ultimaXNodo) < 114) {
-          alternadorTier = !alternadorTier;
-        } else {
-          alternadorTier = false;
-        }
-        ultimaXNodo = xNodo;
+        listaDia.forEach((entry, idxEnDia) => {
+          const t = entry.tarea;
+          const tsTarea = entry.ts;
+          const proporcionEnDia = (idxEnDia + 0.5) / listaDia.length;
+          const xNodo = diaInicioX[d] + proporcionEnDia * diaAncho[d];
 
-        const tierClass = alternadorTier ? "tier-bottom" : "tier-top";
-        const yaPaso = tsTarea < ahoraExactoMs;
-        const colorMat = getColorMateria(t.materia);
-        const colorBolita = t.tipo === 'extra' ? '#c084fc' : colorMat;
-        const fechaObjTarea = new Date(`${t.fecha}T00:00:00`);
-        const etiquetaBolita = formatearDiaMesCorto(fechaObjTarea);
+          const tierClass = (idxEnDia % 2 === 1) ? "tier-bottom" : "tier-top";
+          const yaPaso = tsTarea < ahoraExactoMs;
+          const colorMat = getColorMateria(t.materia);
+          const colorBolita = t.tipo === 'extra' ? '#c084fc' : colorMat;
+          const etiquetaBolita = formatearDiaMesCorto(new Date(`${t.fecha}T00:00:00`));
 
-        let claseBolita = "tl-ball";
-        if (t.completada) claseBolita += " done-ball";
-        else if (yaPaso) claseBolita += " past-ball";
+          let claseBolita = "tl-ball";
+          if (t.completada) claseBolita += " done-ball";
+          else if (yaPaso) claseBolita += " past-ball";
 
-        const activeClass = (tareaActivaPopoverId === t.id) ? "active-node" : "";
+          const activeClass = (tareaActivaPopoverId === t.id) ? "active-node" : "";
 
-        return `
-          <div class="tl-node-wrapper ${tierClass} ${activeClass}" style="left:${xNodo}px;"
-               onmouseenter="mostrarPopoverTarea(${t.id}, true)"
-               onmouseleave="programarOcultarPopover()">
-            <button type="button" class="${claseBolita}"
-                    style="background:${colorBolita};"
-                    onclick="mostrarPopoverTarea(${t.id}, false)"
-                    title="${t.materia.toUpperCase()}: ${t.actividad} (${etiquetaBolita})">
-            </button>
-            <span class="tl-mini-date" style="color:${yaPaso ? '#94a3b8' : '#ffffff'};">${etiquetaBolita}</span>
-          </div>
-        `;
-      }).join("");
+          nodosHtml.push(`
+            <div class="tl-node-wrapper ${tierClass} ${activeClass}" style="left:${xNodo}px;"
+                 onmouseenter="mostrarPopoverTarea(${t.id}, true)"
+                 onmouseleave="programarOcultarPopover()">
+              <button type="button" class="${claseBolita}"
+                      style="background:${colorBolita};"
+                      onclick="mostrarPopoverTarea(${t.id}, false)"
+                      title="${t.materia.toUpperCase()}: ${t.actividad} (${etiquetaBolita})">
+              </button>
+              <span class="tl-mini-date" style="color:${yaPaso ? '#94a3b8' : '#ffffff'};">${etiquetaBolita}</span>
+            </div>
+          `);
+        });
+      }
 
       return `
         <div class="timeline-shell">
           <div class="timeline-topbar">
             <span class="timeline-clock-pill" id="tl-clock-display">${obtenerMomentoDelDiaTexto(ahora)}</span>
-            <span class="timeline-legend-hint">DESLIZA EN HORIZONTAL · PASADO EN GRIS · PASA EL CURSOR O TOCA UNA BOLITA</span>
+            <span class="timeline-legend-hint">ESPACIO PROPORCIONAL POR DÍA Y TAREA · PASADO EN GRIS · PASA O TOCA UNA BOLITA</span>
           </div>
           <div class="timeline-scroll-viewport" id="tl-scroll-viewport">
             <div class="timeline-track-canvas" style="width:${anchoCanvas}px;">
@@ -2155,7 +2187,7 @@
                 <span class="timeline-now-tag">AHORA</span>
               </div>
               ${ticksHtml}
-              ${nodosHtml}
+              ${nodosHtml.join("")}
             </div>
           </div>
         </div>
