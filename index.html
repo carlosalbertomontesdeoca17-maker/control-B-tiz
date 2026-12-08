@@ -231,7 +231,7 @@
     }
 
     /* =====================================================================
-       LÍNEA DEL TIEMPO PROPORCIONAL POR DÍAS Y CANTIDAD DE TAREAS
+       RECUADRO DE LÍNEA DEL TIEMPO CON ZOOM LOCAL DE CURSOR
        ===================================================================== */
     .timeline-shell {
       background: linear-gradient(180deg, #0d1424 0%, #090e1a 100%);
@@ -262,6 +262,23 @@
       letter-spacing: 1px;
     }
 
+    .timeline-zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #070c16;
+      border: 1px solid #243658;
+      padding: 4px 8px;
+    }
+
+    .timeline-zoom-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fbbf24;
+      min-width: 44px;
+      text-align: center;
+    }
+
     .timeline-legend-hint {
       font-size: 0.78rem;
       color: #94a3b8;
@@ -273,11 +290,16 @@
       width: 100%;
       overflow-x: auto;
       overflow-y: visible;
-      padding: 32px 28px 28px 28px;
+      padding: 26px 24px 26px 24px;
       -webkit-overflow-scrolling: touch;
       scrollbar-color: #334155 #080d1a;
       scrollbar-width: thin;
       position: relative;
+      cursor: grab;
+    }
+
+    .timeline-scroll-viewport:active {
+      cursor: grabbing;
     }
 
     .timeline-scroll-viewport::-webkit-scrollbar {
@@ -295,106 +317,103 @@
 
     .timeline-track-canvas {
       position: relative;
-      height: 230px;
-      will-change: transform;
+      height: 248px;
+      transition: width 0.22s var(--smooth-ease);
+      will-change: width;
     }
 
-    /* Riel horizontal dividido en tramo transcurrido (gris) y futuro activo */
-    .timeline-rail-past {
+    /* Tramos horizontales de día (de inicio a fin de cada día, sin líneas divisorias confusas) */
+    .tl-day-span {
       position: absolute;
-      top: 110px;
-      left: 0;
-      height: 5px;
+      top: 118px;
+      height: 8px;
+      z-index: 2;
+      transition: left 0.22s var(--smooth-ease), width 0.22s var(--smooth-ease);
+    }
+
+    .tl-day-span.span-past {
       background: #475569;
-      opacity: 0.65;
-      z-index: 1;
+      opacity: 0.55;
     }
 
-    .timeline-rail-future {
-      position: absolute;
-      top: 110px;
-      height: 5px;
-      background: linear-gradient(90deg, #38bdf8 0%, #818cf8 55%, #c084fc 100%);
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
-      z-index: 1;
+    .tl-day-span.span-active {
+      background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
     }
 
-    /* Marcador en tiempo real del momento actual del día */
-    .timeline-now-marker {
+    .tl-day-span.span-with-tasks.span-active {
+      background: linear-gradient(90deg, #0ea5e9 0%, #818cf8 100%);
+      box-shadow: 0 0 12px rgba(129, 140, 248, 0.45);
+    }
+
+    .tl-day-span-cap-start,
+    .tl-day-span-cap-end {
       position: absolute;
-      top: 40px;
-      bottom: 24px;
+      top: -4px;
       width: 2px;
-      background: #38bdf8;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
-      z-index: 4;
-      pointer-events: none;
-      transform: translateX(-1px);
+      height: 16px;
+      background: rgba(255, 255, 255, 0.45);
     }
 
-    .timeline-now-tag {
+    .tl-day-span-cap-start {
+      left: 0;
+    }
+
+    .tl-day-span-cap-end {
+      right: 0;
+    }
+
+    .tl-day-caption-below {
       position: absolute;
-      top: -24px;
+      top: 134px;
       left: 50%;
       transform: translateX(-50%);
-      background: #0284c7;
-      color: #ffffff;
-      border: 1px solid #7dd3fc;
-      padding: 2px 8px;
-      font-size: 0.7rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      letter-spacing: 0.8px;
+      color: #e2e8f0;
+      letter-spacing: 0.5px;
       white-space: nowrap;
+      pointer-events: none;
     }
 
-    /* Divisores de cada día (sin omitir días) */
-    .tl-tick {
+    .tl-day-span.span-past .tl-day-caption-below {
+      color: #64748b;
+    }
+
+    /* Categorías del día y horas visibles al acercar el zoom */
+    .tl-phase-band {
       position: absolute;
-      top: 88px;
-      transform: translateX(-50%);
+      top: 76px;
+      height: 22px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.4);
       display: flex;
-      flex-direction: column;
       align-items: center;
+      justify-content: center;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.8px;
+      white-space: nowrap;
       pointer-events: none;
       z-index: 2;
     }
 
-    .tl-tick.past-tick {
-      opacity: 0.45;
-    }
-
-    .tl-tick.has-tasks .tl-tick-line {
-      height: 26px;
-      top: -2px;
-      position: relative;
-      background: var(--accent);
-      width: 2px;
-    }
-
-    .tl-tick-line {
-      width: 1px;
-      height: 22px;
-      background: #334155;
-    }
-
-    .tl-tick-label {
-      margin-top: 10px;
-      font-size: 0.76rem;
+    .tl-hour-mark {
+      position: absolute;
+      top: 98px;
+      transform: translateX(-50%);
+      font-size: 0.64rem;
       font-weight: 700;
       color: #cbd5e1;
-      letter-spacing: 0.5px;
       white-space: nowrap;
-    }
-
-    .tl-tick.has-tasks .tl-tick-label {
-      margin-top: 6px;
-      color: #ffffff;
+      pointer-events: none;
+      z-index: 2;
     }
 
     .tl-month-banner {
       position: absolute;
-      top: 2px;
-      font-size: 0.76rem;
+      top: 0px;
+      font-size: 0.75rem;
       font-weight: 700;
       color: #f8fafc;
       background: #131d33;
@@ -405,33 +424,60 @@
       z-index: 3;
     }
 
-    /* Bolitas de tareas sobre el día correspondiente */
+    /* Marcador en tiempo real del momento actual del día */
+    .timeline-now-marker {
+      position: absolute;
+      top: 34px;
+      bottom: 22px;
+      width: 2px;
+      background: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+      z-index: 6;
+      pointer-events: none;
+      transform: translateX(-1px);
+      transition: left 0.22s var(--smooth-ease);
+    }
+
+    .timeline-now-tag {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0284c7;
+      color: #ffffff;
+      border: 1px solid #7dd3fc;
+      padding: 2px 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      white-space: nowrap;
+    }
+
+    /* Bolitas de tareas sobre su tramo horizontal */
     .tl-node-wrapper {
       position: absolute;
-      top: 112.5px;
+      top: 122px;
       transform: translate(-50%, -50%);
-      z-index: 5;
-      will-change: transform;
+      z-index: 7;
+      transition: left 0.22s var(--smooth-ease);
+      will-change: left, transform;
     }
 
     .tl-node-wrapper:hover,
     .tl-node-wrapper.active-node {
-      z-index: 30;
+      z-index: 35;
     }
 
     .tl-ball {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       border: 2px solid #ffffff;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: #0b0f19;
-      transition: transform 0.22s var(--smooth-ease), opacity 0.22s ease;
+      transition: transform 0.2s var(--smooth-ease), opacity 0.2s ease;
       transform: translate3d(0, 0, 0) scale(1);
       will-change: transform;
     }
@@ -444,37 +490,28 @@
     .tl-ball.past-ball {
       background: #64748b !important;
       border-color: #94a3b8 !important;
-      color: #e2e8f0;
       opacity: 0.7;
     }
 
     .tl-ball.done-ball {
       background: #334155 !important;
       border-color: #64748b !important;
-      color: #94a3b8;
       opacity: 0.45;
     }
 
-    .tl-mini-date {
+    .tl-mini-label {
       position: absolute;
+      bottom: 30px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       color: #ffffff;
       background: rgba(11, 15, 25, 0.92);
-      border: 1px solid #263856;
+      border: 1px solid #2a3e62;
       padding: 2px 7px;
       white-space: nowrap;
       pointer-events: none;
-    }
-
-    .tl-node-wrapper.tier-top .tl-mini-date {
-      bottom: 34px;
-    }
-
-    .tl-node-wrapper.tier-bottom .tl-mini-date {
-      top: 34px;
     }
 
     /* Ventana emergente de alta nitidez al pasar cursor o tocar bolita */
@@ -544,7 +581,7 @@
     }
 
     /* =====================================================================
-       MODO SCROLL SEMANAL (UNA COLUMNA LIMPIA, FECHA CON MES, NEÓN POR MATERIA)
+       MODO SCROLL SEMANAL
        ===================================================================== */
     .semana-bloque {
       margin-bottom: 24px;
@@ -1718,6 +1755,10 @@
     let modoCronograma = localStorage.getItem("modo_crono_amadeus") || 'timeline';
     if (!['timeline', 'scroll'].includes(modoCronograma)) modoCronograma = 'timeline';
 
+    // Multiplicador de zoom local solo para el recuadro de la Línea del Tiempo (1.0 = base, hasta 4.5 = detalle de horas)
+    let timelineZoom = parseFloat(localStorage.getItem("tl_zoom_amadeus"));
+    if (isNaN(timelineZoom) || timelineZoom < 1.0 || timelineZoom > 4.5) timelineZoom = 1.0;
+
     let tareaActivaPopoverId = null;
     let hidePopoverTimeout = null;
 
@@ -1830,6 +1871,45 @@
       const btn = document.getElementById("btn-modo-crono");
       if (btn) {
         btn.innerText = (modoCronograma === 'timeline') ? 'VISTA: LÍNEA DEL TIEMPO' : 'VISTA: SCROLL';
+      }
+    }
+
+    function ajustarZoomTimeline(delta, anclaXEnViewport = null) {
+      const viewport = document.getElementById("tl-scroll-viewport");
+      const anteriorZoom = timelineZoom;
+      const nuevoZoom = Math.min(Math.max(Number((timelineZoom + delta).toFixed(2)), 1.0), 4.5);
+      if (nuevoZoom === anteriorZoom) return;
+
+      const scrollPrev = viewport ? viewport.scrollLeft : 0;
+      const anchorLocal = (anclaXEnViewport !== null && viewport)
+        ? (scrollPrev + anclaXEnViewport)
+        : (scrollPrev + (viewport ? viewport.clientWidth * 0.5 : 0));
+
+      timelineZoom = nuevoZoom;
+      localStorage.setItem("tl_zoom_amadeus", String(timelineZoom));
+      render();
+
+      const viewportActual = document.getElementById("tl-scroll-viewport");
+      if (viewportActual) {
+        const ratio = timelineZoom / anteriorZoom;
+        const nuevoAnchor = anchorLocal * ratio;
+        viewportActual.scrollLeft = Math.max(0, nuevoAnchor - (anclaXEnViewport !== null ? anclaXEnViewport : viewportActual.clientWidth * 0.5));
+      }
+    }
+
+    function resetearZoomTimeline() {
+      timelineZoom = 1.0;
+      localStorage.setItem("tl_zoom_amadeus", "1");
+      render();
+    }
+
+    function manejarRuedaEnTimeline(e) {
+      if (!e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        const rect = e.currentTarget.getBoundingClientRect();
+        const xCursorEnCaja = e.clientX - rect.left;
+        const paso = e.deltaY < 0 ? 0.35 : -0.35;
+        ajustarZoomTimeline(paso, xCursorEnCaja);
       }
     }
 
@@ -2033,7 +2113,7 @@
     }
 
     /* =====================================================================
-       LÍNEA DEL TIEMPO PROPORCIONAL: CADA DÍA VISIBLE + EXTENSIÓN POR TAREA
+       LÍNEA DEL TIEMPO: TRAMOS DE DÍA + ZOOM LOCAL CON CATEGORÍAS Y HORAS
        ===================================================================== */
     function construirLineaDelTiempo(items) {
       if (!items.length) {
@@ -2046,7 +2126,6 @@
       const fraccionDiaHoy = (ahora.getTime() - inicioHoy) / MS_POR_DIA;
       const ahoraExactoMs = inicioHoy + fraccionDiaHoy * MS_POR_DIA;
 
-      // Agrupar tareas por clave de día YYYY-MM-DD para calcular el peso proporcional de cada día
       const tareasPorDia = {};
       const timestamps = items.map(t => {
         const hStr = (t.hora && t.hora.length >= 5) ? (t.hora.length === 5 ? t.hora + ":00" : t.hora) : "00:00:00";
@@ -2066,12 +2145,11 @@
 
       const totalDiasEnteros = Math.max(0, Math.round((endDayTs - startDayTs) / MS_POR_DIA));
 
-      // Espacio base por día + extensión proporcional por cada tarea en ese día
-      const ANCHO_BASE_DIA = 84;
-      const EXTRA_POR_TAREA = 56;
-      const MARGEN_LATERAL = 36;
+      // Ancho de cada día proporcional a sus tareas y al zoom local de la línea del tiempo
+      const ANCHO_BASE_DIA = 92 * timelineZoom;
+      const EXTRA_POR_TAREA = 54 * timelineZoom;
+      const MARGEN_LATERAL = 28;
 
-      // Construir mapa acumulativo de posiciones X para cada día
       const diaInicioX = [];
       const diaAncho = [];
       let cursorX = MARGEN_LATERAL;
@@ -2104,36 +2182,71 @@
 
       const xAhora = Math.max(MARGEN_LATERAL, Math.min(anchoCanvas - MARGEN_LATERAL, obtenerXPorTimestamp(ahoraExactoMs)));
 
-      // Divisores de CADA DÍA (sin omitir ninguno) con formato corto (ej. 1 MAR, 11 NOV)
-      let ticksHtml = "";
+      // Tramos horizontales por día (de inicio a fin del día con etiqueta debajo) + franjas y horas al hacer zoom in
+      let spansHtml = "";
       let ultimoMesMostrado = "";
 
+      const mostrarCategoriasDia = timelineZoom >= 1.5;
+      const mostrarHoras = timelineZoom >= 2.2;
+      const pasoHoras = timelineZoom >= 3.2 ? 3 : 6;
+
+      const fasesDia = [
+        { nombre: "MADRUGADA", inicioH: 0, finH: 6 },
+        { nombre: "MAÑANA", inicioH: 6, finH: 12 },
+        { nombre: "TARDE", inicioH: 12, finH: 19 },
+        { nombre: "NOCHE", inicioH: 19, finH: 24 }
+      ];
+
       for (let d = 0; d <= totalDiasEnteros; d++) {
-        const fechaTick = new Date(startDayTs + d * MS_POR_DIA);
+        const tsDia = startDayTs + d * MS_POR_DIA;
+        const fechaTick = new Date(tsDia);
         const diaKey = `${fechaTick.getFullYear()}-${String(fechaTick.getMonth() + 1).padStart(2, '0')}-${String(fechaTick.getDate()).padStart(2, '0')}`;
         const tieneTareas = Boolean(tareasPorDia[diaKey] && tareasPorDia[diaKey].length > 0);
-        const xPos = diaInicioX[d] + diaAncho[d] / 2;
-        const esPasado = (fechaTick.getTime() + MS_POR_DIA) <= ahoraExactoMs;
-        const etiquetaCorta = formatearDiaMesCorto(fechaTick);
+        const xIni = diaInicioX[d];
+        const wDia = diaAncho[d];
+        const esPasado = (tsDia + MS_POR_DIA) <= ahoraExactoMs;
+        const etiquetaDia = formatearDiaMesCorto(fechaTick);
         const mesActualCorto = `${MESES_CORTOS[fechaTick.getMonth()]} ${String(fechaTick.getFullYear()).slice(-2)}`;
 
         if (mesActualCorto !== ultimoMesMostrado) {
           ultimoMesMostrado = mesActualCorto;
-          ticksHtml += `<div class="tl-month-banner" style="left:${Math.max(8, diaInicioX[d])}px;">${mesActualCorto}</div>`;
+          spansHtml += `<div class="tl-month-banner" style="left:${Math.max(8, xIni)}px;">${mesActualCorto}</div>`;
         }
 
-        ticksHtml += `
-          <div class="tl-tick ${esPasado ? 'past-tick' : ''} ${tieneTareas ? 'has-tasks' : ''}" style="left:${xPos}px;">
-            <div class="tl-tick-line"></div>
-            <span class="tl-tick-label">${etiquetaCorta}</span>
+        const claseEstado = esPasado ? "span-past" : "span-active";
+        const claseTareas = tieneTareas ? "span-with-tasks" : "";
+
+        spansHtml += `
+          <div class="tl-day-span ${claseEstado} ${claseTareas}" style="left:${xIni}px; width:${Math.max(12, wDia - 4)}px;">
+            <span class="tl-day-span-cap-start"></span>
+            <span class="tl-day-span-cap-end"></span>
+            <span class="tl-day-caption-below">${etiquetaDia}</span>
           </div>
         `;
+
+        if (mostrarCategoriasDia && wDia >= 150) {
+          fasesDia.forEach(fase => {
+            const pIni = fase.inicioH / 24;
+            const pFin = fase.finH / 24;
+            const xFase = xIni + pIni * wDia;
+            const wFase = (pFin - pIni) * wDia;
+            spansHtml += `<div class="tl-phase-band" style="left:${xFase}px; width:${Math.max(18, wFase - 2)}px;">${fase.nombre}</div>`;
+          });
+        }
+
+        if (mostrarHoras && wDia >= 220) {
+          for (let h = 0; h < 24; h += pasoHoras) {
+            const xHora = xIni + (h / 24) * wDia;
+            spansHtml += `<span class="tl-hour-mark" style="left:${xHora}px;">${String(h).padStart(2, '0')}:00</span>`;
+          }
+        }
       }
 
-      // Bolitas repartidas proporcionalmente dentro del ancho de su día
+      // Bolitas posicionadas según su hora exacta dentro del tramo del día
       const nodosHtml = [];
       for (let d = 0; d <= totalDiasEnteros; d++) {
-        const fechaTick = new Date(startDayTs + d * MS_POR_DIA);
+        const tsDia = startDayTs + d * MS_POR_DIA;
+        const fechaTick = new Date(tsDia);
         const diaKey = `${fechaTick.getFullYear()}-${String(fechaTick.getMonth() + 1).padStart(2, '0')}-${String(fechaTick.getDate()).padStart(2, '0')}`;
         const listaDia = tareasPorDia[diaKey];
         if (!listaDia || !listaDia.length) continue;
@@ -2143,14 +2256,24 @@
         listaDia.forEach((entry, idxEnDia) => {
           const t = entry.tarea;
           const tsTarea = entry.ts;
-          const proporcionEnDia = (idxEnDia + 0.5) / listaDia.length;
-          const xNodo = diaInicioX[d] + proporcionEnDia * diaAncho[d];
+          const fracEnDia = Math.min(Math.max((tsTarea - tsDia) / MS_POR_DIA, 0.08), 0.92);
+          let xNodo = diaInicioX[d] + fracEnDia * diaAncho[d];
+
+          if (idxEnDia > 0) {
+            const prevEntry = listaDia[idxEnDia - 1];
+            const prevFrac = Math.min(Math.max((prevEntry.ts - tsDia) / MS_POR_DIA, 0.08), 0.92);
+            const prevX = diaInicioX[d] + prevFrac * diaAncho[d];
+            if (Math.abs(xNodo - prevX) < 34) {
+              xNodo = Math.min(diaInicioX[d] + diaAncho[d] - 14, prevX + 36);
+            }
+          }
 
           const tierClass = (idxEnDia % 2 === 1) ? "tier-bottom" : "tier-top";
           const yaPaso = tsTarea < ahoraExactoMs;
           const colorMat = getColorMateria(t.materia);
           const colorBolita = t.tipo === 'extra' ? '#c084fc' : colorMat;
-          const etiquetaBolita = formatearDiaMesCorto(new Date(`${t.fecha}T00:00:00`));
+          const horaCorta = (t.hora || "00:00:00").slice(0, 5);
+          const etiquetaBolita = mostrarHoras ? `${horaCorta} · ${t.actividad.slice(0, 14)}` : t.actividad.slice(0, 16);
 
           let claseBolita = "tl-ball";
           if (t.completada) claseBolita += " done-ball";
@@ -2165,9 +2288,9 @@
               <button type="button" class="${claseBolita}"
                       style="background:${colorBolita};"
                       onclick="mostrarPopoverTarea(${t.id}, false)"
-                      title="${t.materia.toUpperCase()}: ${t.actividad} (${etiquetaBolita})">
+                      title="${t.materia.toUpperCase()}: ${t.actividad} (${horaCorta})">
               </button>
-              <span class="tl-mini-date" style="color:${yaPaso ? '#94a3b8' : '#ffffff'};">${etiquetaBolita}</span>
+              <span class="tl-mini-label">${etiquetaBolita}</span>
             </div>
           `);
         });
@@ -2177,16 +2300,19 @@
         <div class="timeline-shell">
           <div class="timeline-topbar">
             <span class="timeline-clock-pill" id="tl-clock-display">${obtenerMomentoDelDiaTexto(ahora)}</span>
-            <span class="timeline-legend-hint">ESPACIO PROPORCIONAL POR DÍA Y TAREA · PASADO EN GRIS · PASA O TOCA UNA BOLITA</span>
+            <div class="timeline-zoom-controls">
+              <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(-0.35)" title="Alejar">−</button>
+              <button type="button" class="timeline-zoom-label" style="background:none; border:none;" onclick="resetearZoomTimeline()" title="Restablecer zoom">${Math.round(timelineZoom * 100)}%</button>
+              <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(0.35)" title="Acercar para ver franjas y horas">+</button>
+            </div>
+            <span class="timeline-legend-hint">RUEDA SOBRE LA LÍNEA PARA ZOOM IN/OUT · TRAMOS POR DÍA · PASADO EN GRIS</span>
           </div>
-          <div class="timeline-scroll-viewport" id="tl-scroll-viewport">
+          <div class="timeline-scroll-viewport" id="tl-scroll-viewport" onwheel="manejarRuedaEnTimeline(event)">
             <div class="timeline-track-canvas" style="width:${anchoCanvas}px;">
-              <div class="timeline-rail-past" style="width:${xAhora}px;"></div>
-              <div class="timeline-rail-future" style="left:${xAhora}px; width:${Math.max(0, anchoCanvas - xAhora)}px;"></div>
+              ${spansHtml}
               <div class="timeline-now-marker" style="left:${xAhora}px;">
                 <span class="timeline-now-tag">AHORA</span>
               </div>
-              ${ticksHtml}
               ${nodosHtml.join("")}
             </div>
           </div>
@@ -2405,12 +2531,6 @@
       }
       actualizarBotonModo();
       inicializarFirebase();
-    });
-
-    window.addEventListener("resize", () => {
-      if (modoCronograma === 'timeline' && document.getElementById("vista-cronograma")?.classList.contains("active")) {
-        render();
-      }
     });
 
     async function insertarEventoGoogle(t) {
