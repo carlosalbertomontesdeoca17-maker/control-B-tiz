@@ -228,7 +228,7 @@
     }
 
     /* =====================================================================
-       RECUADRO DE LÍNEA DEL TIEMPO CON ZOOM LOCAL AL CURSOR Y TRAMOS NEÓN
+       RECUADRO DE LÍNEA DEL TIEMPO CON SEPARACIÓN NOTORIA ENTRE DÍAS Y 24 HRS
        ===================================================================== */
     .timeline-shell {
       background: linear-gradient(180deg, #0d1424 0%, #090e1a 100%);
@@ -272,7 +272,7 @@
       font-size: 0.76rem;
       font-weight: 700;
       color: #fbbf24;
-      min-width: 44px;
+      min-width: 48px;
       text-align: center;
       cursor: pointer;
     }
@@ -316,56 +316,58 @@
 
     .timeline-track-canvas {
       position: relative;
-      height: 196px;
+      height: 188px;
       min-width: 100%;
     }
 
+    /* Riel guía sutil de fondo entre días separados */
     .timeline-base-rail {
       position: absolute;
-      top: 104px;
+      top: 101px;
       left: 0;
       right: 0;
-      height: 4px;
-      background: #1a263e;
+      height: 2px;
+      background: rgba(51, 65, 85, 0.45);
       z-index: 1;
     }
 
+    /* Tramos individuales por día con separación física notoria y topes neón */
     .tl-day-segment {
       position: absolute;
-      top: 102px;
-      height: 8px;
+      top: 97px;
+      height: 10px;
       z-index: 2;
       box-sizing: border-box;
-      border-left: 2px solid #7dd3fc;
-      border-right: 2px solid #7dd3fc;
-      background: linear-gradient(90deg, rgba(14, 165, 233, 0.35) 0%, rgba(56, 189, 248, 0.85) 50%, rgba(14, 165, 233, 0.35) 100%);
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.45), inset 0 0 4px rgba(255, 255, 255, 0.35);
+      border-left: 3px solid #7dd3fc;
+      border-right: 3px solid #7dd3fc;
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.42) 0%, rgba(56, 189, 248, 0.9) 50%, rgba(14, 165, 233, 0.42) 100%);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.5), inset 0 0 4px rgba(255, 255, 255, 0.35);
     }
 
     .tl-day-segment.seg-has-tasks {
-      border-left: 2px solid #e879f9;
-      border-right: 2px solid #e879f9;
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.55) 0%, rgba(192, 132, 252, 0.92) 50%, rgba(56, 189, 248, 0.55) 100%);
-      box-shadow: 0 0 14px rgba(192, 132, 252, 0.6), inset 0 0 5px rgba(255, 255, 255, 0.45);
+      border-left: 3px solid #f0abfc;
+      border-right: 3px solid #f0abfc;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.6) 0%, rgba(192, 132, 252, 0.95) 50%, rgba(56, 189, 248, 0.6) 100%);
+      box-shadow: 0 0 15px rgba(192, 132, 252, 0.65), inset 0 0 5px rgba(255, 255, 255, 0.45);
     }
 
     .tl-day-segment.seg-past {
-      border-left: 2px solid #64748b;
-      border-right: 2px solid #64748b;
+      border-left: 3px solid #64748b;
+      border-right: 3px solid #64748b;
       background: #334155;
       box-shadow: none;
-      opacity: 0.62;
+      opacity: 0.65;
     }
 
     .tl-day-label-under {
       position: absolute;
-      top: 16px;
+      top: 19px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: #f8fafc;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.7px;
       white-space: nowrap;
       pointer-events: none;
       text-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
@@ -376,34 +378,40 @@
       text-shadow: none;
     }
 
-    .tl-phase-band {
+    /* Marcas de las 24 horas al hacer zoom in */
+    .tl-hour-tick {
       position: absolute;
-      top: 56px;
-      height: 20px;
-      border-left: 1px dashed rgba(148, 163, 184, 0.28);
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.35);
+      top: 68px;
+      transform: translateX(-50%);
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      font-size: 0.64rem;
-      font-weight: 700;
-      color: #94a3b8;
-      letter-spacing: 0.8px;
-      white-space: nowrap;
       pointer-events: none;
-      z-index: 2;
+      z-index: 3;
     }
 
-    .tl-hour-mark {
-      position: absolute;
-      top: 78px;
-      transform: translateX(-50%);
-      font-size: 0.64rem;
+    .tl-hour-label {
+      font-size: 0.65rem;
       font-weight: 700;
       color: #cbd5e1;
+      letter-spacing: 0.4px;
       white-space: nowrap;
-      pointer-events: none;
-      z-index: 2;
+      margin-bottom: 3px;
+    }
+
+    .tl-hour-stem {
+      width: 1px;
+      height: 11px;
+      background: rgba(148, 163, 184, 0.55);
+    }
+
+    .tl-hour-tick.major-hour .tl-hour-label {
+      color: var(--accent);
+    }
+
+    .tl-hour-tick.major-hour .tl-hour-stem {
+      height: 14px;
+      background: var(--accent);
     }
 
     .tl-month-banner {
@@ -449,7 +457,7 @@
 
     .tl-node-wrapper {
       position: absolute;
-      top: 106px;
+      top: 102px;
       transform: translate(-50%, -50%);
       z-index: 8;
     }
@@ -1770,8 +1778,11 @@
     let modoCronograma = localStorage.getItem("modo_crono_amadeus") || 'timeline';
     if (!['timeline', 'scroll'].includes(modoCronograma)) modoCronograma = 'timeline';
 
+    // Rango de zoom local exclusivo del recuadro (0.65 zoom out hasta 7.5 para ver las 24 horas)
+    const TL_ZOOM_MIN = 0.65;
+    const TL_ZOOM_MAX = 7.5;
     let timelineZoom = parseFloat(localStorage.getItem("tl_zoom_amadeus"));
-    if (isNaN(timelineZoom) || timelineZoom < 1.0 || timelineZoom > 4.5) timelineZoom = 1.0;
+    if (isNaN(timelineZoom) || timelineZoom < TL_ZOOM_MIN || timelineZoom > TL_ZOOM_MAX) timelineZoom = 1.0;
 
     let tareaActivaPopoverId = null;
     let hidePopoverTimeout = null;
@@ -1896,7 +1907,7 @@
     function aplicarZoomDirectoTimeline(objetivoZoom, anclaXEnViewport = null) {
       const viewport = document.getElementById("tl-scroll-viewport");
       const anteriorZoom = timelineZoom;
-      const nuevoZoom = Math.min(Math.max(Number(objetivoZoom.toFixed(2)), 1.0), 4.5);
+      const nuevoZoom = Math.min(Math.max(Number(objetivoZoom.toFixed(2)), TL_ZOOM_MIN), TL_ZOOM_MAX);
       if (nuevoZoom === anteriorZoom) return;
 
       const scrollPrev = viewport ? viewport.scrollLeft : 0;
@@ -1932,7 +1943,7 @@
         e.preventDefault();
         const rect = viewport.getBoundingClientRect();
         const xCursorEnCaja = e.clientX - rect.left;
-        const paso = e.deltaY < 0 ? 0.35 : -0.35;
+        const paso = e.deltaY < 0 ? 0.45 : -0.45;
         ajustarZoomTimeline(paso, xCursorEnCaja);
       }, { passive: false });
 
@@ -2145,13 +2156,9 @@
     }, 30000);
 
     function obtenerMomentoDelDiaTexto(ahora = new Date()) {
-      const h = ahora.getHours();
+      const h = String(ahora.getHours()).padStart(2, '0');
       const m = String(ahora.getMinutes()).padStart(2, '0');
-      let fase = "MADRUGADA";
-      if (h >= 6 && h < 12) fase = "MAÑANA";
-      else if (h >= 12 && h < 19) fase = "TARDE";
-      else if (h >= 19) fase = "NOCHE";
-      return `${formatearDiaMesCorto(ahora)} · ${h}:${m} (${fase})`;
+      return `${formatearDiaMesCorto(ahora)} · ${h}:${m} HRS`;
     }
 
     function actualizarRelojTimeline() {
@@ -2160,7 +2167,7 @@
     }
 
     /* =====================================================================
-       LÍNEA DEL TIEMPO: TRAMOS EN NEÓN DENTRO DEL RIEL Y BOLITAS SIN LETRAS
+       LÍNEA DEL TIEMPO: DÍAS CLARAMENTE SEPARADOS + ESCALA HASTA 24 HORAS
        ===================================================================== */
     function construirLineaDelTiempo(items) {
       const MS_POR_DIA = 1000 * 60 * 60 * 24;
@@ -2193,9 +2200,11 @@
 
       const totalDiasEnteros = Math.min(365, Math.max(0, Math.round((endDayTs - startDayTs) / MS_POR_DIA)));
 
-      const ANCHO_BASE_DIA = 96 * timelineZoom;
+      // Separación física notoria entre días (14 px de brecha visual entre cada segmento)
+      const BRECHA_ENTRE_DIAS = 14;
+      const ANCHO_BASE_DIA = 112 * timelineZoom;
       const EXTRA_POR_TAREA = 56 * timelineZoom;
-      const MARGEN_LATERAL = 24;
+      const MARGEN_LATERAL = 28;
 
       const diaInicioX = [];
       const diaAncho = [];
@@ -2210,17 +2219,16 @@
 
         diaInicioX[d] = cursorX;
         diaAncho[d] = anchoEsteDia;
-        cursorX += anchoEsteDia;
+        cursorX += anchoEsteDia + BRECHA_ENTRE_DIAS;
       }
 
-      const anchoCanvas = Math.max(360, Math.round(cursorX + MARGEN_LATERAL));
+      const anchoCanvas = Math.max(360, Math.round(cursorX - BRECHA_ENTRE_DIAS + MARGEN_LATERAL));
 
       function obtenerXPorTimestamp(ts) {
         const diffDias = (ts - startDayTs) / MS_POR_DIA;
         if (diffDias <= 0) return MARGEN_LATERAL;
-        if (diffDias >= totalDiasEnteros) {
-          const extraDias = diffDias - totalDiasEnteros;
-          return diaInicioX[totalDiasEnteros] + extraDias * ANCHO_BASE_DIA;
+        if (diffDias >= totalDiasEnteros + 1) {
+          return diaInicioX[totalDiasEnteros] + diaAncho[totalDiasEnteros];
         }
         const idx = Math.floor(diffDias);
         const frac = diffDias - idx;
@@ -2232,16 +2240,12 @@
       let segmentsHtml = "";
       let ultimoMesMostrado = "";
 
-      const mostrarCategoriasDia = timelineZoom >= 1.55;
-      const mostrarHoras = timelineZoom >= 2.25;
-      const pasoHoras = timelineZoom >= 3.25 ? 3 : 6;
-
-      const fasesDia = [
-        { nombre: "MADRUGADA", inicioH: 0, finH: 6 },
-        { nombre: "MAÑANA", inicioH: 6, finH: 12 },
-        { nombre: "TARDE", inicioH: 12, finH: 19 },
-        { nombre: "NOCHE", inicioH: 19, finH: 24 }
-      ];
+      // Escala progresiva de horas según el nivel de zoom (hasta mostrar las 24 horas completas)
+      let pasoHoras = null;
+      if (timelineZoom >= 5.2) pasoHoras = 1;       // 24 horas: 00, 01, 02 ... 23
+      else if (timelineZoom >= 3.4) pasoHoras = 2;  // cada 2 horas
+      else if (timelineZoom >= 2.2) pasoHoras = 4;  // cada 4 horas
+      else if (timelineZoom >= 1.5) pasoHoras = 6;  // cada 6 horas
 
       for (let d = 0; d <= totalDiasEnteros; d++) {
         const tsDia = startDayTs + d * MS_POR_DIA;
@@ -2263,25 +2267,22 @@
         const claseTareas = tieneTareas ? "seg-has-tasks" : "";
 
         segmentsHtml += `
-          <div class="tl-day-segment ${clasePast} ${claseTareas}" style="left:${xIni}px; width:${Math.max(16, wDia - 2)}px;">
+          <div class="tl-day-segment ${clasePast} ${claseTareas}" style="left:${xIni}px; width:${Math.max(24, wDia)}px;">
             <span class="tl-day-label-under">${etiquetaDia}</span>
           </div>
         `;
 
-        if (mostrarCategoriasDia && wDia >= 150) {
-          fasesDia.forEach(fase => {
-            const pIni = fase.inicioH / 24;
-            const pFin = fase.finH / 24;
-            const xFase = xIni + pIni * wDia;
-            const wFase = (pFin - pIni) * wDia;
-            segmentsHtml += `<div class="tl-phase-band" style="left:${xFase}px; width:${Math.max(18, wFase - 2)}px;">${fase.nombre}</div>`;
-          });
-        }
-
-        if (mostrarHoras && wDia >= 220) {
+        if (pasoHoras !== null && wDia >= 150) {
           for (let h = 0; h < 24; h += pasoHoras) {
             const xHora = xIni + (h / 24) * wDia;
-            segmentsHtml += `<span class="tl-hour-mark" style="left:${xHora}px;">${String(h).padStart(2, '0')}:00</span>`;
+            const esHoraClave = (h % 6 === 0);
+            const textoHora = pasoHoras === 1 ? `${String(h).padStart(2, '0')}h` : `${String(h).padStart(2, '0')}:00`;
+            segmentsHtml += `
+              <div class="tl-hour-tick ${esHoraClave ? 'major-hour' : ''}" style="left:${xHora}px;">
+                <span class="tl-hour-label">${textoHora}</span>
+                <span class="tl-hour-stem"></span>
+              </div>
+            `;
           }
         }
       }
@@ -2299,12 +2300,12 @@
         listaDia.forEach((entry, idxEnDia) => {
           const t = entry.tarea;
           const tsTarea = entry.ts;
-          const fracEnDia = Math.min(Math.max((tsTarea - tsDia) / MS_POR_DIA, 0.12), 0.88);
+          const fracEnDia = Math.min(Math.max((tsTarea - tsDia) / MS_POR_DIA, 0.08), 0.92);
           let xNodo = diaInicioX[d] + fracEnDia * diaAncho[d];
 
           if (idxEnDia > 0) {
             const prevEntry = listaDia[idxEnDia - 1];
-            const prevFrac = Math.min(Math.max((prevEntry.ts - tsDia) / MS_POR_DIA, 0.12), 0.88);
+            const prevFrac = Math.min(Math.max((prevEntry.ts - tsDia) / MS_POR_DIA, 0.08), 0.92);
             const prevX = diaInicioX[d] + prevFrac * diaAncho[d];
             if (Math.abs(xNodo - prevX) < 32) {
               xNodo = Math.min(diaInicioX[d] + diaAncho[d] - 14, prevX + 34);
@@ -2340,11 +2341,11 @@
           <div class="timeline-topbar">
             <span class="timeline-clock-pill" id="tl-clock-display">${obtenerMomentoDelDiaTexto(ahora)}</span>
             <div class="timeline-zoom-controls">
-              <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(-0.35)" title="Alejar zoom en la línea">−</button>
+              <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(-0.55)" title="Alejar zoom">−</button>
               <button type="button" class="timeline-zoom-label" style="background:none; border:none;" onclick="resetearZoomTimeline()" title="Restablecer zoom 100%">${Math.round(timelineZoom * 100)}%</button>
-              <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(0.35)" title="Acercar zoom para ver franjas y horas">+</button>
+              <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(0.55)" title="Acercar zoom hasta ver las 24 horas">+</button>
             </div>
-            <span class="timeline-legend-hint">ZOOM CON EL CURSOR SOBRE LA LÍNEA · PASA O TOCA UNA BOLITA</span>
+            <span class="timeline-legend-hint">ZOOM CON EL CURSOR SOBRE LA LÍNEA HASTA 24 HRS · PASA O TOCA UNA BOLITA</span>
           </div>
           <div class="timeline-scroll-viewport" id="tl-scroll-viewport">
             <div class="timeline-track-canvas" style="width:${anchoCanvas}px;">
