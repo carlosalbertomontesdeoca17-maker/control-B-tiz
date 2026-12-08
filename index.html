@@ -231,14 +231,15 @@
     }
 
     /* =====================================================================
-       RECUADRO DE LÍNEA DEL TIEMPO CON ZOOM LOCAL DE CURSOR
+       RECUADRO DE LÍNEA DEL TIEMPO CON ZOOM LOCAL AL CURSOR Y TRAMOS NEÓN
        ===================================================================== */
     .timeline-shell {
       background: linear-gradient(180deg, #0d1424 0%, #090e1a 100%);
       border: 1px solid #223454;
-      padding: 20px 18px 24px 18px;
+      padding: 18px 18px 22px 18px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
       position: relative;
+      contain: layout paint;
     }
 
     .timeline-topbar {
@@ -247,8 +248,8 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
       border-bottom: 1px solid #1b2a44;
     }
 
@@ -277,10 +278,11 @@
       color: #fbbf24;
       min-width: 44px;
       text-align: center;
+      cursor: pointer;
     }
 
     .timeline-legend-hint {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: #94a3b8;
       font-weight: 600;
       letter-spacing: 0.5px;
@@ -289,13 +291,14 @@
     .timeline-scroll-viewport {
       width: 100%;
       overflow-x: auto;
-      overflow-y: visible;
-      padding: 26px 24px 26px 24px;
+      overflow-y: hidden;
+      padding: 18px 20px 18px 20px;
       -webkit-overflow-scrolling: touch;
       scrollbar-color: #334155 #080d1a;
       scrollbar-width: thin;
       position: relative;
       cursor: grab;
+      overscroll-behavior: contain;
     }
 
     .timeline-scroll-viewport:active {
@@ -317,79 +320,80 @@
 
     .timeline-track-canvas {
       position: relative;
-      height: 248px;
-      transition: width 0.22s var(--smooth-ease);
+      height: 196px;
       will-change: width;
     }
 
-    /* Tramos horizontales de día (de inicio a fin de cada día, sin líneas divisorias confusas) */
-    .tl-day-span {
+    /* Riel continuo base */
+    .timeline-base-rail {
       position: absolute;
-      top: 118px;
+      top: 104px;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: #1a263e;
+      z-index: 1;
+    }
+
+    /* Tramos remarcados en neón dentro de la misma línea para delimitar cada día */
+    .tl-day-segment {
+      position: absolute;
+      top: 102px;
       height: 8px;
       z-index: 2;
-      transition: left 0.22s var(--smooth-ease), width 0.22s var(--smooth-ease);
+      box-sizing: border-box;
+      border-left: 2px solid #7dd3fc;
+      border-right: 2px solid #7dd3fc;
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.35) 0%, rgba(56, 189, 248, 0.85) 50%, rgba(14, 165, 233, 0.35) 100%);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.45), inset 0 0 4px rgba(255, 255, 255, 0.35);
     }
 
-    .tl-day-span.span-past {
-      background: #475569;
-      opacity: 0.55;
+    .tl-day-segment.seg-has-tasks {
+      border-left: 2px solid #e879f9;
+      border-right: 2px solid #e879f9;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.55) 0%, rgba(192, 132, 252, 0.92) 50%, rgba(56, 189, 248, 0.55) 100%);
+      box-shadow: 0 0 14px rgba(192, 132, 252, 0.6), inset 0 0 5px rgba(255, 255, 255, 0.45);
     }
 
-    .tl-day-span.span-active {
-      background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+    .tl-day-segment.seg-past {
+      border-left: 2px solid #64748b;
+      border-right: 2px solid #64748b;
+      background: #334155;
+      box-shadow: none;
+      opacity: 0.62;
     }
 
-    .tl-day-span.span-with-tasks.span-active {
-      background: linear-gradient(90deg, #0ea5e9 0%, #818cf8 100%);
-      box-shadow: 0 0 12px rgba(129, 140, 248, 0.45);
-    }
-
-    .tl-day-span-cap-start,
-    .tl-day-span-cap-end {
+    /* Etiqueta del día centrada justo debajo de su tramo de la línea */
+    .tl-day-label-under {
       position: absolute;
-      top: -4px;
-      width: 2px;
-      height: 16px;
-      background: rgba(255, 255, 255, 0.45);
-    }
-
-    .tl-day-span-cap-start {
-      left: 0;
-    }
-
-    .tl-day-span-cap-end {
-      right: 0;
-    }
-
-    .tl-day-caption-below {
-      position: absolute;
-      top: 134px;
+      top: 118px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      color: #e2e8f0;
-      letter-spacing: 0.5px;
+      color: #f8fafc;
+      letter-spacing: 0.6px;
       white-space: nowrap;
       pointer-events: none;
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
     }
 
-    .tl-day-span.span-past .tl-day-caption-below {
+    .tl-day-segment.seg-past .tl-day-label-under {
       color: #64748b;
+      text-shadow: none;
     }
 
-    /* Categorías del día y horas visibles al acercar el zoom */
+    /* Categorías del día y horas que aparecen al hacer zoom in dentro del recuadro */
     .tl-phase-band {
       position: absolute;
-      top: 76px;
-      height: 22px;
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.4);
+      top: 56px;
+      height: 20px;
+      border-left: 1px dashed rgba(148, 163, 184, 0.28);
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       font-weight: 700;
       color: #94a3b8;
       letter-spacing: 0.8px;
@@ -400,7 +404,7 @@
 
     .tl-hour-mark {
       position: absolute;
-      top: 98px;
+      top: 78px;
       transform: translateX(-50%);
       font-size: 0.64rem;
       font-weight: 700;
@@ -412,8 +416,8 @@
 
     .tl-month-banner {
       position: absolute;
-      top: 0px;
-      font-size: 0.75rem;
+      top: 4px;
+      font-size: 0.74rem;
       font-weight: 700;
       color: #f8fafc;
       background: #131d33;
@@ -427,15 +431,14 @@
     /* Marcador en tiempo real del momento actual del día */
     .timeline-now-marker {
       position: absolute;
-      top: 34px;
-      bottom: 22px;
+      top: 32px;
+      bottom: 24px;
       width: 2px;
       background: #38bdf8;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
       z-index: 6;
       pointer-events: none;
       transform: translateX(-1px);
-      transition: left 0.22s var(--smooth-ease);
     }
 
     .timeline-now-tag {
@@ -453,14 +456,13 @@
       white-space: nowrap;
     }
 
-    /* Bolitas de tareas sobre su tramo horizontal */
+    /* Bolitas puras sin letras ni etiquetas encima */
     .tl-node-wrapper {
       position: absolute;
-      top: 122px;
+      top: 106px;
       transform: translate(-50%, -50%);
-      z-index: 7;
-      transition: left 0.22s var(--smooth-ease);
-      will-change: left, transform;
+      z-index: 8;
+      will-change: transform;
     }
 
     .tl-node-wrapper:hover,
@@ -474,9 +476,8 @@
       border-radius: 50%;
       border: 2px solid #ffffff;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: block;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
       transition: transform 0.2s var(--smooth-ease), opacity 0.2s ease;
       transform: translate3d(0, 0, 0) scale(1);
       will-change: transform;
@@ -484,34 +485,21 @@
 
     .tl-node-wrapper:hover .tl-ball,
     .tl-node-wrapper.active-node .tl-ball {
-      transform: translate3d(0, 0, 0) scale(1.32);
+      transform: translate3d(0, 0, 0) scale(1.36);
     }
 
     .tl-ball.past-ball {
       background: #64748b !important;
       border-color: #94a3b8 !important;
-      opacity: 0.7;
+      box-shadow: none;
+      opacity: 0.72;
     }
 
     .tl-ball.done-ball {
       background: #334155 !important;
       border-color: #64748b !important;
+      box-shadow: none;
       opacity: 0.45;
-    }
-
-    .tl-mini-label {
-      position: absolute;
-      bottom: 30px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #ffffff;
-      background: rgba(11, 15, 25, 0.92);
-      border: 1px solid #2a3e62;
-      padding: 2px 7px;
-      white-space: nowrap;
-      pointer-events: none;
     }
 
     /* Ventana emergente de alta nitidez al pasar cursor o tocar bolita */
@@ -527,8 +515,8 @@
       border: 2px solid var(--accent);
       padding: 16px 18px;
       z-index: 9500;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.82);
-      transition: opacity 0.22s var(--smooth-ease), transform 0.26s var(--smooth-ease);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+      transition: opacity 0.2s var(--smooth-ease), transform 0.24s var(--smooth-ease);
       will-change: transform, opacity;
     }
 
@@ -1755,12 +1743,14 @@
     let modoCronograma = localStorage.getItem("modo_crono_amadeus") || 'timeline';
     if (!['timeline', 'scroll'].includes(modoCronograma)) modoCronograma = 'timeline';
 
-    // Multiplicador de zoom local solo para el recuadro de la Línea del Tiempo (1.0 = base, hasta 4.5 = detalle de horas)
+    // Zoom local exclusivo del recuadro de la Línea del Tiempo (1.0 a 4.5)
     let timelineZoom = parseFloat(localStorage.getItem("tl_zoom_amadeus"));
     if (isNaN(timelineZoom) || timelineZoom < 1.0 || timelineZoom > 4.5) timelineZoom = 1.0;
 
     let tareaActivaPopoverId = null;
     let hidePopoverTimeout = null;
+    let pinchStartDist = null;
+    let pinchStartZoom = 1.0;
 
     function guardarLocal(origenRemoto = false) {
       localStorage.setItem("tareas_workstation", JSON.stringify(tareas));
@@ -1874,10 +1864,13 @@
       }
     }
 
-    function ajustarZoomTimeline(delta, anclaXEnViewport = null) {
+    /* =====================================================================
+       ZOOM LOCAL AL CURSOR EXCLUSIVO PARA EL RECUADRO DE LA LÍNEA DEL TIEMPO
+       ===================================================================== */
+    function aplicarZoomDirectoTimeline(objetivoZoom, anclaXEnViewport = null) {
       const viewport = document.getElementById("tl-scroll-viewport");
       const anteriorZoom = timelineZoom;
-      const nuevoZoom = Math.min(Math.max(Number((timelineZoom + delta).toFixed(2)), 1.0), 4.5);
+      const nuevoZoom = Math.min(Math.max(Number(objetivoZoom.toFixed(2)), 1.0), 4.5);
       if (nuevoZoom === anteriorZoom) return;
 
       const scrollPrev = viewport ? viewport.scrollLeft : 0;
@@ -1897,20 +1890,48 @@
       }
     }
 
+    function ajustarZoomTimeline(delta, anclaXEnViewport = null) {
+      aplicarZoomDirectoTimeline(timelineZoom + delta, anclaXEnViewport);
+    }
+
     function resetearZoomTimeline() {
-      timelineZoom = 1.0;
-      localStorage.setItem("tl_zoom_amadeus", "1");
-      render();
+      aplicarZoomDirectoTimeline(1.0, null);
     }
 
     function manejarRuedaEnTimeline(e) {
-      if (!e.ctrlKey && !e.altKey) {
-        e.preventDefault();
-        const rect = e.currentTarget.getBoundingClientRect();
-        const xCursorEnCaja = e.clientX - rect.left;
-        const paso = e.deltaY < 0 ? 0.35 : -0.35;
-        ajustarZoomTimeline(paso, xCursorEnCaja);
+      e.preventDefault();
+      e.stopPropagation();
+      const rect = e.currentTarget.getBoundingClientRect();
+      const xCursorEnCaja = e.clientX - rect.left;
+      const paso = e.deltaY < 0 ? 0.35 : -0.35;
+      ajustarZoomTimeline(paso, xCursorEnCaja);
+    }
+
+    function iniciarPinchTimeline(e) {
+      if (e.touches && e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        pinchStartDist = Math.hypot(dx, dy);
+        pinchStartZoom = timelineZoom;
       }
+    }
+
+    function moverPinchTimeline(e) {
+      if (e.touches && e.touches.length === 2 && pinchStartDist) {
+        e.preventDefault();
+        e.stopPropagation();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const distActual = Math.hypot(dx, dy);
+        const factor = distActual / pinchStartDist;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const centroX = ((e.touches[0].clientX + e.touches[1].clientX) * 0.5) - rect.left;
+        aplicarZoomDirectoTimeline(pinchStartZoom * factor, centroX);
+      }
+    }
+
+    function terminarPinchTimeline() {
+      pinchStartDist = null;
     }
 
     function alternarCamposPonderacion(tipo) {
@@ -2113,7 +2134,7 @@
     }
 
     /* =====================================================================
-       LÍNEA DEL TIEMPO: TRAMOS DE DÍA + ZOOM LOCAL CON CATEGORÍAS Y HORAS
+       LÍNEA DEL TIEMPO: TRAMOS EN NEÓN DENTRO DEL RIEL Y BOLITAS SIN LETRAS
        ===================================================================== */
     function construirLineaDelTiempo(items) {
       if (!items.length) {
@@ -2145,10 +2166,9 @@
 
       const totalDiasEnteros = Math.max(0, Math.round((endDayTs - startDayTs) / MS_POR_DIA));
 
-      // Ancho de cada día proporcional a sus tareas y al zoom local de la línea del tiempo
-      const ANCHO_BASE_DIA = 92 * timelineZoom;
-      const EXTRA_POR_TAREA = 54 * timelineZoom;
-      const MARGEN_LATERAL = 28;
+      const ANCHO_BASE_DIA = 96 * timelineZoom;
+      const EXTRA_POR_TAREA = 56 * timelineZoom;
+      const MARGEN_LATERAL = 24;
 
       const diaInicioX = [];
       const diaAncho = [];
@@ -2182,13 +2202,12 @@
 
       const xAhora = Math.max(MARGEN_LATERAL, Math.min(anchoCanvas - MARGEN_LATERAL, obtenerXPorTimestamp(ahoraExactoMs)));
 
-      // Tramos horizontales por día (de inicio a fin del día con etiqueta debajo) + franjas y horas al hacer zoom in
-      let spansHtml = "";
+      let segmentsHtml = "";
       let ultimoMesMostrado = "";
 
-      const mostrarCategoriasDia = timelineZoom >= 1.5;
-      const mostrarHoras = timelineZoom >= 2.2;
-      const pasoHoras = timelineZoom >= 3.2 ? 3 : 6;
+      const mostrarCategoriasDia = timelineZoom >= 1.55;
+      const mostrarHoras = timelineZoom >= 2.25;
+      const pasoHoras = timelineZoom >= 3.25 ? 3 : 6;
 
       const fasesDia = [
         { nombre: "MADRUGADA", inicioH: 0, finH: 6 },
@@ -2210,17 +2229,16 @@
 
         if (mesActualCorto !== ultimoMesMostrado) {
           ultimoMesMostrado = mesActualCorto;
-          spansHtml += `<div class="tl-month-banner" style="left:${Math.max(8, xIni)}px;">${mesActualCorto}</div>`;
+          segmentsHtml += `<div class="tl-month-banner" style="left:${Math.max(8, xIni)}px;">${mesActualCorto}</div>`;
         }
 
-        const claseEstado = esPasado ? "span-past" : "span-active";
-        const claseTareas = tieneTareas ? "span-with-tasks" : "";
+        const clasePast = esPasado ? "seg-past" : "";
+        const claseTareas = tieneTareas ? "seg-has-tasks" : "";
 
-        spansHtml += `
-          <div class="tl-day-span ${claseEstado} ${claseTareas}" style="left:${xIni}px; width:${Math.max(12, wDia - 4)}px;">
-            <span class="tl-day-span-cap-start"></span>
-            <span class="tl-day-span-cap-end"></span>
-            <span class="tl-day-caption-below">${etiquetaDia}</span>
+        // Segmento remarcado con neón dentro de la misma línea y el día centrado justo debajo
+        segmentsHtml += `
+          <div class="tl-day-segment ${clasePast} ${claseTareas}" style="left:${xIni}px; width:${Math.max(16, wDia - 2)}px;">
+            <span class="tl-day-label-under">${etiquetaDia}</span>
           </div>
         `;
 
@@ -2230,19 +2248,19 @@
             const pFin = fase.finH / 24;
             const xFase = xIni + pIni * wDia;
             const wFase = (pFin - pIni) * wDia;
-            spansHtml += `<div class="tl-phase-band" style="left:${xFase}px; width:${Math.max(18, wFase - 2)}px;">${fase.nombre}</div>`;
+            segmentsHtml += `<div class="tl-phase-band" style="left:${xFase}px; width:${Math.max(18, wFase - 2)}px;">${fase.nombre}</div>`;
           });
         }
 
         if (mostrarHoras && wDia >= 220) {
           for (let h = 0; h < 24; h += pasoHoras) {
             const xHora = xIni + (h / 24) * wDia;
-            spansHtml += `<span class="tl-hour-mark" style="left:${xHora}px;">${String(h).padStart(2, '0')}:00</span>`;
+            segmentsHtml += `<span class="tl-hour-mark" style="left:${xHora}px;">${String(h).padStart(2, '0')}:00</span>`;
           }
         }
       }
 
-      // Bolitas posicionadas según su hora exacta dentro del tramo del día
+      // Bolitas puras sin texto encima, ubicadas sobre el tramo de su día
       const nodosHtml = [];
       for (let d = 0; d <= totalDiasEnteros; d++) {
         const tsDia = startDayTs + d * MS_POR_DIA;
@@ -2256,24 +2274,21 @@
         listaDia.forEach((entry, idxEnDia) => {
           const t = entry.tarea;
           const tsTarea = entry.ts;
-          const fracEnDia = Math.min(Math.max((tsTarea - tsDia) / MS_POR_DIA, 0.08), 0.92);
+          const fracEnDia = Math.min(Math.max((tsTarea - tsDia) / MS_POR_DIA, 0.12), 0.88);
           let xNodo = diaInicioX[d] + fracEnDia * diaAncho[d];
 
           if (idxEnDia > 0) {
             const prevEntry = listaDia[idxEnDia - 1];
-            const prevFrac = Math.min(Math.max((prevEntry.ts - tsDia) / MS_POR_DIA, 0.08), 0.92);
+            const prevFrac = Math.min(Math.max((prevEntry.ts - tsDia) / MS_POR_DIA, 0.12), 0.88);
             const prevX = diaInicioX[d] + prevFrac * diaAncho[d];
-            if (Math.abs(xNodo - prevX) < 34) {
-              xNodo = Math.min(diaInicioX[d] + diaAncho[d] - 14, prevX + 36);
+            if (Math.abs(xNodo - prevX) < 32) {
+              xNodo = Math.min(diaInicioX[d] + diaAncho[d] - 14, prevX + 34);
             }
           }
 
-          const tierClass = (idxEnDia % 2 === 1) ? "tier-bottom" : "tier-top";
           const yaPaso = tsTarea < ahoraExactoMs;
           const colorMat = getColorMateria(t.materia);
           const colorBolita = t.tipo === 'extra' ? '#c084fc' : colorMat;
-          const horaCorta = (t.hora || "00:00:00").slice(0, 5);
-          const etiquetaBolita = mostrarHoras ? `${horaCorta} · ${t.actividad.slice(0, 14)}` : t.actividad.slice(0, 16);
 
           let claseBolita = "tl-ball";
           if (t.completada) claseBolita += " done-ball";
@@ -2282,15 +2297,14 @@
           const activeClass = (tareaActivaPopoverId === t.id) ? "active-node" : "";
 
           nodosHtml.push(`
-            <div class="tl-node-wrapper ${tierClass} ${activeClass}" style="left:${xNodo}px;"
+            <div class="tl-node-wrapper ${activeClass}" style="left:${xNodo}px;"
                  onmouseenter="mostrarPopoverTarea(${t.id}, true)"
                  onmouseleave="programarOcultarPopover()">
               <button type="button" class="${claseBolita}"
                       style="background:${colorBolita};"
                       onclick="mostrarPopoverTarea(${t.id}, false)"
-                      title="${t.materia.toUpperCase()}: ${t.actividad} (${horaCorta})">
+                      aria-label="${t.materia}: ${t.actividad}">
               </button>
-              <span class="tl-mini-label">${etiquetaBolita}</span>
             </div>
           `);
         });
@@ -2301,15 +2315,20 @@
           <div class="timeline-topbar">
             <span class="timeline-clock-pill" id="tl-clock-display">${obtenerMomentoDelDiaTexto(ahora)}</span>
             <div class="timeline-zoom-controls">
-              <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(-0.35)" title="Alejar">−</button>
-              <button type="button" class="timeline-zoom-label" style="background:none; border:none;" onclick="resetearZoomTimeline()" title="Restablecer zoom">${Math.round(timelineZoom * 100)}%</button>
-              <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(0.35)" title="Acercar para ver franjas y horas">+</button>
+              <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(-0.35)" title="Alejar zoom en la línea">−</button>
+              <button type="button" class="timeline-zoom-label" style="background:none; border:none;" onclick="resetearZoomTimeline()" title="Restablecer zoom 100%">${Math.round(timelineZoom * 100)}%</button>
+              <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(0.35)" title="Acercar zoom para ver franjas y horas">+</button>
             </div>
-            <span class="timeline-legend-hint">RUEDA SOBRE LA LÍNEA PARA ZOOM IN/OUT · TRAMOS POR DÍA · PASADO EN GRIS</span>
+            <span class="timeline-legend-hint">ZOOM CON EL CURSOR SOBRE LA LÍNEA · PASA O TOCA UNA BOLITA</span>
           </div>
-          <div class="timeline-scroll-viewport" id="tl-scroll-viewport" onwheel="manejarRuedaEnTimeline(event)">
+          <div class="timeline-scroll-viewport" id="tl-scroll-viewport"
+               onwheel="manejarRuedaEnTimeline(event)"
+               ontouchstart="iniciarPinchTimeline(event)"
+               ontouchmove="moverPinchTimeline(event)"
+               ontouchend="terminarPinchTimeline()">
             <div class="timeline-track-canvas" style="width:${anchoCanvas}px;">
-              ${spansHtml}
+              <div class="timeline-base-rail"></div>
+              ${segmentsHtml}
               <div class="timeline-now-marker" style="left:${xAhora}px;">
                 <span class="timeline-now-tag">AHORA</span>
               </div>
@@ -2979,77 +2998,3 @@
                     </div>
                     <div class="${esExtra ? 'dual-bars-wrapper extra-wrapper' : 'dual-bars-wrapper'}" style="background:#090d17;">
                       <div class="bar-row-block">
-                        <div class="bar-label-sub">
-                          <span>${esExtra ? 'PORCENTAJE EXTRA' : 'PORCENTAJE'}</span>
-                          <div style="display:flex; align-items:center; gap:6px;">
-                            <input type="number" class="input-mini" step="0.1" min="0" max="${puntosX}" value="${califVal}" placeholder="--" onchange="actualizarCalifTarea(${t.id}, this.value)">
-                            <span class="${esExtra ? 'pct-extra' : 'pct-destacado'}" style="${esExtra ? '' : matPctStyle}">/ ${esExtra ? '+' : ''}${formatearPorcentaje(puntosX)}</span>
-                          </div>
-                        </div>
-                        <div class="bar-container"><div class="${esExtra ? 'bar-fill extra-overflow' : 'bar-fill'}" style="width:${porcRendimientoX}%; ${esExtra ? '' : matBarStyle}"></div></div>
-                      </div>
-                    </div>
-                  </div>
-                `;
-              }).join("") : "<p style='font-size:0.8rem; color:#64748b;'>Sin actividades registradas para el 3er parcial.</p>"}
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      let sumaEnterosSAES = 0;
-      let materiasEvaluadasCount = 0;
-
-      matrizBody.innerHTML = MATERIAS_OFICIALES.map(mat => {
-        const califs = calificacionesSemestre[mat] || { p1: null, p2: null, extraP3: 0 };
-        const pesos = pesosParciales[mat] || { p1: 33.33, p2: 33.33, p3: 33.33 };
-        const colorMat = getColorMateria(mat);
-        const p1Val = califs.p1 !== null && califs.p1 !== undefined ? califs.p1 : "";
-        const p2Val = califs.p2 !== null && califs.p2 !== undefined ? califs.p2 : "";
-        const p3Val = calcularP3Materia(mat).puntosAcumulados;
-        const p1Num = parseFloat(p1Val);
-        const p2Num = parseFloat(p2Val);
-        const peso1 = valorRealPonderado(pesos.p1);
-        const peso2 = valorRealPonderado(pesos.p2);
-        const peso3 = valorRealPonderado(pesos.p3);
-
-        let sumaPonderada = 0;
-        let pesoAcumulado = 0;
-        if (!isNaN(p1Num)) { sumaPonderada += p1Num * peso1; pesoAcumulado += peso1; }
-        if (!isNaN(p2Num)) { sumaPonderada += p2Num * peso2; pesoAcumulado += peso2; }
-        if (p3Val !== null && p3Val !== undefined) { sumaPonderada += p3Val * peso3; pesoAcumulado += peso3; }
-
-        let saesHtml = "--";
-        if (pesoAcumulado > 0) {
-          const saesData = calcularRedondeoSAES(sumaPonderada / pesoAcumulado);
-          sumaEnterosSAES += saesData.enteroSAES;
-          materiasEvaluadasCount++;
-          saesHtml = `<div style="display:flex; flex-direction:column; align-items:center; gap:2px;"><span style="font-size:1.55rem; font-weight:700; line-height:1;">${saesData.enteroSAES}</span><span style="font-size:0.75rem; color:#94a3b8; font-weight:600;">REAL: ${saesData.prom10.toFixed(1)}</span></div>`;
-        }
-
-        return `
-          <tr>
-            <td style="font-weight:700;"><span class="materia-tag" style="color:${colorMat};">${mat.toUpperCase()}</span></td>
-            <td><div class="partial-cell-content"><input type="number" class="input-cell" step="1" min="0" value="${p1Val}" placeholder="--" onchange="actualizarNotaParcial('${mat}', 'p1', this.value)"><div class="weight-box"><span class="weight-label">VALOR</span><input type="number" class="input-weight" step="0.1" min="1" max="100" value="${formatearPorcentajeNum(pesos.p1)}" onchange="actualizarPesoMateria('${mat}', 'p1', this.value)"><span class="weight-unit">%</span></div></div></td>
-            <td><div class="partial-cell-content"><input type="number" class="input-cell" step="1" min="0" value="${p2Val}" placeholder="--" onchange="actualizarNotaParcial('${mat}', 'p2', this.value)"><div class="weight-box"><span class="weight-label">VALOR</span><input type="number" class="input-weight" step="0.1" min="1" max="100" value="${formatearPorcentajeNum(pesos.p2)}" onchange="actualizarPesoMateria('${mat}', 'p2', this.value)"><span class="weight-unit">%</span></div></div></td>
-            <td><div class="partial-cell-content"><div class="p3-grade-display" style="color:${colorMat};">${formatearPorcentaje(p3Val)}</div><div class="weight-box"><span class="weight-label">VALOR</span><input type="number" class="input-weight" step="0.1" min="1" max="100" value="${formatearPorcentajeNum(pesos.p3)}" onchange="actualizarPesoMateria('${mat}', 'p3', this.value)"><span class="weight-unit">%</span></div></div></td>
-            <td style="text-align:center;">${saesHtml}</td>
-          </tr>
-        `;
-      }).join("");
-
-      const hudNumero = document.getElementById("hud-promedio-general");
-      const hudEstado = document.getElementById("hud-estado-academico");
-      if (materiasEvaluadasCount > 0) {
-        hudNumero.innerText = (sumaEnterosSAES / materiasEvaluadasCount).toFixed(2);
-        hudEstado.innerText = `PROMEDIO OFICIAL SAES // SUMA DE ENTEROS: ${sumaEnterosSAES} PTS / ${materiasEvaluadasCount} ASIGNATURAS`;
-      } else {
-        hudNumero.innerText = "0.00";
-        hudEstado.innerText = "ESCALA PONDERADA OFICIAL // REDONDEO A ENTEROS POR ASIGNATURA";
-      }
-    }
-
-    render();
-  </script>
-</body>
-</html>
