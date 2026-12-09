@@ -22,7 +22,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -124,11 +124,17 @@
       max-width: 1120px;
       margin: 0 auto 20px auto;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 6px;
       background: #090d16;
       padding: 6px;
       border: 1px solid #1a2333;
+    }
+
+    @media (max-width: 640px) {
+      .nav-tabs {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
 
     .tab-btn {
@@ -155,6 +161,17 @@
       border-color: #38bdf8;
     }
 
+    .tab-btn.tab-gugol {
+      border-color: #7e22ce;
+      color: #e9d5ff;
+    }
+
+    .tab-btn.tab-gugol.active {
+      background: linear-gradient(180deg, #7e22ce 0%, #581c87 100%);
+      border-color: #d8b4fe;
+      color: #ffffff;
+    }
+
     .view-panel {
       display: none;
     }
@@ -164,6 +181,7 @@
     }
 
     #vista-evaluacion,
+    #vista-gugol,
     #vista-datos,
     #vista-config {
       max-width: 1120px;
@@ -243,7 +261,7 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 12px;
       padding-bottom: 10px;
       border-bottom: 1px solid #1b2a44;
@@ -277,11 +295,13 @@
       cursor: pointer;
     }
 
-    .timeline-legend-hint {
-      font-size: 0.76rem;
-      color: #94a3b8;
-      font-weight: 600;
-      letter-spacing: 0.5px;
+    .timeline-latin-motto {
+      font-size: 1.28rem;
+      font-style: italic;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 1.4px;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
     }
 
     .timeline-scroll-viewport {
@@ -320,7 +340,6 @@
       min-width: 100%;
     }
 
-    /* Riel guía sutil de fondo entre días separados */
     .timeline-base-rail {
       position: absolute;
       top: 101px;
@@ -331,7 +350,6 @@
       z-index: 1;
     }
 
-    /* Tramos individuales por día con separación física notoria y topes neón */
     .tl-day-segment {
       position: absolute;
       top: 97px;
@@ -378,7 +396,6 @@
       text-shadow: none;
     }
 
-    /* Marcas de las 24 horas al hacer zoom in */
     .tl-hour-tick {
       position: absolute;
       top: 68px;
@@ -560,6 +577,135 @@
       flex-wrap: wrap;
       border-top: 1px solid #1e2d48;
       padding-top: 10px;
+    }
+
+    /* =====================================================================
+       INTERFAZ GÚGOL // PROYECCIÓN INTERCUARTÍLICA (<= 10 DÍAS)
+       ===================================================================== */
+    .gugol-hero {
+      background: linear-gradient(180deg, #1b1433 0%, #0d1222 100%);
+      border: 1px solid #6b21a8;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .gugol-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .gugol-title-badge {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #e9d5ff;
+      text-shadow: 0 0 12px rgba(192, 132, 252, 0.55);
+    }
+
+    .gugol-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .gugol-forecast-card {
+      background: #0e1526;
+      border: 1px solid #253659;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .gugol-forecast-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .gugol-range-pill {
+      font-size: 1.12rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border: 1px solid var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      color: #ffffff;
+      letter-spacing: 1px;
+    }
+
+    .gugol-month-track {
+      position: relative;
+      height: 22px;
+      background: #070b14;
+      border: 1px solid #1e2d48;
+      margin: 10px 0 8px 0;
+      overflow: hidden;
+    }
+
+    .gugol-iqr-window {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.5) 0%, rgba(192, 132, 252, 0.85) 100%);
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #ffffff;
+    }
+
+    .gugol-outlier-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: rgba(245, 158, 11, 0.1);
+      border-left: 3px solid var(--amber);
+      font-size: 0.82rem;
+      color: #fde68a;
+    }
+
+    .gugol-batch-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #131c31;
+      border: 1px solid #334155;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    /* =====================================================================
+       GESTOR TEMPORAL DE ASIGNATURAS (SOLO VISIBLE TRAS DEPURAR SEMESTRE)
+       ===================================================================== */
+    .subject-setup-panel {
+      background: linear-gradient(180deg, #16223b 0%, #0d1424 100%);
+      border: 2px solid var(--amber);
+      padding: 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.2);
+    }
+
+    .subject-chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .subject-chip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #090e1a;
+      border: 1px solid #23314d;
+      padding: 8px 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     /* =====================================================================
@@ -1217,7 +1363,7 @@
       letter-spacing: 1px;
     }
 
-    form {
+    form, .panel-form-box {
       background: #111827;
       border: 1px solid var(--card-border-default);
       padding: 18px;
@@ -1252,10 +1398,12 @@
     .row {
       display: flex;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .row label {
       flex: 1;
+      min-width: 140px;
     }
 
     .action-box {
@@ -1327,6 +1475,7 @@
       <button type="button" class="tab-btn active" onclick="cambiarVista('cronograma')">CRONOGRAMA</button>
       <button type="button" class="tab-btn" onclick="cambiarVista('materias')">MATERIAS</button>
       <button type="button" class="tab-btn" onclick="cambiarVista('evaluacion')">EVALUACIÓN</button>
+      <button type="button" class="tab-btn tab-gugol" onclick="cambiarVista('gugol')">GÚGOL</button>
       <button type="button" class="tab-btn" onclick="cambiarVista('datos')">REGISTRO</button>
       <button type="button" class="tab-btn" onclick="cambiarVista('config')">CONFIG</button>
     </nav>
@@ -1393,8 +1542,60 @@
       </div>
     </section>
 
-    <!-- 4: REGISTRO MANUAL DIRECTO -->
+    <!-- 4: GÚGOL // MOTOR PREDICTIVO INTERCUARTÍLICO -->
+    <section id="vista-gugol" class="view-panel">
+      <div class="gugol-hero">
+        <div class="gugol-hero-top">
+          <div>
+            <div class="gugol-title-badge">GÚGOL // MOTOR DE ESTIMACIÓN</div>
+            <p style="font-size:0.8rem; color:#cbd5e1; margin-top:4px;">Proyección proporcional intercuartílica (&le; 10 días) basada exclusivamente en Exámenes, Evidencias Integradoras, Proyecto Aula y Banco de Reactivos (Álgebra).</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="file" id="gugol-json-input" accept=".json" style="display:none;" onchange="prepararImportacionJsonGugol(event)">
+            <button type="button" class="btn-ui btn-ui-primary" onclick="document.getElementById('gugol-json-input').click()">+ CARGAR JSON HISTÓRICO</button>
+          </div>
+        </div>
+
+        <div class="gugol-controls-grid">
+          <label>PARCIAL A PROYECTAR:
+            <select id="gugol-select-parcial" onchange="renderGugol()">
+              <option value="todos">TODOS LOS PARCIALES DISPONIBLES</option>
+              <option value="1">PARCIAL 1</option>
+              <option value="2">PARCIAL 2</option>
+              <option value="3" selected>PARCIAL 3</option>
+            </select>
+          </label>
+          <label>MES OBJETIVO DE PROYECCIÓN:
+            <select id="gugol-select-mes" onchange="renderGugol()">
+              <option value="0">ENERO (31 DÍAS)</option>
+              <option value="1">FEBRERO (28 DÍAS)</option>
+              <option value="2">MARZO (31 DÍAS)</option>
+              <option value="3">ABRIL (30 DÍAS)</option>
+              <option value="4">MAYO (31 DÍAS)</option>
+              <option value="5">JUNIO (30 DÍAS)</option>
+              <option value="6">JULIO (31 DÍAS)</option>
+              <option value="7">AGOSTO (31 DÍAS)</option>
+              <option value="8">SEPTIEMBRE (30 DÍAS)</option>
+              <option value="9">OCTUBRE (31 DÍAS)</option>
+              <option value="10">NOVIEMBRE (30 DÍAS)</option>
+              <option value="11">DICIEMBRE (31 DÍAS)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div id="gugol-resultados-container"></div>
+
+      <div class="section-header" style="margin-top:24px;">
+        <h2>LOTES HISTÓRICOS ETIQUETADOS EN GÚGOL</h2>
+      </div>
+      <div id="gugol-lotes-lista" class="action-box"></div>
+    </section>
+
+    <!-- 5: REGISTRO MANUAL DIRECTO (+ GESTOR DE MATERIAS SOLO TRAS DEPURAR) -->
     <section id="vista-datos" class="view-panel">
+      <div id="contenedor-config-materias-postdepuracion"></div>
+
       <div class="section-header">
         <h2>REGISTRO MANUAL DIRECTO</h2>
       </div>
@@ -1445,7 +1646,7 @@
       </form>
     </section>
 
-    <!-- 5: CONFIGURACIÓN -->
+    <!-- 6: CONFIGURACIÓN -->
     <section id="vista-config" class="view-panel">
       <div class="section-header">
         <h2>PARÁMETROS DE SISTEMA</h2>
@@ -1497,16 +1698,76 @@
         </div>
       </div>
 
-      <div class="action-box">
-        <h3>PURGA DE MEMORIA // NUEVO SEMESTRE</h3>
-        <p>Reiniciar semestre actual:</p>
-        <button type="button" class="btn-ui btn-ui-danger" onclick="ejecutarReinicioSemestre()">REINICIO TOTAL DE SEMESTRE</button>
+      <div class="action-box" style="border-left: 3px solid var(--amber);">
+        <h3 style="color:var(--amber);">DEPURACIÓN DE SEMESTRE // TRANSICIÓN A GÚGOL</h3>
+        <p>Archiva tus fechas clave en GÚGOL, limpia las entregas activas del semestre que termina y habilita el alta de asignaturas del nuevo semestre en REGISTRO:</p>
+        <button type="button" class="btn-ui btn-ui-danger" onclick="abrirModalDepuracionSemestre()">DEPURAR SEMESTRE</button>
       </div>
     </section>
   </div>
 
   <!-- VENTANA EMERGENTE DE DETALLE DE BOLITA EN LÍNEA DEL TIEMPO -->
   <div id="tl-popover" class="tl-popover" role="dialog" aria-live="polite"></div>
+
+  <!-- MODAL FLOTANTE DE DEPURACIÓN DE SEMESTRE -->
+  <div id="modal-depurar-semestre" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 style="font-size:1.05rem; color:var(--amber);">DEPURAR SEMESTRE // ARCHIVO HISTÓRICO</h2>
+        <button type="button" class="btn-ui btn-ui-danger" onclick="cerrarModalDepuracion()">X</button>
+      </div>
+      <p style="font-size:0.84rem; color:#cbd5e1; line-height:1.45;">
+        Antes de limpiar las entregas activas, confirma el etiquetado del lote que se archivará en <strong>GÚGOL</strong> (solo Exámenes, Evidencias Integradoras, Proyecto Aula y Banco de Reactivos de Álgebra):
+      </p>
+      <div class="row">
+        <label>SEMESTRE QUE TERMINA:
+          <input type="number" id="depurar-num-semestre" min="1" max="12" value="1">
+        </label>
+        <label>PARCIAL DE ESTOS DATOS:
+          <select id="depurar-num-parcial">
+            <option value="1">PARCIAL 1</option>
+            <option value="2">PARCIAL 2</option>
+            <option value="3" selected>PARCIAL 3</option>
+          </select>
+        </label>
+      </div>
+      <label class="checkbox-panel-row">
+        <input type="checkbox" id="depurar-descargar-json" class="toggle-crt" checked>
+        <span>DESCARGAR RESPALDO JSON ETIQUETADO AL DEPURAR</span>
+      </label>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+        <button type="button" class="btn-ui btn-ui-primary" style="flex:1;" onclick="ejecutarDepuracionSemestre()">CONFIRMAR DEPURACIÓN Y ABRIR GÚGOL</button>
+        <button type="button" class="btn-ui" onclick="cerrarModalDepuracion()">CANCELAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FLOTANTE DE ETIQUETADO AL IMPORTAR JSON EN GÚGOL -->
+  <div id="modal-etiquetar-gugol" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 style="font-size:1.05rem; color:#d8b4fe;">ETIQUETAR LOTE JSON // GÚGOL</h2>
+        <button type="button" class="btn-ui btn-ui-danger" onclick="cerrarModalEtiquetarGugol()">X</button>
+      </div>
+      <p id="gugol-import-preview-msg" style="font-size:0.84rem; color:#cbd5e1; line-height:1.45;"></p>
+      <div class="row">
+        <label>SEMESTRE AL QUE PERTENECE:
+          <input type="number" id="gugol-import-semestre" min="1" max="12" value="1">
+        </label>
+        <label>PARCIAL AL QUE PERTENECE:
+          <select id="gugol-import-parcial">
+            <option value="1">PARCIAL 1</option>
+            <option value="2">PARCIAL 2</option>
+            <option value="3" selected>PARCIAL 3</option>
+          </select>
+        </label>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+        <button type="button" class="btn-ui btn-ui-primary" style="flex:1;" onclick="confirmarImportacionJsonGugol()">INTEGRAR A GÚGOL</button>
+        <button type="button" class="btn-ui" onclick="cerrarModalEtiquetarGugol()">CANCELAR</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL FLOTANTE DE CONTROL MANUAL DE EDICIÓN -->
   <div id="modal-editor-tarea" class="modal-overlay">
@@ -1580,7 +1841,12 @@
     let db = null;
     let unsubscribeFirestore = null;
 
-    const MATERIAS_OFICIALES = [
+    // Estado implícito actual del sistema (se muestra explícitamente solo en GÚGOL)
+    let semestreActualSistema = Number(localStorage.getItem("semestre_actual_amadeus")) || 1;
+    let parcialActualSistema = Number(localStorage.getItem("parcial_actual_amadeus")) || 3;
+    let modoConfigurarMateriasActivo = localStorage.getItem("modo_config_materias_amadeus") === "true";
+
+    const MATERIAS_DEFAULT_SEM1 = [
       "Álgebra",
       "Filosofía I",
       "Computación Básica I",
@@ -1592,7 +1858,7 @@
       "Orientación Juvenil y Profesional I"
     ];
 
-    const COLORES_MATERIAS = {
+    const COLORES_DEFAULT_SEM1 = {
       "Álgebra": "#f87171",
       "Expresión Oral y Escrita I": "#3b82f6",
       "Historia de México Contemporáneo I": "#f97316",
@@ -1604,9 +1870,55 @@
       "Orientación Juvenil y Profesional I": "#2dd4bf"
     };
 
+    let MATERIAS_OFICIALES = [];
+    try {
+      const guardadasMat = JSON.parse(localStorage.getItem("materias_oficiales_amadeus"));
+      MATERIAS_OFICIALES = (Array.isArray(guardadasMat) && guardadasMat.length) ? guardadasMat : [...MATERIAS_DEFAULT_SEM1];
+    } catch (e) {
+      MATERIAS_OFICIALES = [...MATERIAS_DEFAULT_SEM1];
+    }
+
+    let COLORES_MATERIAS = {};
+    try {
+      COLORES_MATERIAS = JSON.parse(localStorage.getItem("colores_materias_amadeus")) || { ...COLORES_DEFAULT_SEM1 };
+    } catch (e) {
+      COLORES_MATERIAS = { ...COLORES_DEFAULT_SEM1 };
+    }
+
+    /* =====================================================================
+       BASE HISTÓRICA PRECARGADA EN GÚGOL: SEMESTRE 1 · PARCIAL 2
+       ===================================================================== */
+    const SEMILLA_GUGOL_S1_P2 = [
+      { id: "s1p2-1", semestre: 1, parcial: 2, categoria: "integradora_pa", materia: "Historia de México Contemporáneo I", actividad: "Proyecto Aula en equipo (Reflexión escrita)", fecha: "2026-10-16" },
+      { id: "s1p2-2", semestre: 1, parcial: 2, categoria: "integradora_pa", materia: "Historia de México Contemporáneo I", actividad: "Actividad Integradora (Cuento)", fecha: "2026-10-23" },
+      { id: "s1p2-3", semestre: 1, parcial: 2, categoria: "integradora_pa", materia: "Desarrollo Personal", actividad: "Actividad Integradora 2 (Infografía en equipo)", fecha: "2026-10-26" },
+      { id: "s1p2-4", semestre: 1, parcial: 2, categoria: "examen", materia: "Historia de México Contemporáneo I", actividad: "Examen 6 preguntas", fecha: "2026-10-27" },
+      { id: "s1p2-5", semestre: 1, parcial: 2, categoria: "examen", materia: "Inglés I", actividad: "Examen escrito", fecha: "2026-10-28" },
+      { id: "s1p2-6", semestre: 1, parcial: 2, categoria: "examen", materia: "Filosofía I", actividad: "Examen escrito", fecha: "2026-10-29" },
+      { id: "s1p2-7", semestre: 1, parcial: 2, categoria: "examen", materia: "Desarrollo Personal", actividad: "Examen escrito", fecha: "2026-10-29" },
+      { id: "s1p2-8", semestre: 1, parcial: 2, categoria: "integradora_pa", materia: "Expresión Oral y Escrita I", actividad: "Entrega del Periódico Cienticero", fecha: "2026-10-29" },
+      { id: "s1p2-9", semestre: 1, parcial: 2, categoria: "examen", materia: "Expresión Oral y Escrita I", actividad: "Examen escrito", fecha: "2026-10-29" },
+      { id: "s1p2-10", semestre: 1, parcial: 2, categoria: "integradora_pa", materia: "Inglés I", actividad: "Actividad Integradora Minecraft", fecha: "2026-10-30" },
+      { id: "s1p2-11", semestre: 1, parcial: 2, categoria: "banco_reactivos", materia: "Álgebra", actividad: "Entrega del Banco de Reactivos", fecha: "2026-11-03" }
+    ];
+
+    let gugolRegistros = [];
+    try {
+      const rawGugol = JSON.parse(localStorage.getItem("gugol_registros_amadeus"));
+      gugolRegistros = (Array.isArray(rawGugol) && rawGugol.length) ? rawGugol : [...SEMILLA_GUGOL_S1_P2];
+    } catch (e) {
+      gugolRegistros = [...SEMILLA_GUGOL_S1_P2];
+    }
+
+    let loteJsonPendienteGugol = null;
+
     function normalizarMateria(nombre) {
-      if (!nombre) return "Álgebra";
-      const m = String(nombre).toLowerCase().trim();
+      if (!nombre) return MATERIAS_OFICIALES[0] || "Álgebra";
+      const raw = String(nombre).trim();
+      const exacta = MATERIAS_OFICIALES.find(mat => mat.toLowerCase() === raw.toLowerCase());
+      if (exacta) return exacta;
+
+      const m = raw.toLowerCase();
       if (m.includes("álgebra") || m.includes("algebra")) return "Álgebra";
       if (m.includes("filosofía") || m.includes("filosofia") || /\bfilo\b/.test(m)) return "Filosofía I";
       if (m.includes("computación") || m.includes("computacion") || /\bcompu\b/.test(m)) return "Computación Básica I";
@@ -1616,7 +1928,7 @@
       if (m.includes("historia")) return "Historia de México Contemporáneo I";
       if (m.includes("desarrollo personal") || /\bdp\b/.test(m)) return "Desarrollo Personal";
       if (m.includes("orientación") || m.includes("orientacion") || m.includes("juvenil") || m.includes("profesional") || /\boyp\b/.test(m) || /\bojp\b/.test(m)) return "Orientación Juvenil y Profesional I";
-      return String(nombre);
+      return raw;
     }
 
     function getColorMateria(nombre) {
@@ -1700,7 +2012,9 @@
         base: Number(t.base) || (tipoVal === 'ordinal' ? 0 : 100),
         urlClassroom: t.urlClassroom || "",
         detalles: t.detalles || "",
-        califX: t.califX !== undefined ? t.califX : (t.notaObtenida !== undefined ? t.notaObtenida : null)
+        califX: t.califX !== undefined ? t.califX : (t.notaObtenida !== undefined ? t.notaObtenida : null),
+        semestre: Number(t.semestre) || semestreActualSistema,
+        parcial: Number(t.parcial) || parcialActualSistema
       };
     }
 
@@ -1717,14 +2031,6 @@
       calificacionesSemestre = JSON.parse(localStorage.getItem("calif_semestre_workstation")) || {};
     } catch (e) {
       calificacionesSemestre = {};
-    }
-
-    for (let k in calificacionesSemestre) {
-      const norm = normalizarMateria(k);
-      if (norm !== k) {
-        if (!calificacionesSemestre[norm]) calificacionesSemestre[norm] = calificacionesSemestre[k];
-        delete calificacionesSemestre[k];
-      }
     }
 
     MATERIAS_OFICIALES.forEach(m => {
@@ -1754,9 +2060,9 @@
 
     let pesosParciales = {};
     try {
-      pesosParciales = JSON.parse(localStorage.getItem("pesos_parciales_workstation")) || PESOS_DEFAULT_GRUPO;
+      pesosParciales = JSON.parse(localStorage.getItem("pesos_parciales_workstation")) || { ...PESOS_DEFAULT_GRUPO };
     } catch (e) {
-      pesosParciales = PESOS_DEFAULT_GRUPO;
+      pesosParciales = { ...PESOS_DEFAULT_GRUPO };
     }
 
     MATERIAS_OFICIALES.forEach(m => {
@@ -1778,7 +2084,6 @@
     let modoCronograma = localStorage.getItem("modo_crono_amadeus") || 'timeline';
     if (!['timeline', 'scroll'].includes(modoCronograma)) modoCronograma = 'timeline';
 
-    // Rango de zoom local exclusivo del recuadro (0.65 zoom out hasta 7.5 para ver las 24 horas)
     const TL_ZOOM_MIN = 0.65;
     const TL_ZOOM_MAX = 7.5;
     let timelineZoom = parseFloat(localStorage.getItem("tl_zoom_amadeus"));
@@ -1793,12 +2098,23 @@
       localStorage.setItem("tareas_workstation", JSON.stringify(tareas));
       localStorage.setItem("calif_semestre_workstation", JSON.stringify(calificacionesSemestre));
       localStorage.setItem("pesos_parciales_workstation", JSON.stringify(pesosParciales));
+      localStorage.setItem("gugol_registros_amadeus", JSON.stringify(gugolRegistros));
+      localStorage.setItem("materias_oficiales_amadeus", JSON.stringify(MATERIAS_OFICIALES));
+      localStorage.setItem("colores_materias_amadeus", JSON.stringify(COLORES_MATERIAS));
+      localStorage.setItem("semestre_actual_amadeus", String(semestreActualSistema));
+      localStorage.setItem("parcial_actual_amadeus", String(parcialActualSistema));
+      localStorage.setItem("modo_config_materias_amadeus", String(modoConfigurarMateriasActivo));
 
       if (!origenRemoto && db) {
         db.collection("workstation").doc("datos_academicos").set({
           tareas,
           calificacionesSemestre,
           pesosParciales,
+          gugolRegistros,
+          materiasOficiales: MATERIAS_OFICIALES,
+          coloresMaterias: COLORES_MATERIAS,
+          semestreActualSistema,
+          parcialActualSistema,
           ultimaActualizacion: Date.now()
         }).catch(err => {
           console.error("Error Firestore:", err);
@@ -1834,10 +2150,14 @@
         unsubscribeFirestore = db.collection("workstation").doc("datos_academicos").onSnapshot(doc => {
           if (doc.exists) {
             const data = doc.data();
+            if (Array.isArray(data.materiasOficiales) && data.materiasOficiales.length) MATERIAS_OFICIALES = data.materiasOficiales;
+            if (data.coloresMaterias) COLORES_MATERIAS = data.coloresMaterias;
             if (Array.isArray(data.tareas)) tareas = data.tareas.map(normalizarObjetoTarea);
             if (data.calificacionesSemestre) calificacionesSemestre = data.calificacionesSemestre;
             if (data.pesosParciales) pesosParciales = data.pesosParciales;
+            if (Array.isArray(data.gugolRegistros) && data.gugolRegistros.length) gugolRegistros = data.gugolRegistros;
             guardarLocal(true);
+            actualizarSelectsMaterias();
             render();
             actualizarEstadoNube(true, "CONEXIÓN ACTIVA // SINCRONIZANDO EN TIEMPO REAL");
           } else {
@@ -1876,6 +2196,452 @@
         actualizarEstadoNube(false, "Nube desconectada. Modo local activo.");
         alert("NUBE DESCONECTADA.");
       }
+    }
+
+    function actualizarSelectsMaterias() {
+      const selectMat = document.getElementById("input-materia");
+      if (selectMat) {
+        selectMat.innerHTML = MATERIAS_OFICIALES.map(m => `<option value="${m}">${m.toUpperCase()}</option>`).join("");
+      }
+    }
+
+    /* =====================================================================
+       GÚGOL // CLASIFICACIÓN ESTRICTA Y CÁLCULO INTERCUARTÍLICO (IQR <= 10 DÍAS)
+       ===================================================================== */
+    function clasificarActividadGugol(t) {
+      const matNorm = normalizarMateria(t.materia);
+      const txt = `${t.actividad || ""} ${t.detalles || ""}`.toLowerCase();
+
+      if (matNorm === "Álgebra" && txt.includes("banco de reactivos")) {
+        return "banco_reactivos";
+      }
+      if (/\b(?:proyecto\s*aula|proyecto\s+de\s+aula)\b/.test(txt) || /\b(?:evidencia\s+integradora|actividad\s+integradora|integradora)\b/.test(txt)) {
+        return "integradora_pa";
+      }
+      if (/\b(?:examen|ex[aá]men|departamental|parcial\s+escrito)\b/.test(txt) && !txt.includes("prueba corta")) {
+        return "examen";
+      }
+      return null;
+    }
+
+    function extraerRegistrosGugolDesdeTareas(listaTareas, semestreNum, parcialNum) {
+      const extraidos = [];
+      (listaTareas || []).forEach((t, idx) => {
+        if (t.sinFecha || !t.fecha) return;
+        const fObj = parsearFechaLocal(t.fecha, "00:00:00");
+        if (!fObj) return;
+        const cat = clasificarActividadGugol(t);
+        if (!cat) return;
+        extraidos.push({
+          id: `g-${semestreNum}-${parcialNum}-${Date.now()}-${idx}`,
+          semestre: Number(semestreNum) || 1,
+          parcial: Number(parcialNum) || 3,
+          categoria: cat,
+          materia: normalizarMateria(t.materia),
+          actividad: t.actividad || "Entrega registrada",
+          fecha: t.fecha.trim()
+        });
+      });
+      return extraidos;
+    }
+
+    function obtenerDiasEnMes(anio, mesIdx0) {
+      return new Date(anio, mesIdx0 + 1, 0).getDate();
+    }
+
+    function proyectarDiaProporcional(fechaStr, mesDestinoIdx0) {
+      const fObj = parsearFechaLocal(fechaStr, "00:00:00");
+      if (!fObj) return null;
+      const diaOrigen = fObj.getDate();
+      const diasMesOrigen = obtenerDiasEnMes(fObj.getFullYear(), fObj.getMonth());
+      const diasMesDestino = obtenerDiasEnMes(2027, mesDestinoIdx0);
+
+      const posRelativa = diasMesOrigen > 1 ? (diaOrigen - 1) / (diasMesOrigen - 1) : 0;
+      const diaProyectado = Math.round(1 + posRelativa * (diasMesDestino - 1));
+      return Math.min(Math.max(1, diaProyectado), diasMesDestino);
+    }
+
+    function calcularCuantilOrdenado(arrOrdenado, q) {
+      const n = arrOrdenado.length;
+      if (n === 0) return 0;
+      if (n === 1) return arrOrdenado[0];
+      const pos = (n - 1) * q;
+      const base = Math.floor(pos);
+      const resto = pos - base;
+      if (arrOrdenado[base + 1] !== undefined) {
+        return arrOrdenado[base] + resto * (arrOrdenado[base + 1] - arrOrdenado[base]);
+      }
+      return arrOrdenado[base];
+    }
+
+    function calcularNucleoIQR10Dias(puntosProyectados) {
+      if (!puntosProyectados.length) return null;
+      const ordenados = [...puntosProyectados].sort((a, b) => a.diaProyectado - b.diaProyectado);
+      const dias = ordenados.map(p => p.diaProyectado);
+
+      const q1Raw = calcularCuantilOrdenado(dias, 0.25);
+      const medRaw = calcularCuantilOrdenado(dias, 0.50);
+      const q3Raw = calcularCuantilOrdenado(dias, 0.75);
+
+      let inicio = Math.round(q1Raw);
+      let fin = Math.round(q3Raw);
+
+      if ((fin - inicio) > 10) {
+        let mejorInicio = Math.max(1, Math.round(medRaw - 5));
+        let mejorFin = mejorInicio + 10;
+        let maxDensidad = -1;
+
+        for (let cand = Math.min(...dias); cand <= Math.max(...dias); cand++) {
+          const cFin = cand + 10;
+          const count = dias.filter(d => d >= cand && d <= cFin).length;
+          if (count > maxDensidad) {
+            maxDensidad = count;
+            mejorInicio = cand;
+            mejorFin = cFin;
+          }
+        }
+        inicio = mejorInicio;
+        fin = mejorFin;
+      }
+
+      const aislados = ordenados.filter(p => p.diaProyectado < inicio || p.diaProyectado > fin);
+      return {
+        inicio,
+        fin,
+        mediana: Math.round(medRaw),
+        totalMuestra: ordenados.length,
+        aislados
+      };
+    }
+
+    function prepararImportacionJsonGugol(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const data = JSON.parse(evt.target.result);
+          const lista = Array.isArray(data) ? data : (Array.isArray(data.tareas) ? data.tareas : []);
+          if (!lista.length) {
+            alert("El archivo JSON no contiene entregas válidas.");
+            return;
+          }
+          loteJsonPendienteGugol = lista;
+          const semSugerido = Number(data.semestre) || Number(lista[0]?.semestre) || 1;
+          const parSugerido = Number(data.parcial) || Number(lista[0]?.parcial) || 3;
+
+          document.getElementById("gugol-import-semestre").value = semSugerido;
+          document.getElementById("gugol-import-parcial").value = String(parSugerido);
+          document.getElementById("gugol-import-preview-msg").innerText = `Archivo cargado con ${lista.length} registros. Confirma el Semestre y Parcial para que GÚGOL filtre las fechas clave:`;
+          document.getElementById("modal-etiquetar-gugol").style.display = "flex";
+        } catch (err) {
+          alert("No se pudo leer el archivo JSON.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    function cerrarModalEtiquetarGugol() {
+      loteJsonPendienteGugol = null;
+      document.getElementById("modal-etiquetar-gugol").style.display = "none";
+    }
+
+    function confirmarImportacionJsonGugol() {
+      if (!loteJsonPendienteGugol) return;
+      const sem = Number(document.getElementById("gugol-import-semestre").value) || 1;
+      const par = Number(document.getElementById("gugol-import-parcial").value) || 3;
+      const nuevos = extraerRegistrosGugolDesdeTareas(loteJsonPendienteGugol, sem, par);
+
+      if (!nuevos.length) {
+        alert("No se detectaron Exámenes, Evidencias Integradoras, Proyectos Aula ni Banco de Reactivos con fecha en este JSON.");
+        cerrarModalEtiquetarGugol();
+        return;
+      }
+
+      nuevos.forEach(item => {
+        const existe = gugolRegistros.some(g =>
+          g.semestre === item.semestre &&
+          g.parcial === item.parcial &&
+          g.materia === item.materia &&
+          g.fecha === item.fecha &&
+          g.categoria === item.categoria
+        );
+        if (!existe) gugolRegistros.push(item);
+      });
+
+      guardarLocal();
+      cerrarModalEtiquetarGugol();
+      document.getElementById("gugol-select-parcial").value = String(par);
+      renderGugol();
+      alert(`GÚGOL INTEGRÓ ${nuevos.length} FECHAS CLAVE (SEMESTRE ${sem} · PARCIAL ${par}).`);
+    }
+
+    function eliminarLoteGugol(semestreNum, parcialNum) {
+      if (!confirm(`¿Eliminar de GÚGOL los datos de Semestre ${semestreNum} · Parcial ${parcialNum}?`)) return;
+      gugolRegistros = gugolRegistros.filter(g => !(g.semestre === semestreNum && g.parcial === parcialNum));
+      guardarLocal();
+      renderGugol();
+    }
+
+    function renderGugol() {
+      const contRes = document.getElementById("gugol-resultados-container");
+      const contLotes = document.getElementById("gugol-lotes-lista");
+      if (!contRes || !contLotes) return;
+
+      const parcialFiltro = document.getElementById("gugol-select-parcial")?.value || "3";
+      const mesDestinoIdx = parseInt(document.getElementById("gugol-select-mes")?.value || "11", 10);
+      const nombresMeses = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
+      const nombreMesDestino = nombresMeses[mesDestinoIdx] || "MES";
+      const diasMesDestino = obtenerDiasEnMes(2027, mesDestinoIdx);
+
+      const activosActuales = extraerRegistrosGugolDesdeTareas(tareas, semestreActualSistema, parcialActualSistema);
+      const universo = [...gugolRegistros];
+      activosActuales.forEach(act => {
+        const yaEsta = universo.some(u =>
+          u.semestre === act.semestre &&
+          u.parcial === act.parcial &&
+          u.materia === act.materia &&
+          u.fecha === act.fecha &&
+          u.categoria === act.categoria
+        );
+        if (!yaEsta) universo.push(act);
+      });
+
+      const filtrados = universo.filter(r => parcialFiltro === "todos" || String(r.parcial) === parcialFiltro);
+
+      const categoriasConfig = [
+        { key: "integradora_pa", titulo: "EVIDENCIAS INTEGRADORAS Y PROYECTO AULA", color: "#38bdf8" },
+        { key: "examen", titulo: "EXÁMENES PARCIALES", color: "#c084fc" },
+        { key: "banco_reactivos", titulo: "BANCO DE REACTIVOS (EXCLUSIVO ÁLGEBRA)", color: "#f87171" }
+      ];
+
+      const etiquetaParcial = parcialFiltro === "todos" ? "TODOS LOS PARCIALES" : `PARCIAL ${parcialFiltro}`;
+
+      contRes.innerHTML = categoriasConfig.map(cat => {
+        const itemsCat = filtrados.filter(r => r.categoria === cat.key);
+        const puntos = itemsCat.map(r => ({
+          ...r,
+          diaProyectado: proyectarDiaProporcional(r.fecha, mesDestinoIdx)
+        })).filter(p => p.diaProyectado !== null);
+
+        const nucleo = calcularNucleoIQR10Dias(puntos);
+        if (!nucleo) {
+          return `
+            <div class="gugol-forecast-card" style="border-left: 3px solid ${cat.color};">
+              <div class="gugol-forecast-header">
+                <strong style="color:${cat.color}; letter-spacing:1px;">${cat.titulo}</strong>
+                <span class="badge" style="border:1px solid #334155; color:#94a3b8;">${etiquetaParcial}</span>
+              </div>
+              <p style="font-size:0.82rem; color:#94a3b8;">Sin muestras registradas para este parcial en esta categoría.</p>
+            </div>
+          `;
+        }
+
+        const leftPct = ((nucleo.inicio - 1) / Math.max(1, diasMesDestino - 1)) * 100;
+        const widthPct = Math.max(4, ((nucleo.fin - nucleo.inicio + 1) / diasMesDestino) * 100);
+        const rangoTexto = nucleo.inicio === nucleo.fin
+          ? `DÍA ${nucleo.inicio} DE ${nombreMesDestino}`
+          : `DEL DÍA ${nucleo.inicio} AL ${nucleo.fin} DE ${nombreMesDestino}`;
+
+        const lotesOrigenSet = [...new Set(puntos.map(p => `Semestre ${p.semestre} · Parcial ${p.parcial}`))];
+
+        const aisladosHtml = nucleo.aislados.length
+          ? `<div class="gugol-outlier-box">
+              <strong>CASO${nucleo.aislados.length > 1 ? 'S' : ''} AISLADO${nucleo.aislados.length > 1 ? 'S' : ''} FUERA DEL RANGO DE 10 DÍAS:</strong><br>
+              ${nucleo.aislados.map(a => `• <strong>${a.materia}</strong> (${a.actividad}) — Proyectado al día <strong>${a.diaProyectado}</strong> [Semestre ${a.semestre} · Parcial ${a.parcial}]`).join("<br>")}
+            </div>`
+          : "";
+
+        return `
+          <div class="gugol-forecast-card" style="border-left: 3px solid ${cat.color};">
+            <div class="gugol-forecast-header">
+              <div>
+                <div style="font-size:0.96rem; font-weight:700; color:${cat.color}; letter-spacing:1px;">${cat.titulo}</div>
+                <div style="font-size:0.76rem; color:#94a3b8; margin-top:2px;">Origen: ${lotesOrigenSet.join(" | ")} · Muestra: ${nucleo.totalMuestra} evento${nucleo.totalMuestra > 1 ? 's' : ''} · Pico mediano: día ${nucleo.mediana}</div>
+              </div>
+              <span class="gugol-range-pill" style="border-color:${cat.color};">${rangoTexto}</span>
+            </div>
+            <div class="gugol-month-track" title="Distribución proporcional sobre los ${diasMesDestino} días de ${nombreMesDestino}">
+              <div class="gugol-iqr-window" style="left:${leftPct}%; width:${Math.min(100 - leftPct, widthPct)}%;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#64748b; font-weight:700;">
+              <span>1 ${nombreMesDestino.slice(0, 3)}</span>
+              <span>VENTANA MÁX. 10 DÍAS (${nucleo.fin - nucleo.inicio + 1} DÍAS)</span>
+              <span>${diasMesDestino} ${nombreMesDestino.slice(0, 3)}</span>
+            </div>
+            ${aisladosHtml}
+          </div>
+        `;
+      }).join("");
+
+      const mapaLotes = {};
+      universo.forEach(item => {
+        const key = `${item.semestre}-${item.parcial}`;
+        if (!mapaLotes[key]) mapaLotes[key] = { semestre: item.semestre, parcial: item.parcial, count: 0 };
+        mapaLotes[key].count++;
+      });
+
+      const lotesArr = Object.values(mapaLotes).sort((a, b) => (a.semestre - b.semestre) || (a.parcial - b.parcial));
+      contLotes.innerHTML = lotesArr.length
+        ? `<div style="display:flex; gap:10px; flex-wrap:wrap;">
+            ${lotesArr.map(l => `
+              <div class="gugol-batch-chip">
+                <span style="color:#d8b4fe;">SEMESTRE ${l.semestre} · PARCIAL ${l.parcial}</span>
+                <span style="color:#94a3b8;">(${l.count} fechas)</span>
+                <button type="button" class="btn-ui btn-ui-danger" style="padding:2px 6px; font-size:0.68rem;" onclick="eliminarLoteGugol(${l.semestre}, ${l.parcial})" title="Eliminar lote">X</button>
+              </div>
+            `).join("")}
+          </div>`
+        : `<p style="color:#94a3b8; font-size:0.82rem;">No hay lotes cargados en GÚGOL.</p>`;
+    }
+
+    /* =====================================================================
+       DEPURACIÓN DE SEMESTRE + ALTA TEMPORAL DE ASIGNATURAS EN REGISTRO
+       ===================================================================== */
+    function abrirModalDepuracionSemestre() {
+      document.getElementById("depurar-num-semestre").value = semestreActualSistema;
+      document.getElementById("depurar-num-parcial").value = String(parcialActualSistema);
+      document.getElementById("modal-depurar-semestre").style.display = "flex";
+    }
+
+    function cerrarModalDepuracion() {
+      document.getElementById("modal-depurar-semestre").style.display = "none";
+    }
+
+    function ejecutarDepuracionSemestre() {
+      const semArchivar = Number(document.getElementById("depurar-num-semestre").value) || semestreActualSistema;
+      const parArchivar = Number(document.getElementById("depurar-num-parcial").value) || parcialActualSistema;
+      const descargarJson = document.getElementById("depurar-descargar-json").checked;
+
+      if (descargarJson && tareas.length) {
+        const respaldo = {
+          semestre: semArchivar,
+          parcial: parArchivar,
+          tareas,
+          calificacionesSemestre,
+          pesosParciales
+        };
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(respaldo, null, 2));
+        const a = document.createElement("a");
+        a.setAttribute("href", dataStr);
+        a.setAttribute("download", `amadeus_semestre_${semArchivar}_parcial_${parArchivar}.json`);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      const extraidos = extraerRegistrosGugolDesdeTareas(tareas, semArchivar, parArchivar);
+      extraidos.forEach(item => {
+        const existe = gugolRegistros.some(g =>
+          g.semestre === item.semestre &&
+          g.parcial === item.parcial &&
+          g.materia === item.materia &&
+          g.fecha === item.fecha &&
+          g.categoria === item.categoria
+        );
+        if (!existe) gugolRegistros.push(item);
+      });
+
+      tareas = [];
+      for (let k in calificacionesSemestre) {
+        calificacionesSemestre[k] = { p1: null, p2: null, extraP3: 0 };
+      }
+      semestreActualSistema = semArchivar + 1;
+      parcialActualSistema = 1;
+      modoConfigurarMateriasActivo = true;
+
+      guardarLocal();
+      cerrarModalDepuracion();
+      renderPanelConfigurarMaterias();
+      cambiarVista("datos");
+      alert(`SEMESTRE ${semArchivar} DEPURADO Y ARCHIVADO EN GÚGOL.\nConfigura ahora las asignaturas del Semestre ${semestreActualSistema} en REGISTRO.`);
+    }
+
+    function agregarNuevaMateriaSemestre() {
+      const inputNombre = document.getElementById("nueva-materia-nombre");
+      const inputColor = document.getElementById("nueva-materia-color");
+      if (!inputNombre) return;
+      const nombre = inputNombre.value.trim();
+      if (!nombre) return alert("Escribe el nombre de la asignatura.");
+      if (MATERIAS_OFICIALES.some(m => m.toLowerCase() === nombre.toLowerCase())) {
+        return alert("Esa asignatura ya está registrada.");
+      }
+
+      MATERIAS_OFICIALES.push(nombre);
+      COLORES_MATERIAS[nombre] = inputColor ? inputColor.value : "#38bdf8";
+      calificacionesSemestre[nombre] = { p1: null, p2: null, extraP3: 0 };
+      pesosParciales[nombre] = { p1: 33.33, p2: 33.33, p3: 33.33 };
+
+      inputNombre.value = "";
+      guardarLocal();
+      actualizarSelectsMaterias();
+      renderPanelConfigurarMaterias();
+      render();
+    }
+
+    function eliminarMateriaSemestre(idx) {
+      if (MATERIAS_OFICIALES.length <= 1) return alert("Debe quedar al menos una asignatura.");
+      const mat = MATERIAS_OFICIALES[idx];
+      MATERIAS_OFICIALES.splice(idx, 1);
+      delete COLORES_MATERIAS[mat];
+      delete calificacionesSemestre[mat];
+      delete pesosParciales[mat];
+
+      guardarLocal();
+      actualizarSelectsMaterias();
+      renderPanelConfigurarMaterias();
+      render();
+    }
+
+    function confirmarMateriasDelSemestre() {
+      if (!MATERIAS_OFICIALES.length) return alert("Agrega al menos una asignatura antes de confirmar.");
+      modoConfigurarMateriasActivo = false;
+      guardarLocal();
+      actualizarSelectsMaterias();
+      renderPanelConfigurarMaterias();
+      render();
+      alert("ASIGNATURAS CONFIRMADAS EN TODO AMADEUS SYSTEM.");
+    }
+
+    function renderPanelConfigurarMaterias() {
+      const cont = document.getElementById("contenedor-config-materias-postdepuracion");
+      if (!cont) return;
+      if (!modoConfigurarMateriasActivo) {
+        cont.innerHTML = "";
+        return;
+      }
+
+      cont.innerHTML = `
+        <div class="subject-setup-panel">
+          <div class="section-header" style="border-left-color: var(--amber);">
+            <h2 style="color:var(--amber);">CONFIGURAR ASIGNATURAS // SEMESTRE ${semestreActualSistema}</h2>
+          </div>
+          <p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:12px;">
+            Edita, elimina o agrega las materias de este semestre. Al pulsar <strong>CONFIRMAR MATERIAS</strong>, este apartado desaparecerá hasta la próxima depuración.
+          </p>
+          <div class="row">
+            <label>NOMBRE DE LA ASIGNATURA:
+              <input type="text" id="nueva-materia-nombre" placeholder="Ej. Física I / Programación Estructurada">
+            </label>
+            <label style="max-width:120px;">COLOR NEÓN:
+              <input type="color" id="nueva-materia-color" value="#38bdf8" style="height:42px; padding:4px; cursor:pointer;">
+            </label>
+          </div>
+          <div style="margin-top:10px;">
+            <button type="button" class="btn-ui" onclick="agregarNuevaMateriaSemestre()">+ AGREGAR ASIGNATURA</button>
+          </div>
+          <div class="subject-chip-list">
+            ${MATERIAS_OFICIALES.map((m, idx) => `
+              <div class="subject-chip-row">
+                <span style="color:${getColorMateria(m)}; font-weight:700;">${m.toUpperCase()}</span>
+                <button type="button" class="btn-ui btn-ui-danger" style="padding:3px 9px; font-size:0.72rem;" onclick="eliminarMateriaSemestre(${idx})">QUITAR</button>
+              </div>
+            `).join("")}
+          </div>
+          <button type="button" class="btn-ui btn-ui-primary" style="width:100%;" onclick="confirmarMateriasDelSemestre()">CONFIRMAR MATERIAS DEL SEMESTRE</button>
+        </div>
+      `;
     }
 
     function setFiltro(tipo) {
@@ -2167,7 +2933,7 @@
     }
 
     /* =====================================================================
-       LÍNEA DEL TIEMPO: DÍAS CLARAMENTE SEPARADOS + ESCALA HASTA 24 HORAS
+       LÍNEA DEL TIEMPO: DÍAS SEPARADOS + ESCALA HASTA 24 HRS + LEMA EN LATÍN
        ===================================================================== */
     function construirLineaDelTiempo(items) {
       const MS_POR_DIA = 1000 * 60 * 60 * 24;
@@ -2200,7 +2966,6 @@
 
       const totalDiasEnteros = Math.min(365, Math.max(0, Math.round((endDayTs - startDayTs) / MS_POR_DIA)));
 
-      // Separación física notoria entre días (14 px de brecha visual entre cada segmento)
       const BRECHA_ENTRE_DIAS = 14;
       const ANCHO_BASE_DIA = 112 * timelineZoom;
       const EXTRA_POR_TAREA = 56 * timelineZoom;
@@ -2240,12 +3005,11 @@
       let segmentsHtml = "";
       let ultimoMesMostrado = "";
 
-      // Escala progresiva de horas según el nivel de zoom (hasta mostrar las 24 horas completas)
       let pasoHoras = null;
-      if (timelineZoom >= 5.2) pasoHoras = 1;       // 24 horas: 00, 01, 02 ... 23
-      else if (timelineZoom >= 3.4) pasoHoras = 2;  // cada 2 horas
-      else if (timelineZoom >= 2.2) pasoHoras = 4;  // cada 4 horas
-      else if (timelineZoom >= 1.5) pasoHoras = 6;  // cada 6 horas
+      if (timelineZoom >= 5.2) pasoHoras = 1;
+      else if (timelineZoom >= 3.4) pasoHoras = 2;
+      else if (timelineZoom >= 2.2) pasoHoras = 4;
+      else if (timelineZoom >= 1.5) pasoHoras = 6;
 
       for (let d = 0; d <= totalDiasEnteros; d++) {
         const tsDia = startDayTs + d * MS_POR_DIA;
@@ -2340,12 +3104,12 @@
         <div class="timeline-shell">
           <div class="timeline-topbar">
             <span class="timeline-clock-pill" id="tl-clock-display">${obtenerMomentoDelDiaTexto(ahora)}</span>
+            <span class="timeline-latin-motto">Tanquam ex ungue leonem</span>
             <div class="timeline-zoom-controls">
-              <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(-0.55)" title="Alejar zoom">−</button>
-              <button type="button" class="timeline-zoom-label" style="background:none; border:none;" onclick="resetearZoomTimeline()" title="Restablecer zoom 100%">${Math.round(timelineZoom * 100)}%</button>
-              <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(0.55)" title="Acercar zoom hasta ver las 24 horas">+</button>
+              <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(-0.55)">−</button>
+              <button type="button" class="timeline-zoom-label" style="background:none; border:none;" onclick="resetearZoomTimeline()">${Math.round(timelineZoom * 100)}%</button>
+              <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(0.55)">+</button>
             </div>
-            <span class="timeline-legend-hint">ZOOM CON EL CURSOR SOBRE LA LÍNEA HASTA 24 HRS · PASA O TOCA UNA BOLITA</span>
           </div>
           <div class="timeline-scroll-viewport" id="tl-scroll-viewport">
             <div class="timeline-track-canvas" style="width:${anchoCanvas}px;">
@@ -2444,7 +3208,7 @@
 
     function calcularP3Materia(materia) {
       const matNorm = normalizarMateria(materia);
-      const tareasMat = tareas.filter(t => normalizarMateria(t.materia).toLowerCase() === matNorm.toLowerCase() && (t.parcial === 3 || !t.parcial));
+      const tareasMat = tareas.filter(t => normalizarMateria(t.materia).toLowerCase() === matNorm.toLowerCase());
       
       let puntosGanadosBase100 = 0;
       let puntosGanadosExtra100 = 0;
@@ -2505,17 +3269,6 @@
       render();
     }
 
-    function ejecutarReinicioSemestre() {
-      if (confirm("ADVERTENCIA DE SEGURIDAD:\n¿Confirmar reinicio de semestre?")) {
-        tareas = [];
-        for (let k in calificacionesSemestre) calificacionesSemestre[k] = { p1: null, p2: null, extraP3: 0 };
-        guardarLocal();
-        render();
-        alert("SISTEMA RESTABLECIDO.");
-        cambiarVista('evaluacion');
-      }
-    }
-
     function guardarClientId() {
       const val = document.getElementById("input-client-id").value.trim();
       if (!val) return alert("CLIENT ID INVÁLIDO.");
@@ -2556,8 +3309,13 @@
     }
 
     window.addEventListener("load", () => {
-      const selectMat = document.getElementById("input-materia");
-      if (selectMat) selectMat.innerHTML = MATERIAS_OFICIALES.map(m => `<option value="${m}">${m.toUpperCase()}</option>`).join("");
+      actualizarSelectsMaterias();
+      renderPanelConfigurarMaterias();
+
+      const mesHoy = new Date().getMonth();
+      const selMes = document.getElementById("gugol-select-mes");
+      if (selMes) selMes.value = String(mesHoy);
+
       const savedClientId = localStorage.getItem("gcal_client_id");
       if (savedClientId) {
         const input = document.getElementById("input-client-id");
@@ -2622,10 +3380,17 @@
     }
 
     function exportarTareas() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ tareas, calificacionesSemestre, pesosParciales }, null, 2));
+      const respaldo = {
+        semestre: semestreActualSistema,
+        parcial: parcialActualSistema,
+        tareas,
+        calificacionesSemestre,
+        pesosParciales
+      };
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(respaldo, null, 2));
       const a = document.createElement("a");
       a.setAttribute("href", dataStr);
-      a.setAttribute("download", "cab_respaldo_academico_1im9.json");
+      a.setAttribute("download", `amadeus_semestre_${semestreActualSistema}_parcial_${parcialActualSistema}.json`);
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -2661,10 +3426,11 @@
       botones.forEach(b => b.classList.remove("active"));
       const panel = document.getElementById("vista-" + vista);
       if (panel) panel.classList.add("active");
-      const nombres = ['cronograma', 'materias', 'evaluacion', 'datos', 'config'];
+      const nombres = ['cronograma', 'materias', 'evaluacion', 'gugol', 'datos', 'config'];
       const idx = nombres.indexOf(vista);
       if (idx !== -1 && botones[idx]) botones[idx].classList.add("active");
-      render();
+      if (vista === "gugol") renderGugol();
+      else render();
     }
 
     function alternarTarea(id) {
@@ -2713,7 +3479,8 @@
         califX: null,
         completada: false,
         sincronizada: false,
-        parcial: 3
+        semestre: semestreActualSistema,
+        parcial: parcialActualSistema
       });
       guardarLocal();
       e.target.reset();
@@ -2979,7 +3746,7 @@
 
       evalP3El.innerHTML = MATERIAS_OFICIALES.map(mat => {
         const p3Info = calcularP3Materia(mat);
-        const tareasP3 = tareas.filter(t => normalizarMateria(t.materia).toLowerCase() === mat.toLowerCase() && (t.parcial === 3 || !t.parcial));
+        const tareasP3 = tareas.filter(t => normalizarMateria(t.materia).toLowerCase() === mat.toLowerCase());
         const colorMat = getColorMateria(mat);
         const matBarStyle = `background: linear-gradient(90deg, ${colorMat}99 0%, ${colorMat} 100%);`;
         const matPctStyle = `color: ${colorMat};`;
@@ -3032,7 +3799,7 @@
                     </div>
                   </div>
                 `;
-              }).join("") : "<p style='font-size:0.8rem; color:#64748b;'>Sin actividades registradas para el 3er parcial.</p>"}
+              }).join("") : "<p style='font-size:0.8rem; color:#64748b;'>Sin actividades registradas para el parcial actual.</p>"}
             </div>
           </div>
         `;
@@ -3087,6 +3854,10 @@
       } else {
         hudNumero.innerText = "0.00";
         hudEstado.innerText = "ESCALA PONDERADA OFICIAL // REDONDEO A ENTEROS POR ASIGNATURA";
+      }
+
+      if (document.getElementById("vista-gugol")?.classList.contains("active")) {
+        renderGugol();
       }
     }
 
