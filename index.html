@@ -580,7 +580,7 @@
     }
 
     /* =====================================================================
-       INTERFAZ GÚGOL // SIN BARRA + RECUADROS DE COINCIDENCIA >= 50%
+       INTERFAZ GÚGOL // RANGOS DE SEMANA Y COINCIDENCIA >= 40% / 50-50
        ===================================================================== */
     .gugol-hero {
       background: linear-gradient(180deg, #1b1433 0%, #0d1222 100%);
@@ -2279,7 +2279,7 @@
     }
 
     /* =====================================================================
-       GÚGOL // ANCLAJE A FINALES DEL MES OBJETIVO + COINCIDENCIA >= 50% (O 50/50)
+       GÚGOL // DOS RANGOS SI HAY 50/50 O SEGUNDA SEMANA >= 40%, SIN DETALLES
        ===================================================================== */
     const DIAS_SEMANA_CORTOS = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
 
@@ -2327,14 +2327,6 @@
       return new Date(anio, mesIdx0 + 1, 0).getDate();
     }
 
-    /**
-     * Ancla el lote de un parcial al cierre del Mes Objetivo M:
-     * - Si el lote de ese Semestre+Parcial cierra en un mes principal (ej. octubre)
-     *   y tiene entregas que cruzan a inicios del mes siguiente (ej. 3 de noviembre),
-     *   el mes ancla del lote es octubre (mes 9), por lo que el 3 de noviembre tiene
-     *   offset de +1 mes respecto al mes ancla y se proyecta a inicios de (mesDestino + 1),
-     *   jamás al inicio del propio mesDestino.
-     */
     function construirMapaMesAnclaPorLote(registros) {
       const porLote = {};
       registros.forEach(r => {
@@ -2350,8 +2342,6 @@
         const fechas = porLote[key].sort((a, b) => a.getTime() - b.getTime());
         const ultima = fechas[fechas.length - 1];
         const primera = fechas[0];
-        // Si la última fecha cae en los primeros 10 días del mes siguiente respecto a la primera fecha del parcial,
-        // el mes de cierre real del parcial es el mes previo al de esa fecha desbordada.
         if (ultima.getDate() <= 10 && (ultima.getFullYear() * 12 + ultima.getMonth()) > (primera.getFullYear() * 12 + primera.getMonth())) {
           const prevMonthDate = new Date(ultima.getFullYear(), ultima.getMonth() - 1, 1);
           mapaAncla[key] = { anio: prevMonthDate.getFullYear(), mes: prevMonthDate.getMonth() };
@@ -2371,7 +2361,6 @@
       const ancla = mapaAnclaLotes[loteKey] || { anio: fObj.getFullYear(), mes: fObj.getMonth() };
 
       const diffMesesRespectoAncla = (fObj.getFullYear() * 12 + fObj.getMonth()) - (ancla.anio * 12 + ancla.mes);
-      // Offset relativo al cierre de mesDestino (0 = finales de mesDestino, +1 = inicios del mes siguiente)
       const offsetFinal = diffMesesRespectoAncla >= 1 ? 1 : 0;
 
       const diaOrigen = fObj.getDate();
@@ -2409,11 +2398,11 @@
     }
 
     /**
-     * Regla estricta de coincidencia >= 50%:
-     * - Si una semana de lunes a domingo tiene >= 50% de las actividades, esa es la ganadora única.
-     * - Si hay un empate exacto 50/50 entre dos semanas, devuelve ambas versiones (50% y 50%).
-     * - Si ninguna semana individual llega al 50% por dispersión, agrupa el bloque consecutivo
-     *   de semanas contiguas mínimo necesario para garantizar >= 50% de coincidencia real.
+     * Regla solicitada:
+     * - Si hay 50/50 o si existe una segunda semana que concentra >= 40% de los eventos,
+     *   se muestran AMBOS rangos de semana (solo los días) y NO se muestran casos aislados.
+     * - Si lo que queda fuera de la semana principal es < 40% (disperso o minoritario),
+     *   se muestra solo la semana dominante y se listan los casos aislados.
      */
     function calcularSemanasMayoritarias(puntosProyectados) {
       if (!puntosProyectados.length) return null;
@@ -2439,88 +2428,39 @@
         return a.lunes.getTime() - b.lunes.getTime();
       });
 
-      const maxCount = semanasPorDensidad[0].items.length;
-      const maxPct = (maxCount / totalMuestra) * 100;
+      const s1 = semanasPorDensidad[0];
+      const s2 = semanasPorDensidad.length >= 2 ? semanasPorDensidad[1] : null;
+      const pct1 = (s1.items.length / totalMuestra) * 100;
+      const pct2 = s2 ? (s2.items.length / totalMuestra) * 100 : 0;
 
-      // Caso 1: Empate exacto 50 / 50 entre dos semanas
-      if (maxPct === 50 && semanasPorDensidad.length >= 2 && semanasPorDensidad[1].items.length === maxCount) {
-        const s1 = semanasPorDensidad[0];
-        const s2 = semanasPorDensidad[1];
-        const keysGanadoras = new Set([s1.weekKey, s2.weekKey]);
-        const aislados = puntosProyectados
-          .filter(p => !keysGanadoras.has(p.proy.weekKey))
-          .sort((a, b) => a.proy.fechaProy.getTime() - b.proy.fechaProy.getTime());
-
+      // Si hay empate 50/50 o la segunda semana tiene >= 40% de coincidencia -> dos rangos de dos semanas, sin casos aislados
+      if (s2 && (pct2 >= 40 || (pct1 === 50 && pct2 === 50))) {
+        const dosSemanasCrono = [s1, s2].sort((a, b) => a.lunes.getTime() - b.lunes.getTime());
         return {
-          esEmpate50: true,
-          versiones: [
-            { lunes: s1.lunes, domingo: s1.domingo, enSemana: s1.items.length, porcentaje: 50 },
-            { lunes: s2.lunes, domingo: s2.domingo, enSemana: s2.items.length, porcentaje: 50 }
-          ],
+          dosRangos: true,
+          versiones: dosSemanasCrono.map(sem => ({
+            lunes: sem.lunes,
+            domingo: sem.domingo,
+            enSemana: sem.items.length,
+            porcentaje: Math.round((sem.items.length / totalMuestra) * 100)
+          })),
           totalMuestra,
-          aislados
+          aislados: []
         };
       }
 
-      // Caso 2: Una sola semana ya alcanza estrictamente >= 50%
-      if (maxPct >= 50) {
-        const ganadora = semanasPorDensidad[0];
-        const aislados = puntosProyectados
-          .filter(p => p.proy.weekKey !== ganadora.weekKey)
-          .sort((a, b) => a.proy.fechaProy.getTime() - b.proy.fechaProy.getTime());
-
-        return {
-          esEmpate50: false,
-          versiones: [{
-            lunes: ganadora.lunes,
-            domingo: ganadora.domingo,
-            enSemana: ganadora.items.length,
-            porcentaje: Math.round(maxPct)
-          }],
-          totalMuestra,
-          aislados
-        };
-      }
-
-      // Caso 3: Ninguna semana aislada llega al 50% -> se toma el bloque mínimo de semanas contiguas (lunes a domingo) que alcance >= 50%
-      const semanasCrono = Object.values(gruposSemana).sort((a, b) => a.lunes.getTime() - b.lunes.getTime());
-      let mejorVentana = null;
-
-      for (let i = 0; i < semanasCrono.length; i++) {
-        let suma = 0;
-        const keysIncluidas = new Set();
-        for (let j = i; j < semanasCrono.length; j++) {
-          suma += semanasCrono[j].items.length;
-          keysIncluidas.add(semanasCrono[j].weekKey);
-          const pct = (suma / totalMuestra) * 100;
-          if (pct >= 50) {
-            const spanSemanas = j - i + 1;
-            if (!mejorVentana || spanSemanas < mejorVentana.spanSemanas || (spanSemanas === mejorVentana.spanSemanas && suma > mejorVentana.enSemana)) {
-              mejorVentana = {
-                lunes: semanasCrono[i].lunes,
-                domingo: semanasCrono[j].domingo,
-                enSemana: suma,
-                porcentaje: Math.round(pct),
-                keysIncluidas,
-                spanSemanas
-              };
-            }
-            break;
-          }
-        }
-      }
-
+      // Si la segunda semana / remanente es < 40%, se muestra solo la semana principal y los casos aislados
       const aislados = puntosProyectados
-        .filter(p => !mejorVentana.keysIncluidas.has(p.proy.weekKey))
+        .filter(p => p.proy.weekKey !== s1.weekKey)
         .sort((a, b) => a.proy.fechaProy.getTime() - b.proy.fechaProy.getTime());
 
       return {
-        esEmpate50: false,
+        dosRangos: false,
         versiones: [{
-          lunes: mejorVentana.lunes,
-          domingo: mejorVentana.domingo,
-          enSemana: mejorVentana.enSemana,
-          porcentaje: mejorVentana.porcentaje
+          lunes: s1.lunes,
+          domingo: s1.domingo,
+          enSemana: s1.items.length,
+          porcentaje: Math.round(pct1)
         }],
         totalMuestra,
         aislados
@@ -2658,24 +2598,23 @@
           `;
         }
 
-        const rangosPillsHtml = resultado.versiones.map((v, i) => {
+        // Mostrar únicamente los rangos de días (sin nombres de materias ni detalles extra)
+        const rangosPillsHtml = resultado.versiones.map(v => {
           const textoRango = formatearSemanaLunesADomingo(v.lunes, v.domingo);
-          const prefijo = resultado.esEmpate50 ? `OPCIÓN ${i + 1}: ` : "";
-          return `<span class="gugol-range-pill" style="border-color:${cat.color};">${prefijo}${textoRango}</span>`;
+          return `<span class="gugol-range-pill" style="border-color:${cat.color};">${textoRango}</span>`;
         }).join("");
 
-        const vPrincipal = resultado.versiones[0];
-        const coincidenciaTexto = resultado.esEmpate50
-          ? `${vPrincipal.enSemana} Y ${resultado.versiones[1].enSemana} DE ${resultado.totalMuestra} COINCIDEN`
-          : `${vPrincipal.enSemana} DE ${resultado.totalMuestra} COINCIDEN`;
+        const coincidenciaTexto = resultado.dosRangos
+          ? `${resultado.versiones[0].enSemana} Y ${resultado.versiones[1].enSemana} DE ${resultado.totalMuestra} COINCIDEN`
+          : `${resultado.versiones[0].enSemana} DE ${resultado.totalMuestra} COINCIDEN`;
 
-        const pctTexto = resultado.esEmpate50
-          ? `50% / 50% DE COINCIDENCIA`
-          : `${vPrincipal.porcentaje}% DE COINCIDENCIA`;
+        const pctTexto = resultado.dosRangos
+          ? `${resultado.versiones[0].porcentaje}% / ${resultado.versiones[1].porcentaje}% DE COINCIDENCIA`
+          : `${resultado.versiones[0].porcentaje}% DE COINCIDENCIA`;
 
         const lotesOrigenSet = [...new Set(puntos.map(p => `SEMESTRE ${p.semestre} · PARCIAL ${p.parcial}`))];
 
-        const aisladosHtml = resultado.aislados.length
+        const aisladosHtml = (!resultado.dosRangos && resultado.aislados.length)
           ? `<div class="gugol-outlier-wrapper">
               <div class="gugol-outlier-bar">
                 <span class="gugol-outlier-label">CASOS AISLADOS (${resultado.aislados.length})</span>
