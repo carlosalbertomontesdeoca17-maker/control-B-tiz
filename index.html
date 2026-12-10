@@ -580,7 +580,7 @@
     }
 
     /* =====================================================================
-       INTERFAZ GÚGOL // PROYECCIÓN INTERCUARTÍLICA (<= 10 DÍAS)
+       INTERFAZ GÚGOL // PROYECCIÓN LIMPIA Y CASOS AISLADOS DESPLEGABLES
        ===================================================================== */
     .gugol-hero {
       background: linear-gradient(180deg, #1b1433 0%, #0d1222 100%);
@@ -600,7 +600,7 @@
     }
 
     .gugol-title-badge {
-      font-size: 1.3rem;
+      font-size: 1.35rem;
       font-weight: 700;
       letter-spacing: 3px;
       color: #e9d5ff;
@@ -611,13 +611,12 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
-      margin-top: 10px;
     }
 
     .gugol-forecast-card {
       background: #0e1526;
       border: 1px solid #253659;
-      padding: 16px;
+      padding: 18px;
       margin-bottom: 16px;
     }
 
@@ -626,14 +625,14 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 10px;
     }
 
     .gugol-range-pill {
-      font-size: 1.12rem;
+      font-size: 1.15rem;
       font-weight: 700;
-      padding: 5px 14px;
+      padding: 6px 14px;
       border: 1px solid var(--accent);
       background: rgba(56, 189, 248, 0.14);
       color: #ffffff;
@@ -642,7 +641,7 @@
 
     .gugol-month-track {
       position: relative;
-      height: 22px;
+      height: 20px;
       background: #070b14;
       border: 1px solid #1e2d48;
       margin: 10px 0 8px 0;
@@ -653,18 +652,50 @@
       position: absolute;
       top: 0;
       bottom: 0;
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.5) 0%, rgba(192, 132, 252, 0.85) 100%);
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.55) 0%, rgba(192, 132, 252, 0.9) 100%);
       border-left: 2px solid #ffffff;
       border-right: 2px solid #ffffff;
     }
 
-    .gugol-outlier-box {
-      margin-top: 10px;
-      padding: 9px 12px;
-      background: rgba(245, 158, 11, 0.1);
+    .gugol-outlier-wrapper {
+      margin-top: 12px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.45);
       border-left: 3px solid var(--amber);
-      font-size: 0.82rem;
-      color: #fde68a;
+      padding: 10px 14px;
+    }
+
+    .gugol-outlier-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gugol-outlier-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fbbf24;
+      letter-spacing: 1px;
+    }
+
+    .gugol-outlier-list {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(245, 158, 11, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gugol-outlier-item {
+      background: #0a101d;
+      border: 1px solid #263656;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #f8fafc;
     }
 
     .gugol-batch-chip {
@@ -673,8 +704,8 @@
       gap: 8px;
       background: #131c31;
       border: 1px solid #334155;
-      padding: 5px 10px;
-      font-size: 0.78rem;
+      padding: 6px 12px;
+      font-size: 0.8rem;
       font-weight: 700;
       color: #e2e8f0;
     }
@@ -1542,43 +1573,40 @@
       </div>
     </section>
 
-    <!-- 4: GÚGOL // MOTOR PREDICTIVO INTERCUARTÍLICO -->
+    <!-- 4: GÚGOL -->
     <section id="vista-gugol" class="view-panel">
       <div class="gugol-hero">
         <div class="gugol-hero-top">
-          <div>
-            <div class="gugol-title-badge">GÚGOL // MOTOR DE ESTIMACIÓN</div>
-            <p style="font-size:0.8rem; color:#cbd5e1; margin-top:4px;">Proyección proporcional intercuartílica (&le; 10 días) basada exclusivamente en Exámenes, Evidencias Integradoras, Proyecto Aula y Banco de Reactivos (Álgebra).</p>
-          </div>
+          <div class="gugol-title-badge">GÚGOL</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <input type="file" id="gugol-json-input" accept=".json" style="display:none;" onchange="prepararImportacionJsonGugol(event)">
-            <button type="button" class="btn-ui btn-ui-primary" onclick="document.getElementById('gugol-json-input').click()">+ CARGAR JSON HISTÓRICO</button>
+            <button type="button" class="btn-ui btn-ui-primary" onclick="document.getElementById('gugol-json-input').click()">+ CARGAR JSON</button>
           </div>
         </div>
 
         <div class="gugol-controls-grid">
-          <label>PARCIAL A PROYECTAR:
+          <label>PARCIAL:
             <select id="gugol-select-parcial" onchange="renderGugol()">
-              <option value="todos">TODOS LOS PARCIALES DISPONIBLES</option>
+              <option value="todos">TODOS LOS PARCIALES</option>
               <option value="1">PARCIAL 1</option>
               <option value="2">PARCIAL 2</option>
               <option value="3" selected>PARCIAL 3</option>
             </select>
           </label>
-          <label>MES OBJETIVO DE PROYECCIÓN:
+          <label>MES OBJETIVO:
             <select id="gugol-select-mes" onchange="renderGugol()">
-              <option value="0">ENERO (31 DÍAS)</option>
-              <option value="1">FEBRERO (28 DÍAS)</option>
-              <option value="2">MARZO (31 DÍAS)</option>
-              <option value="3">ABRIL (30 DÍAS)</option>
-              <option value="4">MAYO (31 DÍAS)</option>
-              <option value="5">JUNIO (30 DÍAS)</option>
-              <option value="6">JULIO (31 DÍAS)</option>
-              <option value="7">AGOSTO (31 DÍAS)</option>
-              <option value="8">SEPTIEMBRE (30 DÍAS)</option>
-              <option value="9">OCTUBRE (31 DÍAS)</option>
-              <option value="10">NOVIEMBRE (30 DÍAS)</option>
-              <option value="11">DICIEMBRE (31 DÍAS)</option>
+              <option value="0">ENERO</option>
+              <option value="1">FEBRERO</option>
+              <option value="2">MARZO</option>
+              <option value="3">ABRIL</option>
+              <option value="4">MAYO</option>
+              <option value="5">JUNIO</option>
+              <option value="6">JULIO</option>
+              <option value="7">AGOSTO</option>
+              <option value="8">SEPTIEMBRE</option>
+              <option value="9">OCTUBRE</option>
+              <option value="10">NOVIEMBRE</option>
+              <option value="11">DICIEMBRE</option>
             </select>
           </label>
         </div>
@@ -1587,7 +1615,7 @@
       <div id="gugol-resultados-container"></div>
 
       <div class="section-header" style="margin-top:24px;">
-        <h2>LOTES HISTÓRICOS ETIQUETADOS EN GÚGOL</h2>
+        <h2>LOTES REGISTRADOS</h2>
       </div>
       <div id="gugol-lotes-lista" class="action-box"></div>
     </section>
@@ -1699,8 +1727,8 @@
       </div>
 
       <div class="action-box" style="border-left: 3px solid var(--amber);">
-        <h3 style="color:var(--amber);">DEPURACIÓN DE SEMESTRE // TRANSICIÓN A GÚGOL</h3>
-        <p>Archiva tus fechas clave en GÚGOL, limpia las entregas activas del semestre que termina y habilita el alta de asignaturas del nuevo semestre en REGISTRO:</p>
+        <h3 style="color:var(--amber);">DEPURACIÓN DE SEMESTRE</h3>
+        <p>Archiva las fechas clave en GÚGOL, limpia el semestre actual y habilita el alta de asignaturas en REGISTRO:</p>
         <button type="button" class="btn-ui btn-ui-danger" onclick="abrirModalDepuracionSemestre()">DEPURAR SEMESTRE</button>
       </div>
     </section>
@@ -1713,12 +1741,9 @@
   <div id="modal-depurar-semestre" class="modal-overlay">
     <div class="modal-container">
       <div class="modal-header">
-        <h2 style="font-size:1.05rem; color:var(--amber);">DEPURAR SEMESTRE // ARCHIVO HISTÓRICO</h2>
+        <h2 style="font-size:1.05rem; color:var(--amber);">DEPURAR SEMESTRE</h2>
         <button type="button" class="btn-ui btn-ui-danger" onclick="cerrarModalDepuracion()">X</button>
       </div>
-      <p style="font-size:0.84rem; color:#cbd5e1; line-height:1.45;">
-        Antes de limpiar las entregas activas, confirma el etiquetado del lote que se archivará en <strong>GÚGOL</strong> (solo Exámenes, Evidencias Integradoras, Proyecto Aula y Banco de Reactivos de Álgebra):
-      </p>
       <div class="row">
         <label>SEMESTRE QUE TERMINA:
           <input type="number" id="depurar-num-semestre" min="1" max="12" value="1">
@@ -1733,10 +1758,10 @@
       </div>
       <label class="checkbox-panel-row">
         <input type="checkbox" id="depurar-descargar-json" class="toggle-crt" checked>
-        <span>DESCARGAR RESPALDO JSON ETIQUETADO AL DEPURAR</span>
+        <span>DESCARGAR RESPALDO JSON AL DEPURAR</span>
       </label>
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
-        <button type="button" class="btn-ui btn-ui-primary" style="flex:1;" onclick="ejecutarDepuracionSemestre()">CONFIRMAR DEPURACIÓN Y ABRIR GÚGOL</button>
+        <button type="button" class="btn-ui btn-ui-primary" style="flex:1;" onclick="ejecutarDepuracionSemestre()">CONFIRMAR DEPURACIÓN</button>
         <button type="button" class="btn-ui" onclick="cerrarModalDepuracion()">CANCELAR</button>
       </div>
     </div>
@@ -1746,15 +1771,15 @@
   <div id="modal-etiquetar-gugol" class="modal-overlay">
     <div class="modal-container">
       <div class="modal-header">
-        <h2 style="font-size:1.05rem; color:#d8b4fe;">ETIQUETAR LOTE JSON // GÚGOL</h2>
+        <h2 style="font-size:1.05rem; color:#d8b4fe;">ETIQUETAR LOTE JSON</h2>
         <button type="button" class="btn-ui btn-ui-danger" onclick="cerrarModalEtiquetarGugol()">X</button>
       </div>
       <p id="gugol-import-preview-msg" style="font-size:0.84rem; color:#cbd5e1; line-height:1.45;"></p>
       <div class="row">
-        <label>SEMESTRE AL QUE PERTENECE:
+        <label>SEMESTRE:
           <input type="number" id="gugol-import-semestre" min="1" max="12" value="1">
         </label>
-        <label>PARCIAL AL QUE PERTENECE:
+        <label>PARCIAL:
           <select id="gugol-import-parcial">
             <option value="1">PARCIAL 1</option>
             <option value="2">PARCIAL 2</option>
@@ -1841,7 +1866,6 @@
     let db = null;
     let unsubscribeFirestore = null;
 
-    // Estado implícito actual del sistema (se muestra explícitamente solo en GÚGOL)
     let semestreActualSistema = Number(localStorage.getItem("semestre_actual_amadeus")) || 1;
     let parcialActualSistema = Number(localStorage.getItem("parcial_actual_amadeus")) || 3;
     let modoConfigurarMateriasActivo = localStorage.getItem("modo_config_materias_amadeus") === "true";
@@ -1887,25 +1911,39 @@
 
     /* =====================================================================
        BASE HISTÓRICA PRECARGADA EN GÚGOL: SEMESTRE 1 · PARCIAL 2
+       (EVIDENCIAS INTEGRADORAS Y PROYECTO AULA SEPARADOS)
        ===================================================================== */
     const SEMILLA_GUGOL_S1_P2 = [
-      { id: "s1p2-1", semestre: 1, parcial: 2, categoria: "integradora_pa", materia: "Historia de México Contemporáneo I", actividad: "Proyecto Aula en equipo (Reflexión escrita)", fecha: "2026-10-16" },
-      { id: "s1p2-2", semestre: 1, parcial: 2, categoria: "integradora_pa", materia: "Historia de México Contemporáneo I", actividad: "Actividad Integradora (Cuento)", fecha: "2026-10-23" },
-      { id: "s1p2-3", semestre: 1, parcial: 2, categoria: "integradora_pa", materia: "Desarrollo Personal", actividad: "Actividad Integradora 2 (Infografía en equipo)", fecha: "2026-10-26" },
+      { id: "s1p2-1", semestre: 1, parcial: 2, categoria: "proyecto_aula", materia: "Historia de México Contemporáneo I", actividad: "Proyecto Aula en equipo (Reflexión escrita)", fecha: "2026-10-16" },
+      { id: "s1p2-2", semestre: 1, parcial: 2, categoria: "integradora", materia: "Historia de México Contemporáneo I", actividad: "Actividad Integradora (Cuento)", fecha: "2026-10-23" },
+      { id: "s1p2-3", semestre: 1, parcial: 2, categoria: "integradora", materia: "Desarrollo Personal", actividad: "Actividad Integradora 2 (Infografía en equipo)", fecha: "2026-10-26" },
       { id: "s1p2-4", semestre: 1, parcial: 2, categoria: "examen", materia: "Historia de México Contemporáneo I", actividad: "Examen 6 preguntas", fecha: "2026-10-27" },
       { id: "s1p2-5", semestre: 1, parcial: 2, categoria: "examen", materia: "Inglés I", actividad: "Examen escrito", fecha: "2026-10-28" },
       { id: "s1p2-6", semestre: 1, parcial: 2, categoria: "examen", materia: "Filosofía I", actividad: "Examen escrito", fecha: "2026-10-29" },
       { id: "s1p2-7", semestre: 1, parcial: 2, categoria: "examen", materia: "Desarrollo Personal", actividad: "Examen escrito", fecha: "2026-10-29" },
-      { id: "s1p2-8", semestre: 1, parcial: 2, categoria: "integradora_pa", materia: "Expresión Oral y Escrita I", actividad: "Entrega del Periódico Cienticero", fecha: "2026-10-29" },
+      { id: "s1p2-8", semestre: 1, parcial: 2, categoria: "integradora", materia: "Expresión Oral y Escrita I", actividad: "Entrega del Periódico Cienticero", fecha: "2026-10-29" },
       { id: "s1p2-9", semestre: 1, parcial: 2, categoria: "examen", materia: "Expresión Oral y Escrita I", actividad: "Examen escrito", fecha: "2026-10-29" },
-      { id: "s1p2-10", semestre: 1, parcial: 2, categoria: "integradora_pa", materia: "Inglés I", actividad: "Actividad Integradora Minecraft", fecha: "2026-10-30" },
+      { id: "s1p2-10", semestre: 1, parcial: 2, categoria: "integradora", materia: "Inglés I", actividad: "Actividad Integradora Minecraft", fecha: "2026-10-30" },
       { id: "s1p2-11", semestre: 1, parcial: 2, categoria: "banco_reactivos", materia: "Álgebra", actividad: "Entrega del Banco de Reactivos", fecha: "2026-11-03" }
     ];
+
+    function migrarCategoriaLegacyGugol(item) {
+      if (item.categoria === "integradora_pa") {
+        const txt = `${item.actividad || ""}`.toLowerCase();
+        return {
+          ...item,
+          categoria: /\b(?:proyecto\s*aula|proyecto\s+de\s+aula)\b/.test(txt) ? "proyecto_aula" : "integradora"
+        };
+      }
+      return item;
+    }
 
     let gugolRegistros = [];
     try {
       const rawGugol = JSON.parse(localStorage.getItem("gugol_registros_amadeus"));
-      gugolRegistros = (Array.isArray(rawGugol) && rawGugol.length) ? rawGugol : [...SEMILLA_GUGOL_S1_P2];
+      gugolRegistros = (Array.isArray(rawGugol) && rawGugol.length)
+        ? rawGugol.map(migrarCategoriaLegacyGugol)
+        : [...SEMILLA_GUGOL_S1_P2];
     } catch (e) {
       gugolRegistros = [...SEMILLA_GUGOL_S1_P2];
     }
@@ -2155,7 +2193,9 @@
             if (Array.isArray(data.tareas)) tareas = data.tareas.map(normalizarObjetoTarea);
             if (data.calificacionesSemestre) calificacionesSemestre = data.calificacionesSemestre;
             if (data.pesosParciales) pesosParciales = data.pesosParciales;
-            if (Array.isArray(data.gugolRegistros) && data.gugolRegistros.length) gugolRegistros = data.gugolRegistros;
+            if (Array.isArray(data.gugolRegistros) && data.gugolRegistros.length) {
+              gugolRegistros = data.gugolRegistros.map(migrarCategoriaLegacyGugol);
+            }
             guardarLocal(true);
             actualizarSelectsMaterias();
             render();
@@ -2206,7 +2246,7 @@
     }
 
     /* =====================================================================
-       GÚGOL // CLASIFICACIÓN ESTRICTA Y CÁLCULO INTERCUARTÍLICO (IQR <= 10 DÍAS)
+       GÚGOL // 4 CATEGORÍAS SEPARADAS Y CASOS AISLADOS PLEGABLES
        ===================================================================== */
     function clasificarActividadGugol(t) {
       const matNorm = normalizarMateria(t.materia);
@@ -2215,8 +2255,11 @@
       if (matNorm === "Álgebra" && txt.includes("banco de reactivos")) {
         return "banco_reactivos";
       }
-      if (/\b(?:proyecto\s*aula|proyecto\s+de\s+aula)\b/.test(txt) || /\b(?:evidencia\s+integradora|actividad\s+integradora|integradora)\b/.test(txt)) {
-        return "integradora_pa";
+      if (/\b(?:proyecto\s*aula|proyecto\s+de\s+aula)\b/.test(txt)) {
+        return "proyecto_aula";
+      }
+      if (/\b(?:evidencia\s+integradora|actividad\s+integradora|integradora)\b/.test(txt)) {
+        return "integradora";
       }
       if (/\b(?:examen|ex[aá]men|departamental|parcial\s+escrito)\b/.test(txt) && !txt.includes("prueba corta")) {
         return "examen";
@@ -2314,6 +2357,15 @@
       };
     }
 
+    function toggleCasosAisladosGugol(catKey) {
+      const lista = document.getElementById("gugol-outliers-" + catKey);
+      const btn = document.getElementById("btn-outliers-" + catKey);
+      if (!lista || !btn) return;
+      const abierto = lista.style.display === "flex";
+      lista.style.display = abierto ? "none" : "flex";
+      btn.innerText = abierto ? "VER ▾" : "OCULTAR ▴";
+    }
+
     function prepararImportacionJsonGugol(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -2332,7 +2384,7 @@
 
           document.getElementById("gugol-import-semestre").value = semSugerido;
           document.getElementById("gugol-import-parcial").value = String(parSugerido);
-          document.getElementById("gugol-import-preview-msg").innerText = `Archivo cargado con ${lista.length} registros. Confirma el Semestre y Parcial para que GÚGOL filtre las fechas clave:`;
+          document.getElementById("gugol-import-preview-msg").innerText = `${lista.length} registros detectados.`;
           document.getElementById("modal-etiquetar-gugol").style.display = "flex";
         } catch (err) {
           alert("No se pudo leer el archivo JSON.");
@@ -2354,7 +2406,7 @@
       const nuevos = extraerRegistrosGugolDesdeTareas(loteJsonPendienteGugol, sem, par);
 
       if (!nuevos.length) {
-        alert("No se detectaron Exámenes, Evidencias Integradoras, Proyectos Aula ni Banco de Reactivos con fecha en este JSON.");
+        alert("No se encontraron fechas válidas para GÚGOL en este JSON.");
         cerrarModalEtiquetarGugol();
         return;
       }
@@ -2374,11 +2426,10 @@
       cerrarModalEtiquetarGugol();
       document.getElementById("gugol-select-parcial").value = String(par);
       renderGugol();
-      alert(`GÚGOL INTEGRÓ ${nuevos.length} FECHAS CLAVE (SEMESTRE ${sem} · PARCIAL ${par}).`);
     }
 
     function eliminarLoteGugol(semestreNum, parcialNum) {
-      if (!confirm(`¿Eliminar de GÚGOL los datos de Semestre ${semestreNum} · Parcial ${parcialNum}?`)) return;
+      if (!confirm(`¿Eliminar lote Semestre ${semestreNum} · Parcial ${parcialNum}?`)) return;
       gugolRegistros = gugolRegistros.filter(g => !(g.semestre === semestreNum && g.parcial === parcialNum));
       guardarLocal();
       renderGugol();
@@ -2411,9 +2462,10 @@
       const filtrados = universo.filter(r => parcialFiltro === "todos" || String(r.parcial) === parcialFiltro);
 
       const categoriasConfig = [
-        { key: "integradora_pa", titulo: "EVIDENCIAS INTEGRADORAS Y PROYECTO AULA", color: "#38bdf8" },
+        { key: "integradora", titulo: "EVIDENCIAS INTEGRADORAS", color: "#38bdf8" },
+        { key: "proyecto_aula", titulo: "PROYECTO AULA", color: "#34d399" },
         { key: "examen", titulo: "EXÁMENES PARCIALES", color: "#c084fc" },
-        { key: "banco_reactivos", titulo: "BANCO DE REACTIVOS (EXCLUSIVO ÁLGEBRA)", color: "#f87171" }
+        { key: "banco_reactivos", titulo: "BANCO DE REACTIVOS (ÁLGEBRA)", color: "#f87171" }
       ];
 
       const etiquetaParcial = parcialFiltro === "todos" ? "TODOS LOS PARCIALES" : `PARCIAL ${parcialFiltro}`;
@@ -2433,7 +2485,7 @@
                 <strong style="color:${cat.color}; letter-spacing:1px;">${cat.titulo}</strong>
                 <span class="badge" style="border:1px solid #334155; color:#94a3b8;">${etiquetaParcial}</span>
               </div>
-              <p style="font-size:0.82rem; color:#94a3b8;">Sin muestras registradas para este parcial en esta categoría.</p>
+              <p style="font-size:0.84rem; color:#94a3b8;">Sin muestras registradas.</p>
             </div>
           `;
         }
@@ -2447,9 +2499,20 @@
         const lotesOrigenSet = [...new Set(puntos.map(p => `Semestre ${p.semestre} · Parcial ${p.parcial}`))];
 
         const aisladosHtml = nucleo.aislados.length
-          ? `<div class="gugol-outlier-box">
-              <strong>CASO${nucleo.aislados.length > 1 ? 'S' : ''} AISLADO${nucleo.aislados.length > 1 ? 'S' : ''} FUERA DEL RANGO DE 10 DÍAS:</strong><br>
-              ${nucleo.aislados.map(a => `• <strong>${a.materia}</strong> (${a.actividad}) — Proyectado al día <strong>${a.diaProyectado}</strong> [Semestre ${a.semestre} · Parcial ${a.parcial}]`).join("<br>")}
+          ? `<div class="gugol-outlier-wrapper">
+              <div class="gugol-outlier-bar">
+                <span class="gugol-outlier-label">CASOS AISLADOS (${nucleo.aislados.length})</span>
+                <button type="button" class="btn-ui" id="btn-outliers-${cat.key}" style="padding:4px 10px; font-size:0.74rem;" onclick="toggleCasosAisladosGugol('${cat.key}')">VER ▾</button>
+              </div>
+              <div id="gugol-outliers-${cat.key}" class="gugol-outlier-list" style="display:none;">
+                ${nucleo.aislados.map(a => `
+                  <div class="gugol-outlier-item">
+                    <div style="font-weight:700; color:${getColorMateria(a.materia)};">${a.materia.toUpperCase()} — DÍA ${a.diaProyectado} DE ${nombreMesDestino}</div>
+                    <div style="color:#e2e8f0; margin-top:2px;">${a.actividad}</div>
+                    <div style="font-size:0.78rem; color:#94a3b8; margin-top:3px;">Semestre ${a.semestre} · Parcial ${a.parcial}</div>
+                  </div>
+                `).join("")}
+              </div>
             </div>`
           : "";
 
@@ -2457,17 +2520,16 @@
           <div class="gugol-forecast-card" style="border-left: 3px solid ${cat.color};">
             <div class="gugol-forecast-header">
               <div>
-                <div style="font-size:0.96rem; font-weight:700; color:${cat.color}; letter-spacing:1px;">${cat.titulo}</div>
-                <div style="font-size:0.76rem; color:#94a3b8; margin-top:2px;">Origen: ${lotesOrigenSet.join(" | ")} · Muestra: ${nucleo.totalMuestra} evento${nucleo.totalMuestra > 1 ? 's' : ''} · Pico mediano: día ${nucleo.mediana}</div>
+                <div style="font-size:1rem; font-weight:700; color:${cat.color}; letter-spacing:1px;">${cat.titulo}</div>
+                <div style="font-size:0.78rem; color:#94a3b8; margin-top:3px;">${lotesOrigenSet.join(" | ")} · ${nucleo.totalMuestra} evento${nucleo.totalMuestra > 1 ? 's' : ''} · Pico: día ${nucleo.mediana}</div>
               </div>
               <span class="gugol-range-pill" style="border-color:${cat.color};">${rangoTexto}</span>
             </div>
-            <div class="gugol-month-track" title="Distribución proporcional sobre los ${diasMesDestino} días de ${nombreMesDestino}">
+            <div class="gugol-month-track">
               <div class="gugol-iqr-window" style="left:${leftPct}%; width:${Math.min(100 - leftPct, widthPct)}%;"></div>
             </div>
-            <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#64748b; font-weight:700;">
+            <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:#64748b; font-weight:700;">
               <span>1 ${nombreMesDestino.slice(0, 3)}</span>
-              <span>VENTANA MÁX. 10 DÍAS (${nucleo.fin - nucleo.inicio + 1} DÍAS)</span>
               <span>${diasMesDestino} ${nombreMesDestino.slice(0, 3)}</span>
             </div>
             ${aisladosHtml}
@@ -2488,12 +2550,12 @@
             ${lotesArr.map(l => `
               <div class="gugol-batch-chip">
                 <span style="color:#d8b4fe;">SEMESTRE ${l.semestre} · PARCIAL ${l.parcial}</span>
-                <span style="color:#94a3b8;">(${l.count} fechas)</span>
+                <span style="color:#94a3b8;">(${l.count})</span>
                 <button type="button" class="btn-ui btn-ui-danger" style="padding:2px 6px; font-size:0.68rem;" onclick="eliminarLoteGugol(${l.semestre}, ${l.parcial})" title="Eliminar lote">X</button>
               </div>
             `).join("")}
           </div>`
-        : `<p style="color:#94a3b8; font-size:0.82rem;">No hay lotes cargados en GÚGOL.</p>`;
+        : `<p style="color:#94a3b8; font-size:0.82rem;">Sin lotes registrados.</p>`;
     }
 
     /* =====================================================================
@@ -2555,7 +2617,7 @@
       cerrarModalDepuracion();
       renderPanelConfigurarMaterias();
       cambiarVista("datos");
-      alert(`SEMESTRE ${semArchivar} DEPURADO Y ARCHIVADO EN GÚGOL.\nConfigura ahora las asignaturas del Semestre ${semestreActualSistema} en REGISTRO.`);
+      alert(`SEMESTRE ${semArchivar} DEPURADO.\nConfigura ahora las asignaturas del Semestre ${semestreActualSistema} en REGISTRO.`);
     }
 
     function agregarNuevaMateriaSemestre() {
@@ -2601,7 +2663,7 @@
       actualizarSelectsMaterias();
       renderPanelConfigurarMaterias();
       render();
-      alert("ASIGNATURAS CONFIRMADAS EN TODO AMADEUS SYSTEM.");
+      alert("ASIGNATURAS CONFIRMADAS.");
     }
 
     function renderPanelConfigurarMaterias() {
@@ -2617,9 +2679,6 @@
           <div class="section-header" style="border-left-color: var(--amber);">
             <h2 style="color:var(--amber);">CONFIGURAR ASIGNATURAS // SEMESTRE ${semestreActualSistema}</h2>
           </div>
-          <p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:12px;">
-            Edita, elimina o agrega las materias de este semestre. Al pulsar <strong>CONFIRMAR MATERIAS</strong>, este apartado desaparecerá hasta la próxima depuración.
-          </p>
           <div class="row">
             <label>NOMBRE DE LA ASIGNATURA:
               <input type="text" id="nueva-materia-nombre" placeholder="Ej. Física I / Programación Estructurada">
