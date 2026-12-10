@@ -580,7 +580,7 @@
     }
 
     /* =====================================================================
-       INTERFAZ GÚGOL // RECUADROS DE COINCIDENCIA Y PARCIALES DE SEMESTRE
+       INTERFAZ GÚGOL // SIN BARRA + RECUADROS DE COINCIDENCIA >= 50%
        ===================================================================== */
     .gugol-hero {
       background: linear-gradient(180deg, #1b1433 0%, #0d1222 100%);
@@ -629,8 +629,15 @@
       margin-bottom: 14px;
     }
 
+    .gugol-ranges-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
     .gugol-range-pill {
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       font-weight: 700;
       padding: 6px 14px;
       border: 1px solid var(--accent);
@@ -643,7 +650,6 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 12px;
-      margin-bottom: 14px;
     }
 
     .gugol-stat-box {
@@ -685,26 +691,8 @@
       letter-spacing: 0.6px;
     }
 
-    .gugol-month-track {
-      position: relative;
-      height: 20px;
-      background: #070b14;
-      border: 1px solid #1e2d48;
-      margin: 8px 0 8px 0;
-      overflow: hidden;
-    }
-
-    .gugol-iqr-window {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.55) 0%, rgba(192, 132, 252, 0.9) 100%);
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #ffffff;
-    }
-
     .gugol-outlier-wrapper {
-      margin-top: 12px;
+      margin-top: 14px;
       background: rgba(245, 158, 11, 0.08);
       border: 1px solid rgba(245, 158, 11, 0.45);
       border-left: 3px solid var(--amber);
@@ -1639,7 +1627,7 @@
               <option value="3" selected>PARCIAL 3</option>
             </select>
           </label>
-          <label>MES OBJETIVO:
+          <label>MES OBJETIVO (CIERRE DE PARCIAL):
             <select id="gugol-select-mes" onchange="renderGugol()">
               <option value="0">ENERO</option>
               <option value="1">FEBRERO</option>
@@ -2291,7 +2279,7 @@
     }
 
     /* =====================================================================
-       GÚGOL // AGRUPACIÓN POR SEMANA CALENDARIO REAL (LUNES A DOMINGO)
+       GÚGOL // ANCLAJE A FINALES DEL MES OBJETIVO + COINCIDENCIA >= 50% (O 50/50)
        ===================================================================== */
     const DIAS_SEMANA_CORTOS = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
 
@@ -2339,21 +2327,65 @@
       return new Date(anio, mesIdx0 + 1, 0).getDate();
     }
 
-    function proyectarFechaEnMesObjetivo(fechaStr, mesDestinoIdx0) {
-      const fObj = parsearFechaLocal(fechaStr, "00:00:00");
+    /**
+     * Ancla el lote de un parcial al cierre del Mes Objetivo M:
+     * - Si el lote de ese Semestre+Parcial cierra en un mes principal (ej. octubre)
+     *   y tiene entregas que cruzan a inicios del mes siguiente (ej. 3 de noviembre),
+     *   el mes ancla del lote es octubre (mes 9), por lo que el 3 de noviembre tiene
+     *   offset de +1 mes respecto al mes ancla y se proyecta a inicios de (mesDestino + 1),
+     *   jamás al inicio del propio mesDestino.
+     */
+    function construirMapaMesAnclaPorLote(registros) {
+      const porLote = {};
+      registros.forEach(r => {
+        const f = parsearFechaLocal(r.fecha, "00:00:00");
+        if (!f) return;
+        const key = `${r.semestre}-${r.parcial}`;
+        if (!porLote[key]) porLote[key] = [];
+        porLote[key].push(f);
+      });
+
+      const mapaAncla = {};
+      Object.keys(porLote).forEach(key => {
+        const fechas = porLote[key].sort((a, b) => a.getTime() - b.getTime());
+        const ultima = fechas[fechas.length - 1];
+        const primera = fechas[0];
+        // Si la última fecha cae en los primeros 10 días del mes siguiente respecto a la primera fecha del parcial,
+        // el mes de cierre real del parcial es el mes previo al de esa fecha desbordada.
+        if (ultima.getDate() <= 10 && (ultima.getFullYear() * 12 + ultima.getMonth()) > (primera.getFullYear() * 12 + primera.getMonth())) {
+          const prevMonthDate = new Date(ultima.getFullYear(), ultima.getMonth() - 1, 1);
+          mapaAncla[key] = { anio: prevMonthDate.getFullYear(), mes: prevMonthDate.getMonth() };
+        } else {
+          mapaAncla[key] = { anio: ultima.getFullYear(), mes: ultima.getMonth() };
+        }
+      });
+      return mapaAncla;
+    }
+
+    function proyectarFechaAlCierreDeMesObjetivo(reg, mesDestinoIdx0, mapaAnclaLotes) {
+      const fObj = parsearFechaLocal(reg.fecha, "00:00:00");
       if (!fObj) return null;
+
       const anioObjetivo = new Date().getFullYear();
+      const loteKey = `${reg.semestre}-${reg.parcial}`;
+      const ancla = mapaAnclaLotes[loteKey] || { anio: fObj.getFullYear(), mes: fObj.getMonth() };
+
+      const diffMesesRespectoAncla = (fObj.getFullYear() * 12 + fObj.getMonth()) - (ancla.anio * 12 + ancla.mes);
+      // Offset relativo al cierre de mesDestino (0 = finales de mesDestino, +1 = inicios del mes siguiente)
+      const offsetFinal = diffMesesRespectoAncla >= 1 ? 1 : 0;
+
       const diaOrigen = fObj.getDate();
       const diasMesOrigen = obtenerDiasEnMes(fObj.getFullYear(), fObj.getMonth());
-      const diasMesDestino = obtenerDiasEnMes(anioObjetivo, mesDestinoIdx0);
+      const fechaMesRealDestino = new Date(anioObjetivo, mesDestinoIdx0 + offsetFinal, 1);
+      const diasMesDestino = obtenerDiasEnMes(fechaMesRealDestino.getFullYear(), fechaMesRealDestino.getMonth());
 
       const posRelativa = diasMesOrigen > 1 ? (diaOrigen - 1) / (diasMesOrigen - 1) : 0;
       const diaProyectado = Math.min(Math.max(1, Math.round(1 + posRelativa * (diasMesDestino - 1))), diasMesDestino);
-      const fechaProy = new Date(anioObjetivo, mesDestinoIdx0, diaProyectado);
+      const fechaProy = new Date(fechaMesRealDestino.getFullYear(), fechaMesRealDestino.getMonth(), diaProyectado);
 
       const diaSemLunes0 = (fechaProy.getDay() + 6) % 7;
-      const lunes = new Date(anioObjetivo, mesDestinoIdx0, diaProyectado - diaSemLunes0);
-      const domingo = new Date(anioObjetivo, mesDestinoIdx0, diaProyectado - diaSemLunes0 + 6);
+      const lunes = new Date(fechaProy.getFullYear(), fechaProy.getMonth(), diaProyectado - diaSemLunes0);
+      const domingo = new Date(fechaProy.getFullYear(), fechaProy.getMonth(), diaProyectado - diaSemLunes0 + 6);
       const weekKey = `${lunes.getFullYear()}-${String(lunes.getMonth() + 1).padStart(2, '0')}-${String(lunes.getDate()).padStart(2, '0')}`;
 
       return {
@@ -2366,20 +2398,29 @@
       };
     }
 
-    function formatearSemanaLunesADomingo(lunes, domingo, mesDestinoIdx0) {
+    function formatearSemanaLunesADomingo(lunes, domingo) {
       const nombresMeses = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
       const mesLun = MESES_CORTOS[lunes.getMonth()];
       const mesDom = MESES_CORTOS[domingo.getMonth()];
       if (lunes.getMonth() === domingo.getMonth()) {
-        return `LUN ${lunes.getDate()} AL DOM ${domingo.getDate()} DE ${nombresMeses[mesDestinoIdx0]}`;
+        return `LUN ${lunes.getDate()} AL DOM ${domingo.getDate()} DE ${nombresMeses[lunes.getMonth()]}`;
       }
       return `LUN ${lunes.getDate()} ${mesLun} AL DOM ${domingo.getDate()} ${mesDom}`;
     }
 
-    function calcularSemanaDominanteLunesADomingo(puntosProyectados) {
+    /**
+     * Regla estricta de coincidencia >= 50%:
+     * - Si una semana de lunes a domingo tiene >= 50% de las actividades, esa es la ganadora única.
+     * - Si hay un empate exacto 50/50 entre dos semanas, devuelve ambas versiones (50% y 50%).
+     * - Si ninguna semana individual llega al 50% por dispersión, agrupa el bloque consecutivo
+     *   de semanas contiguas mínimo necesario para garantizar >= 50% de coincidencia real.
+     */
+    function calcularSemanasMayoritarias(puntosProyectados) {
       if (!puntosProyectados.length) return null;
 
+      const totalMuestra = puntosProyectados.length;
       const gruposSemana = {};
+
       puntosProyectados.forEach(p => {
         const wk = p.proy.weekKey;
         if (!gruposSemana[wk]) {
@@ -2393,25 +2434,95 @@
         gruposSemana[wk].items.push(p);
       });
 
-      const semanasOrdenadas = Object.values(gruposSemana).sort((a, b) => {
+      const semanasPorDensidad = Object.values(gruposSemana).sort((a, b) => {
         if (b.items.length !== a.items.length) return b.items.length - a.items.length;
         return a.lunes.getTime() - b.lunes.getTime();
       });
 
-      const ganadora = semanasOrdenadas[0];
+      const maxCount = semanasPorDensidad[0].items.length;
+      const maxPct = (maxCount / totalMuestra) * 100;
+
+      // Caso 1: Empate exacto 50 / 50 entre dos semanas
+      if (maxPct === 50 && semanasPorDensidad.length >= 2 && semanasPorDensidad[1].items.length === maxCount) {
+        const s1 = semanasPorDensidad[0];
+        const s2 = semanasPorDensidad[1];
+        const keysGanadoras = new Set([s1.weekKey, s2.weekKey]);
+        const aislados = puntosProyectados
+          .filter(p => !keysGanadoras.has(p.proy.weekKey))
+          .sort((a, b) => a.proy.fechaProy.getTime() - b.proy.fechaProy.getTime());
+
+        return {
+          esEmpate50: true,
+          versiones: [
+            { lunes: s1.lunes, domingo: s1.domingo, enSemana: s1.items.length, porcentaje: 50 },
+            { lunes: s2.lunes, domingo: s2.domingo, enSemana: s2.items.length, porcentaje: 50 }
+          ],
+          totalMuestra,
+          aislados
+        };
+      }
+
+      // Caso 2: Una sola semana ya alcanza estrictamente >= 50%
+      if (maxPct >= 50) {
+        const ganadora = semanasPorDensidad[0];
+        const aislados = puntosProyectados
+          .filter(p => p.proy.weekKey !== ganadora.weekKey)
+          .sort((a, b) => a.proy.fechaProy.getTime() - b.proy.fechaProy.getTime());
+
+        return {
+          esEmpate50: false,
+          versiones: [{
+            lunes: ganadora.lunes,
+            domingo: ganadora.domingo,
+            enSemana: ganadora.items.length,
+            porcentaje: Math.round(maxPct)
+          }],
+          totalMuestra,
+          aislados
+        };
+      }
+
+      // Caso 3: Ninguna semana aislada llega al 50% -> se toma el bloque mínimo de semanas contiguas (lunes a domingo) que alcance >= 50%
+      const semanasCrono = Object.values(gruposSemana).sort((a, b) => a.lunes.getTime() - b.lunes.getTime());
+      let mejorVentana = null;
+
+      for (let i = 0; i < semanasCrono.length; i++) {
+        let suma = 0;
+        const keysIncluidas = new Set();
+        for (let j = i; j < semanasCrono.length; j++) {
+          suma += semanasCrono[j].items.length;
+          keysIncluidas.add(semanasCrono[j].weekKey);
+          const pct = (suma / totalMuestra) * 100;
+          if (pct >= 50) {
+            const spanSemanas = j - i + 1;
+            if (!mejorVentana || spanSemanas < mejorVentana.spanSemanas || (spanSemanas === mejorVentana.spanSemanas && suma > mejorVentana.enSemana)) {
+              mejorVentana = {
+                lunes: semanasCrono[i].lunes,
+                domingo: semanasCrono[j].domingo,
+                enSemana: suma,
+                porcentaje: Math.round(pct),
+                keysIncluidas,
+                spanSemanas
+              };
+            }
+            break;
+          }
+        }
+      }
+
       const aislados = puntosProyectados
-        .filter(p => p.proy.weekKey !== ganadora.weekKey)
+        .filter(p => !mejorVentana.keysIncluidas.has(p.proy.weekKey))
         .sort((a, b) => a.proy.fechaProy.getTime() - b.proy.fechaProy.getTime());
 
-      const porcentajeCoincidencia = Math.round((ganadora.items.length / puntosProyectados.length) * 100);
-
       return {
-        lunes: ganadora.lunes,
-        domingo: ganadora.domingo,
-        weekKey: ganadora.weekKey,
-        enSemana: ganadora.items.length,
-        totalMuestra: puntosProyectados.length,
-        porcentajeCoincidencia,
+        esEmpate50: false,
+        versiones: [{
+          lunes: mejorVentana.lunes,
+          domingo: mejorVentana.domingo,
+          enSemana: mejorVentana.enSemana,
+          porcentaje: mejorVentana.porcentaje
+        }],
+        totalMuestra,
         aislados
       };
     }
@@ -2501,10 +2612,6 @@
 
       const parcialFiltro = document.getElementById("gugol-select-parcial")?.value || "3";
       const mesDestinoIdx = parseInt(document.getElementById("gugol-select-mes")?.value || "11", 10);
-      const anioObjetivo = new Date().getFullYear();
-      const nombresMeses = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
-      const nombreMesDestino = nombresMeses[mesDestinoIdx] || "MES";
-      const diasMesDestino = obtenerDiasEnMes(anioObjetivo, mesDestinoIdx);
 
       const activosActuales = extraerRegistrosGugolDesdeTareas(tareas, semestreActualSistema, parcialActualSistema);
       const universo = [...gugolRegistros];
@@ -2519,6 +2626,7 @@
         if (!yaEsta) universo.push(act);
       });
 
+      const mapaAnclaLotes = construirMapaMesAnclaPorLote(universo);
       const filtrados = universo.filter(r => parcialFiltro === "todos" || String(r.parcial) === parcialFiltro);
 
       const categoriasConfig = [
@@ -2534,11 +2642,11 @@
         const itemsCat = filtrados.filter(r => r.categoria === cat.key);
         const puntos = itemsCat.map(r => ({
           ...r,
-          proy: proyectarFechaEnMesObjetivo(r.fecha, mesDestinoIdx)
+          proy: proyectarFechaAlCierreDeMesObjetivo(r, mesDestinoIdx, mapaAnclaLotes)
         })).filter(p => p.proy !== null);
 
-        const semanaGanadora = calcularSemanaDominanteLunesADomingo(puntos);
-        if (!semanaGanadora) {
+        const resultado = calcularSemanasMayoritarias(puntos);
+        if (!resultado) {
           return `
             <div class="gugol-forecast-card" style="border-left: 3px solid ${cat.color};">
               <div class="gugol-forecast-header">
@@ -2550,23 +2658,31 @@
           `;
         }
 
-        const rangoTexto = formatearSemanaLunesADomingo(semanaGanadora.lunes, semanaGanadora.domingo, mesDestinoIdx);
+        const rangosPillsHtml = resultado.versiones.map((v, i) => {
+          const textoRango = formatearSemanaLunesADomingo(v.lunes, v.domingo);
+          const prefijo = resultado.esEmpate50 ? `OPCIÓN ${i + 1}: ` : "";
+          return `<span class="gugol-range-pill" style="border-color:${cat.color};">${prefijo}${textoRango}</span>`;
+        }).join("");
 
-        const diaIniMes = semanaGanadora.lunes.getMonth() === mesDestinoIdx ? semanaGanadora.lunes.getDate() : 1;
-        const diaFinMes = semanaGanadora.domingo.getMonth() === mesDestinoIdx ? semanaGanadora.domingo.getDate() : diasMesDestino;
-        const leftPct = ((diaIniMes - 1) / Math.max(1, diasMesDestino - 1)) * 100;
-        const widthPct = Math.max(5, ((diaFinMes - diaIniMes + 1) / diasMesDestino) * 100);
+        const vPrincipal = resultado.versiones[0];
+        const coincidenciaTexto = resultado.esEmpate50
+          ? `${vPrincipal.enSemana} Y ${resultado.versiones[1].enSemana} DE ${resultado.totalMuestra} COINCIDEN`
+          : `${vPrincipal.enSemana} DE ${resultado.totalMuestra} COINCIDEN`;
+
+        const pctTexto = resultado.esEmpate50
+          ? `50% / 50% DE COINCIDENCIA`
+          : `${vPrincipal.porcentaje}% DE COINCIDENCIA`;
 
         const lotesOrigenSet = [...new Set(puntos.map(p => `SEMESTRE ${p.semestre} · PARCIAL ${p.parcial}`))];
 
-        const aisladosHtml = semanaGanadora.aislados.length
+        const aisladosHtml = resultado.aislados.length
           ? `<div class="gugol-outlier-wrapper">
               <div class="gugol-outlier-bar">
-                <span class="gugol-outlier-label">CASOS AISLADOS (${semanaGanadora.aislados.length})</span>
+                <span class="gugol-outlier-label">CASOS AISLADOS (${resultado.aislados.length})</span>
                 <button type="button" class="btn-ui" id="btn-outliers-${cat.key}" style="padding:4px 10px; font-size:0.74rem;" onclick="toggleCasosAisladosGugol('${cat.key}')">VER ▾</button>
               </div>
               <div id="gugol-outliers-${cat.key}" class="gugol-outlier-list" style="display:none;">
-                ${semanaGanadora.aislados.map(a => {
+                ${resultado.aislados.map(a => {
                   const mesAislado = MESES_CORTOS[a.proy.fechaProy.getMonth()];
                   return `
                     <div class="gugol-outlier-item">
@@ -2584,13 +2700,13 @@
           <div class="gugol-forecast-card" style="border-left: 3px solid ${cat.color};">
             <div class="gugol-forecast-header">
               <span style="font-size:1.05rem; font-weight:700; color:${cat.color}; letter-spacing:1px;">${cat.titulo}</span>
-              <span class="gugol-range-pill" style="border-color:${cat.color};">${rangoTexto}</span>
+              <div class="gugol-ranges-stack">${rangosPillsHtml}</div>
             </div>
 
             <div class="gugol-stats-grid">
               <div class="gugol-stat-box" style="border-color:${cat.color}55;">
-                <div class="gugol-coincidence-main">${semanaGanadora.enSemana} DE ${semanaGanadora.totalMuestra} COINCIDEN</div>
-                <div class="gugol-coincidence-pct" style="color:${cat.color};">${semanaGanadora.porcentajeCoincidencia}% DE COINCIDENCIA</div>
+                <div class="gugol-coincidence-main">${coincidenciaTexto}</div>
+                <div class="gugol-coincidence-pct" style="color:${cat.color};">${pctTexto}</div>
               </div>
               <div class="gugol-stat-box">
                 <div class="gugol-sources-pills">
@@ -2599,13 +2715,6 @@
               </div>
             </div>
 
-            <div class="gugol-month-track">
-              <div class="gugol-iqr-window" style="left:${leftPct}%; width:${Math.min(100 - leftPct, widthPct)}%;"></div>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:#64748b; font-weight:700;">
-              <span>1 ${nombreMesDestino.slice(0, 3)}</span>
-              <span>${diasMesDestino} ${nombreMesDestino.slice(0, 3)}</span>
-            </div>
             ${aisladosHtml}
           </div>
         `;
