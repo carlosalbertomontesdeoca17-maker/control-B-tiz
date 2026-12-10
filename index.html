@@ -580,7 +580,7 @@
     }
 
     /* =====================================================================
-       INTERFAZ GÚGOL // RANGOS DE SEMANA Y COINCIDENCIA >= 40% / 50-50
+       INTERFAZ GÚGOL // COINCIDENCIA ARRIBA + VERSIONES VERTICALES LLAMATIVAS
        ===================================================================== */
     .gugol-hero {
       background: linear-gradient(180deg, #1b1433 0%, #0d1222 100%);
@@ -614,81 +614,80 @@
     }
 
     .gugol-forecast-card {
-      background: #0e1526;
-      border: 1px solid #253659;
+      background: linear-gradient(180deg, #10182b 0%, #0a101d 100%);
+      border: 1px solid #26385c;
       padding: 18px;
       margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
 
     .gugol-forecast-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .gugol-coincidence-box {
+      background: #070b14;
+      border: 1px solid #1e2f4f;
+      padding: 12px 16px;
       margin-bottom: 14px;
-    }
-
-    .gugol-ranges-stack {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .gugol-range-pill {
-      font-size: 1.05rem;
-      font-weight: 700;
-      padding: 6px 14px;
-      border: 1px solid var(--accent);
-      background: rgba(56, 189, 248, 0.14);
-      color: #ffffff;
-      letter-spacing: 1px;
-    }
-
-    .gugol-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-    }
-
-    .gugol-stat-box {
-      background: #080d19;
-      border: 1px solid #1e2e4d;
-      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
       gap: 4px;
     }
 
     .gugol-coincidence-main {
-      font-size: 1.15rem;
+      font-size: 1.18rem;
       font-weight: 700;
       color: #ffffff;
-      letter-spacing: 1px;
+      letter-spacing: 1.2px;
     }
 
     .gugol-coincidence-pct {
       font-size: 0.96rem;
       font-weight: 700;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.9px;
     }
 
-    .gugol-sources-pills {
+    .gugol-versions-vertical {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .gugol-source-tag {
-      background: #121b30;
-      border: 1px solid #334155;
-      color: #e2e8f0;
-      padding: 4px 10px;
-      font-size: 0.8rem;
+    .gugol-version-banner {
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.95) 0%, rgba(23, 37, 68, 0.95) 50%, rgba(15, 23, 42, 0.95) 100%);
+      border: 2px solid var(--accent);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: relative;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.18), inset 0 0 12px rgba(56, 189, 248, 0.08);
+    }
+
+    .gugol-version-banner.v-second {
+      background: linear-gradient(90deg, rgba(17, 15, 36, 0.95) 0%, rgba(44, 24, 77, 0.92) 50%, rgba(17, 15, 36, 0.95) 100%);
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.2), inset 0 0 12px rgba(192, 132, 252, 0.08);
+    }
+
+    .gugol-version-tag {
+      font-size: 0.76rem;
       font-weight: 700;
-      letter-spacing: 0.6px;
+      letter-spacing: 1.5px;
+      padding: 4px 10px;
+      border: 1px solid currentColor;
+      background: rgba(0, 0, 0, 0.35);
+      text-transform: uppercase;
+    }
+
+    .gugol-version-dates {
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 1.4px;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
     }
 
     .gugol-outlier-wrapper {
@@ -2279,7 +2278,7 @@
     }
 
     /* =====================================================================
-       GÚGOL // DOS RANGOS SI HAY 50/50 O SEGUNDA SEMANA >= 40%, SIN DETALLES
+       GÚGOL // DOS VERSIONES VERTICALES CRONOLÓGICAS (1RA ARRIBA, 2DA ABAJO)
        ===================================================================== */
     const DIAS_SEMANA_CORTOS = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
 
@@ -2397,13 +2396,6 @@
       return `LUN ${lunes.getDate()} ${mesLun} AL DOM ${domingo.getDate()} ${mesDom}`;
     }
 
-    /**
-     * Regla solicitada:
-     * - Si hay 50/50 o si existe una segunda semana que concentra >= 40% de los eventos,
-     *   se muestran AMBOS rangos de semana (solo los días) y NO se muestran casos aislados.
-     * - Si lo que queda fuera de la semana principal es < 40% (disperso o minoritario),
-     *   se muestra solo la semana dominante y se listan los casos aislados.
-     */
     function calcularSemanasMayoritarias(puntosProyectados) {
       if (!puntosProyectados.length) return null;
 
@@ -2433,7 +2425,7 @@
       const pct1 = (s1.items.length / totalMuestra) * 100;
       const pct2 = s2 ? (s2.items.length / totalMuestra) * 100 : 0;
 
-      // Si hay empate 50/50 o la segunda semana tiene >= 40% de coincidencia -> dos rangos de dos semanas, sin casos aislados
+      // Si hay 50/50 o la segunda semana tiene >= 40% de coincidencia -> dos rangos en orden cronológico (más cercana arriba, más lejana abajo)
       if (s2 && (pct2 >= 40 || (pct1 === 50 && pct2 === 50))) {
         const dosSemanasCrono = [s1, s2].sort((a, b) => a.lunes.getTime() - b.lunes.getTime());
         return {
@@ -2449,7 +2441,6 @@
         };
       }
 
-      // Si la segunda semana / remanente es < 40%, se muestra solo la semana principal y los casos aislados
       const aislados = puntosProyectados
         .filter(p => p.proy.weekKey !== s1.weekKey)
         .sort((a, b) => a.proy.fechaProy.getTime() - b.proy.fechaProy.getTime());
@@ -2598,12 +2589,6 @@
           `;
         }
 
-        // Mostrar únicamente los rangos de días (sin nombres de materias ni detalles extra)
-        const rangosPillsHtml = resultado.versiones.map(v => {
-          const textoRango = formatearSemanaLunesADomingo(v.lunes, v.domingo);
-          return `<span class="gugol-range-pill" style="border-color:${cat.color};">${textoRango}</span>`;
-        }).join("");
-
         const coincidenciaTexto = resultado.dosRangos
           ? `${resultado.versiones[0].enSemana} Y ${resultado.versiones[1].enSemana} DE ${resultado.totalMuestra} COINCIDEN`
           : `${resultado.versiones[0].enSemana} DE ${resultado.totalMuestra} COINCIDEN`;
@@ -2612,7 +2597,22 @@
           ? `${resultado.versiones[0].porcentaje}% / ${resultado.versiones[1].porcentaje}% DE COINCIDENCIA`
           : `${resultado.versiones[0].porcentaje}% DE COINCIDENCIA`;
 
-        const lotesOrigenSet = [...new Set(puntos.map(p => `SEMESTRE ${p.semestre} · PARCIAL ${p.parcial}`))];
+        // Rangos apilados verticalmente en orden cronológico (más cercana arriba, más lejana abajo) debajo del recuadro de coincidencia
+        const versionesVerticalHtml = resultado.versiones.map((v, idx) => {
+          const textoRango = formatearSemanaLunesADomingo(v.lunes, v.domingo);
+          const esSegunda = idx === 1;
+          const etiquetaVersion = resultado.dosRangos
+            ? (idx === 0 ? "1RA VERSIÓN" : "2DA VERSIÓN")
+            : "RANGO ESTIMADO";
+          const colorBorde = esSegunda ? "#c084fc" : cat.color;
+
+          return `
+            <div class="gugol-version-banner ${esSegunda ? 'v-second' : ''}" style="border-color:${colorBorde};">
+              <span class="gugol-version-tag" style="color:${colorBorde};">${etiquetaVersion}</span>
+              <span class="gugol-version-dates">${textoRango}</span>
+            </div>
+          `;
+        }).join("");
 
         const aisladosHtml = (!resultado.dosRangos && resultado.aislados.length)
           ? `<div class="gugol-outlier-wrapper">
@@ -2638,20 +2638,16 @@
         return `
           <div class="gugol-forecast-card" style="border-left: 3px solid ${cat.color};">
             <div class="gugol-forecast-header">
-              <span style="font-size:1.05rem; font-weight:700; color:${cat.color}; letter-spacing:1px;">${cat.titulo}</span>
-              <div class="gugol-ranges-stack">${rangosPillsHtml}</div>
+              <span style="font-size:1.08rem; font-weight:700; color:${cat.color}; letter-spacing:1.2px;">${cat.titulo}</span>
             </div>
 
-            <div class="gugol-stats-grid">
-              <div class="gugol-stat-box" style="border-color:${cat.color}55;">
-                <div class="gugol-coincidence-main">${coincidenciaTexto}</div>
-                <div class="gugol-coincidence-pct" style="color:${cat.color};">${pctTexto}</div>
-              </div>
-              <div class="gugol-stat-box">
-                <div class="gugol-sources-pills">
-                  ${lotesOrigenSet.map(et => `<span class="gugol-source-tag">${et}</span>`).join("")}
-                </div>
-              </div>
+            <div class="gugol-coincidence-box" style="border-color:${cat.color}55;">
+              <div class="gugol-coincidence-main">${coincidenciaTexto}</div>
+              <div class="gugol-coincidence-pct" style="color:${cat.color};">${pctTexto}</div>
+            </div>
+
+            <div class="gugol-versions-vertical">
+              ${versionesVerticalHtml}
             </div>
 
             ${aisladosHtml}
