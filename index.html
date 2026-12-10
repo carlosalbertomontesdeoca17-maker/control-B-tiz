@@ -580,7 +580,7 @@
     }
 
     /* =====================================================================
-       INTERFAZ GÚGOL // PROYECCIÓN LIMPIA Y CASOS AISLADOS DESPLEGABLES
+       INTERFAZ GÚGOL // SEMANA CALENDARIO REAL (LUNES A DOMINGO)
        ===================================================================== */
     .gugol-hero {
       background: linear-gradient(180deg, #1b1433 0%, #0d1222 100%);
@@ -630,7 +630,7 @@
     }
 
     .gugol-range-pill {
-      font-size: 1.15rem;
+      font-size: 1.08rem;
       font-weight: 700;
       padding: 6px 14px;
       border: 1px solid var(--accent);
@@ -1911,7 +1911,6 @@
 
     /* =====================================================================
        BASE HISTÓRICA PRECARGADA EN GÚGOL: SEMESTRE 1 · PARCIAL 2
-       (EVIDENCIAS INTEGRADORAS Y PROYECTO AULA SEPARADOS)
        ===================================================================== */
     const SEMILLA_GUGOL_S1_P2 = [
       { id: "s1p2-1", semestre: 1, parcial: 2, categoria: "proyecto_aula", materia: "Historia de México Contemporáneo I", actividad: "Proyecto Aula en equipo (Reflexión escrita)", fecha: "2026-10-16" },
@@ -2246,8 +2245,10 @@
     }
 
     /* =====================================================================
-       GÚGOL // 4 CATEGORÍAS SEPARADAS Y CASOS AISLADOS PLEGABLES
+       GÚGOL // AGRUPACIÓN POR SEMANA CALENDARIO REAL (LUNES A DOMINGO)
        ===================================================================== */
+    const DIAS_SEMANA_CORTOS = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
+
     function clasificarActividadGugol(t) {
       const matNorm = normalizarMateria(t.materia);
       const txt = `${t.actividad || ""} ${t.detalles || ""}`.toLowerCase();
@@ -2292,67 +2293,78 @@
       return new Date(anio, mesIdx0 + 1, 0).getDate();
     }
 
-    function proyectarDiaProporcional(fechaStr, mesDestinoIdx0) {
+    function proyectarFechaEnMesObjetivo(fechaStr, mesDestinoIdx0) {
       const fObj = parsearFechaLocal(fechaStr, "00:00:00");
       if (!fObj) return null;
+      const anioObjetivo = new Date().getFullYear();
       const diaOrigen = fObj.getDate();
       const diasMesOrigen = obtenerDiasEnMes(fObj.getFullYear(), fObj.getMonth());
-      const diasMesDestino = obtenerDiasEnMes(2027, mesDestinoIdx0);
+      const diasMesDestino = obtenerDiasEnMes(anioObjetivo, mesDestinoIdx0);
 
       const posRelativa = diasMesOrigen > 1 ? (diaOrigen - 1) / (diasMesOrigen - 1) : 0;
-      const diaProyectado = Math.round(1 + posRelativa * (diasMesDestino - 1));
-      return Math.min(Math.max(1, diaProyectado), diasMesDestino);
-    }
+      const diaProyectado = Math.min(Math.max(1, Math.round(1 + posRelativa * (diasMesDestino - 1))), diasMesDestino);
+      const fechaProy = new Date(anioObjetivo, mesDestinoIdx0, diaProyectado);
 
-    function calcularCuantilOrdenado(arrOrdenado, q) {
-      const n = arrOrdenado.length;
-      if (n === 0) return 0;
-      if (n === 1) return arrOrdenado[0];
-      const pos = (n - 1) * q;
-      const base = Math.floor(pos);
-      const resto = pos - base;
-      if (arrOrdenado[base + 1] !== undefined) {
-        return arrOrdenado[base] + resto * (arrOrdenado[base + 1] - arrOrdenado[base]);
-      }
-      return arrOrdenado[base];
-    }
+      // Calcular el lunes y el domingo reales de la semana calendario (Lunes=0 ... Domingo=6)
+      const diaSemLunes0 = (fechaProy.getDay() + 6) % 7;
+      const lunes = new Date(anioObjetivo, mesDestinoIdx0, diaProyectado - diaSemLunes0);
+      const domingo = new Date(anioObjetivo, mesDestinoIdx0, diaProyectado - diaSemLunes0 + 6);
+      const weekKey = `${lunes.getFullYear()}-${String(lunes.getMonth() + 1).padStart(2, '0')}-${String(lunes.getDate()).padStart(2, '0')}`;
 
-    function calcularNucleoIQR10Dias(puntosProyectados) {
-      if (!puntosProyectados.length) return null;
-      const ordenados = [...puntosProyectados].sort((a, b) => a.diaProyectado - b.diaProyectado);
-      const dias = ordenados.map(p => p.diaProyectado);
-
-      const q1Raw = calcularCuantilOrdenado(dias, 0.25);
-      const medRaw = calcularCuantilOrdenado(dias, 0.50);
-      const q3Raw = calcularCuantilOrdenado(dias, 0.75);
-
-      let inicio = Math.round(q1Raw);
-      let fin = Math.round(q3Raw);
-
-      if ((fin - inicio) > 10) {
-        let mejorInicio = Math.max(1, Math.round(medRaw - 5));
-        let mejorFin = mejorInicio + 10;
-        let maxDensidad = -1;
-
-        for (let cand = Math.min(...dias); cand <= Math.max(...dias); cand++) {
-          const cFin = cand + 10;
-          const count = dias.filter(d => d >= cand && d <= cFin).length;
-          if (count > maxDensidad) {
-            maxDensidad = count;
-            mejorInicio = cand;
-            mejorFin = cFin;
-          }
-        }
-        inicio = mejorInicio;
-        fin = mejorFin;
-      }
-
-      const aislados = ordenados.filter(p => p.diaProyectado < inicio || p.diaProyectado > fin);
       return {
-        inicio,
-        fin,
-        mediana: Math.round(medRaw),
-        totalMuestra: ordenados.length,
+        fechaProy,
+        diaProyectado,
+        diaSemanaNombre: DIAS_SEMANA_CORTOS[fechaProy.getDay()],
+        lunes,
+        domingo,
+        weekKey
+      };
+    }
+
+    function formatearSemanaLunesADomingo(lunes, domingo, mesDestinoIdx0) {
+      const nombresMeses = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
+      const mesLun = MESES_CORTOS[lunes.getMonth()];
+      const mesDom = MESES_CORTOS[domingo.getMonth()];
+      if (lunes.getMonth() === domingo.getMonth()) {
+        return `LUN ${lunes.getDate()} AL DOM ${domingo.getDate()} DE ${nombresMeses[mesDestinoIdx0]}`;
+      }
+      return `LUN ${lunes.getDate()} ${mesLun} AL DOM ${domingo.getDate()} ${mesDom}`;
+    }
+
+    function calcularSemanaDominanteLunesADomingo(puntosProyectados) {
+      if (!puntosProyectados.length) return null;
+
+      const gruposSemana = {};
+      puntosProyectados.forEach(p => {
+        const wk = p.proy.weekKey;
+        if (!gruposSemana[wk]) {
+          gruposSemana[wk] = {
+            weekKey: wk,
+            lunes: p.proy.lunes,
+            domingo: p.proy.domingo,
+            items: []
+          };
+        }
+        gruposSemana[wk].items.push(p);
+      });
+
+      // Seleccionar la semana calendario (lunes a domingo) con mayor concentración de entregas
+      const semanasOrdenadas = Object.values(gruposSemana).sort((a, b) => {
+        if (b.items.length !== a.items.length) return b.items.length - a.items.length;
+        return a.lunes.getTime() - b.lunes.getTime();
+      });
+
+      const ganadora = semanasOrdenadas[0];
+      const aislados = puntosProyectados
+        .filter(p => p.proy.weekKey !== ganadora.weekKey)
+        .sort((a, b) => a.proy.fechaProy.getTime() - b.proy.fechaProy.getTime());
+
+      return {
+        lunes: ganadora.lunes,
+        domingo: ganadora.domingo,
+        weekKey: ganadora.weekKey,
+        enSemana: ganadora.items.length,
+        totalMuestra: puntosProyectados.length,
         aislados
       };
     }
@@ -2442,9 +2454,10 @@
 
       const parcialFiltro = document.getElementById("gugol-select-parcial")?.value || "3";
       const mesDestinoIdx = parseInt(document.getElementById("gugol-select-mes")?.value || "11", 10);
+      const anioObjetivo = new Date().getFullYear();
       const nombresMeses = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
       const nombreMesDestino = nombresMeses[mesDestinoIdx] || "MES";
-      const diasMesDestino = obtenerDiasEnMes(2027, mesDestinoIdx);
+      const diasMesDestino = obtenerDiasEnMes(anioObjetivo, mesDestinoIdx);
 
       const activosActuales = extraerRegistrosGugolDesdeTareas(tareas, semestreActualSistema, parcialActualSistema);
       const universo = [...gugolRegistros];
@@ -2474,11 +2487,11 @@
         const itemsCat = filtrados.filter(r => r.categoria === cat.key);
         const puntos = itemsCat.map(r => ({
           ...r,
-          diaProyectado: proyectarDiaProporcional(r.fecha, mesDestinoIdx)
-        })).filter(p => p.diaProyectado !== null);
+          proy: proyectarFechaEnMesObjetivo(r.fecha, mesDestinoIdx)
+        })).filter(p => p.proy !== null);
 
-        const nucleo = calcularNucleoIQR10Dias(puntos);
-        if (!nucleo) {
+        const semanaGanadora = calcularSemanaDominanteLunesADomingo(puntos);
+        if (!semanaGanadora) {
           return `
             <div class="gugol-forecast-card" style="border-left: 3px solid ${cat.color};">
               <div class="gugol-forecast-header">
@@ -2490,28 +2503,33 @@
           `;
         }
 
-        const leftPct = ((nucleo.inicio - 1) / Math.max(1, diasMesDestino - 1)) * 100;
-        const widthPct = Math.max(4, ((nucleo.fin - nucleo.inicio + 1) / diasMesDestino) * 100);
-        const rangoTexto = nucleo.inicio === nucleo.fin
-          ? `DÍA ${nucleo.inicio} DE ${nombreMesDestino}`
-          : `DEL DÍA ${nucleo.inicio} AL ${nucleo.fin} DE ${nombreMesDestino}`;
+        const rangoTexto = formatearSemanaLunesADomingo(semanaGanadora.lunes, semanaGanadora.domingo, mesDestinoIdx);
+
+        // Calcular tramo visual dentro del mes objetivo
+        const diaIniMes = semanaGanadora.lunes.getMonth() === mesDestinoIdx ? semanaGanadora.lunes.getDate() : 1;
+        const diaFinMes = semanaGanadora.domingo.getMonth() === mesDestinoIdx ? semanaGanadora.domingo.getDate() : diasMesDestino;
+        const leftPct = ((diaIniMes - 1) / Math.max(1, diasMesDestino - 1)) * 100;
+        const widthPct = Math.max(5, ((diaFinMes - diaIniMes + 1) / diasMesDestino) * 100);
 
         const lotesOrigenSet = [...new Set(puntos.map(p => `Semestre ${p.semestre} · Parcial ${p.parcial}`))];
 
-        const aisladosHtml = nucleo.aislados.length
+        const aisladosHtml = semanaGanadora.aislados.length
           ? `<div class="gugol-outlier-wrapper">
               <div class="gugol-outlier-bar">
-                <span class="gugol-outlier-label">CASOS AISLADOS (${nucleo.aislados.length})</span>
+                <span class="gugol-outlier-label">CASOS AISLADOS (${semanaGanadora.aislados.length})</span>
                 <button type="button" class="btn-ui" id="btn-outliers-${cat.key}" style="padding:4px 10px; font-size:0.74rem;" onclick="toggleCasosAisladosGugol('${cat.key}')">VER ▾</button>
               </div>
               <div id="gugol-outliers-${cat.key}" class="gugol-outlier-list" style="display:none;">
-                ${nucleo.aislados.map(a => `
-                  <div class="gugol-outlier-item">
-                    <div style="font-weight:700; color:${getColorMateria(a.materia)};">${a.materia.toUpperCase()} — DÍA ${a.diaProyectado} DE ${nombreMesDestino}</div>
-                    <div style="color:#e2e8f0; margin-top:2px;">${a.actividad}</div>
-                    <div style="font-size:0.78rem; color:#94a3b8; margin-top:3px;">Semestre ${a.semestre} · Parcial ${a.parcial}</div>
-                  </div>
-                `).join("")}
+                ${semanaGanadora.aislados.map(a => {
+                  const mesAislado = MESES_CORTOS[a.proy.fechaProy.getMonth()];
+                  return `
+                    <div class="gugol-outlier-item">
+                      <div style="font-weight:700; color:${getColorMateria(a.materia)};">${a.materia.toUpperCase()} — ${a.proy.diaSemanaNombre} ${a.proy.diaProyectado} ${mesAislado}</div>
+                      <div style="color:#e2e8f0; margin-top:2px;">${a.actividad}</div>
+                      <div style="font-size:0.78rem; color:#94a3b8; margin-top:3px;">Semestre ${a.semestre} · Parcial ${a.parcial}</div>
+                    </div>
+                  `;
+                }).join("")}
               </div>
             </div>`
           : "";
@@ -2521,7 +2539,7 @@
             <div class="gugol-forecast-header">
               <div>
                 <div style="font-size:1rem; font-weight:700; color:${cat.color}; letter-spacing:1px;">${cat.titulo}</div>
-                <div style="font-size:0.78rem; color:#94a3b8; margin-top:3px;">${lotesOrigenSet.join(" | ")} · ${nucleo.totalMuestra} evento${nucleo.totalMuestra > 1 ? 's' : ''} · Pico: día ${nucleo.mediana}</div>
+                <div style="font-size:0.78rem; color:#94a3b8; margin-top:3px;">${lotesOrigenSet.join(" | ")} · ${semanaGanadora.enSemana} de ${semanaGanadora.totalMuestra} coinciden en esta semana</div>
               </div>
               <span class="gugol-range-pill" style="border-color:${cat.color};">${rangoTexto}</span>
             </div>
