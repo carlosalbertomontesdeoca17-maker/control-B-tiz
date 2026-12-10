@@ -580,7 +580,7 @@
     }
 
     /* =====================================================================
-       INTERFAZ GÚGOL // SEMANA CALENDARIO REAL (LUNES A DOMINGO)
+       INTERFAZ GÚGOL // RECUADROS DE COINCIDENCIA Y PARCIALES DE SEMESTRE
        ===================================================================== */
     .gugol-hero {
       background: linear-gradient(180deg, #1b1433 0%, #0d1222 100%);
@@ -617,7 +617,7 @@
       background: #0e1526;
       border: 1px solid #253659;
       padding: 18px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .gugol-forecast-header {
@@ -626,7 +626,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
     }
 
     .gugol-range-pill {
@@ -639,12 +639,58 @@
       letter-spacing: 1px;
     }
 
+    .gugol-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .gugol-stat-box {
+      background: #080d19;
+      border: 1px solid #1e2e4d;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .gugol-coincidence-main {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 1px;
+    }
+
+    .gugol-coincidence-pct {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+    }
+
+    .gugol-sources-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .gugol-source-tag {
+      background: #121b30;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
     .gugol-month-track {
       position: relative;
       height: 20px;
       background: #070b14;
       border: 1px solid #1e2d48;
-      margin: 10px 0 8px 0;
+      margin: 8px 0 8px 0;
       overflow: hidden;
     }
 
@@ -2305,7 +2351,6 @@
       const diaProyectado = Math.min(Math.max(1, Math.round(1 + posRelativa * (diasMesDestino - 1))), diasMesDestino);
       const fechaProy = new Date(anioObjetivo, mesDestinoIdx0, diaProyectado);
 
-      // Calcular el lunes y el domingo reales de la semana calendario (Lunes=0 ... Domingo=6)
       const diaSemLunes0 = (fechaProy.getDay() + 6) % 7;
       const lunes = new Date(anioObjetivo, mesDestinoIdx0, diaProyectado - diaSemLunes0);
       const domingo = new Date(anioObjetivo, mesDestinoIdx0, diaProyectado - diaSemLunes0 + 6);
@@ -2348,7 +2393,6 @@
         gruposSemana[wk].items.push(p);
       });
 
-      // Seleccionar la semana calendario (lunes a domingo) con mayor concentración de entregas
       const semanasOrdenadas = Object.values(gruposSemana).sort((a, b) => {
         if (b.items.length !== a.items.length) return b.items.length - a.items.length;
         return a.lunes.getTime() - b.lunes.getTime();
@@ -2359,12 +2403,15 @@
         .filter(p => p.proy.weekKey !== ganadora.weekKey)
         .sort((a, b) => a.proy.fechaProy.getTime() - b.proy.fechaProy.getTime());
 
+      const porcentajeCoincidencia = Math.round((ganadora.items.length / puntosProyectados.length) * 100);
+
       return {
         lunes: ganadora.lunes,
         domingo: ganadora.domingo,
         weekKey: ganadora.weekKey,
         enSemana: ganadora.items.length,
         totalMuestra: puntosProyectados.length,
+        porcentajeCoincidencia,
         aislados
       };
     }
@@ -2505,13 +2552,12 @@
 
         const rangoTexto = formatearSemanaLunesADomingo(semanaGanadora.lunes, semanaGanadora.domingo, mesDestinoIdx);
 
-        // Calcular tramo visual dentro del mes objetivo
         const diaIniMes = semanaGanadora.lunes.getMonth() === mesDestinoIdx ? semanaGanadora.lunes.getDate() : 1;
         const diaFinMes = semanaGanadora.domingo.getMonth() === mesDestinoIdx ? semanaGanadora.domingo.getDate() : diasMesDestino;
         const leftPct = ((diaIniMes - 1) / Math.max(1, diasMesDestino - 1)) * 100;
         const widthPct = Math.max(5, ((diaFinMes - diaIniMes + 1) / diasMesDestino) * 100);
 
-        const lotesOrigenSet = [...new Set(puntos.map(p => `Semestre ${p.semestre} · Parcial ${p.parcial}`))];
+        const lotesOrigenSet = [...new Set(puntos.map(p => `SEMESTRE ${p.semestre} · PARCIAL ${p.parcial}`))];
 
         const aisladosHtml = semanaGanadora.aislados.length
           ? `<div class="gugol-outlier-wrapper">
@@ -2537,12 +2583,22 @@
         return `
           <div class="gugol-forecast-card" style="border-left: 3px solid ${cat.color};">
             <div class="gugol-forecast-header">
-              <div>
-                <div style="font-size:1rem; font-weight:700; color:${cat.color}; letter-spacing:1px;">${cat.titulo}</div>
-                <div style="font-size:0.78rem; color:#94a3b8; margin-top:3px;">${lotesOrigenSet.join(" | ")} · ${semanaGanadora.enSemana} de ${semanaGanadora.totalMuestra} coinciden en esta semana</div>
-              </div>
+              <span style="font-size:1.05rem; font-weight:700; color:${cat.color}; letter-spacing:1px;">${cat.titulo}</span>
               <span class="gugol-range-pill" style="border-color:${cat.color};">${rangoTexto}</span>
             </div>
+
+            <div class="gugol-stats-grid">
+              <div class="gugol-stat-box" style="border-color:${cat.color}55;">
+                <div class="gugol-coincidence-main">${semanaGanadora.enSemana} DE ${semanaGanadora.totalMuestra} COINCIDEN</div>
+                <div class="gugol-coincidence-pct" style="color:${cat.color};">${semanaGanadora.porcentajeCoincidencia}% DE COINCIDENCIA</div>
+              </div>
+              <div class="gugol-stat-box">
+                <div class="gugol-sources-pills">
+                  ${lotesOrigenSet.map(et => `<span class="gugol-source-tag">${et}</span>`).join("")}
+                </div>
+              </div>
+            </div>
+
             <div class="gugol-month-track">
               <div class="gugol-iqr-window" style="left:${leftPct}%; width:${Math.min(100 - leftPct, widthPct)}%;"></div>
             </div>
