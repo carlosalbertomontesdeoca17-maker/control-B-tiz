@@ -2278,7 +2278,7 @@
     }
 
     /* =====================================================================
-       GÚGOL // DOS VERSIONES VERTICALES CRONOLÓGICAS (1RA ARRIBA, 2DA ABAJO)
+       GÚGOL // <= 2 AISLADOS: LOS MUESTRA | >= 3 AISLADOS: SEMANA VERSIÓN 2
        ===================================================================== */
     const DIAS_SEMANA_CORTOS = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
 
@@ -2396,6 +2396,15 @@
       return `LUN ${lunes.getDate()} ${mesLun} AL DOM ${domingo.getDate()} ${mesDom}`;
     }
 
+    /**
+     * Regla exacta:
+     * - La semana calendario (Lunes a Domingo) con mayor concentración es la principal.
+     * - Si hay 3 o más casos aislados fuera de la semana principal (o empate 50/50),
+     *   se muestra la semana donde caen esos casos como "2DA VERSIÓN" en orden cronológico
+     *   (más cercana arriba, más lejana abajo) sin mostrar la caja de casos aislados.
+     * - Si son solo 1 o 2 casos aislados, se muestra únicamente la semana principal y se listan
+     *   los casos aislados desplegables.
+     */
     function calcularSemanasMayoritarias(puntosProyectados) {
       if (!puntosProyectados.length) return null;
 
@@ -2422,11 +2431,14 @@
 
       const s1 = semanasPorDensidad[0];
       const s2 = semanasPorDensidad.length >= 2 ? semanasPorDensidad[1] : null;
-      const pct1 = (s1.items.length / totalMuestra) * 100;
-      const pct2 = s2 ? (s2.items.length / totalMuestra) * 100 : 0;
+      const aisladosFueraS1 = puntosProyectados
+        .filter(p => p.proy.weekKey !== s1.weekKey)
+        .sort((a, b) => a.proy.fechaProy.getTime() - b.proy.fechaProy.getTime());
 
-      // Si hay 50/50 o la segunda semana tiene >= 40% de coincidencia -> dos rangos en orden cronológico (más cercana arriba, más lejana abajo)
-      if (s2 && (pct2 >= 40 || (pct1 === 50 && pct2 === 50))) {
+      const esEmpate50 = s2 && (s1.items.length === s2.items.length) && ((s1.items.length / totalMuestra) === 0.5);
+
+      // Si hay 3 o más casos aislados (o empate 50/50) y existe segunda semana, mostrar como Versión 2 sin caja de casos aislados
+      if (s2 && (aisladosFueraS1.length >= 3 || esEmpate50)) {
         const dosSemanasCrono = [s1, s2].sort((a, b) => a.lunes.getTime() - b.lunes.getTime());
         return {
           dosRangos: true,
@@ -2441,20 +2453,17 @@
         };
       }
 
-      const aislados = puntosProyectados
-        .filter(p => p.proy.weekKey !== s1.weekKey)
-        .sort((a, b) => a.proy.fechaProy.getTime() - b.proy.fechaProy.getTime());
-
+      // Cuando son 1 o 2 casos aislados (o 0), mostrar la semana principal y los casos aislados
       return {
         dosRangos: false,
         versiones: [{
           lunes: s1.lunes,
           domingo: s1.domingo,
           enSemana: s1.items.length,
-          porcentaje: Math.round(pct1)
+          porcentaje: Math.round((s1.items.length / totalMuestra) * 100)
         }],
         totalMuestra,
-        aislados
+        aislados: aisladosFueraS1
       };
     }
 
@@ -2597,7 +2606,6 @@
           ? `${resultado.versiones[0].porcentaje}% / ${resultado.versiones[1].porcentaje}% DE COINCIDENCIA`
           : `${resultado.versiones[0].porcentaje}% DE COINCIDENCIA`;
 
-        // Rangos apilados verticalmente en orden cronológico (más cercana arriba, más lejana abajo) debajo del recuadro de coincidencia
         const versionesVerticalHtml = resultado.versiones.map((v, idx) => {
           const textoRango = formatearSemanaLunesADomingo(v.lunes, v.domingo);
           const esSegunda = idx === 1;
