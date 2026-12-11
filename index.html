@@ -246,7 +246,7 @@
     }
 
     /* =====================================================================
-       RECUADRO DE LÍNEA DEL TIEMPO CON SEPARACIÓN NOTORIA ENTRE DÍAS Y 24 HRS
+       LÍNEA DEL TIEMPO
        ===================================================================== */
     .timeline-shell {
       background: linear-gradient(180deg, #0d1424 0%, #090e1a 100%);
@@ -580,7 +580,7 @@
     }
 
     /* =====================================================================
-       INTERFAZ GÚGOL // TOTAL ARRIBA + COINCIDENCIA DENTRO DE CADA RANGO
+       INTERFAZ GÚGOL
        ===================================================================== */
     .gugol-hero {
       background: linear-gradient(180deg, #1b1433 0%, #0d1222 100%);
@@ -1611,3 +1611,2447 @@
         <div class="hud-meta" id="hud-estado-academico">ESCALA PONDERADA OFICIAL // REDONDEO A ENTEROS POR ASIGNATURA</div>
       </div>
     </section>
+
+    <!-- 4: GÚGOL -->
+    <section id="vista-gugol" class="view-panel">
+      <div class="gugol-hero">
+        <div class="gugol-hero-top">
+          <div class="gugol-title-badge">GÚGOL</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="file" id="gugol-json-input" accept=".json" style="display:none;" onchange="prepararImportacionJsonGugol(event)">
+            <button type="button" class="btn-ui btn-ui-primary" onclick="document.getElementById('gugol-json-input').click()">+ CARGAR JSON</button>
+          </div>
+        </div>
+
+        <div class="gugol-controls-grid">
+          <label>PARCIAL:
+            <select id="gugol-select-parcial" onchange="renderGugol()">
+              <option value="todos">TODOS LOS PARCIALES</option>
+              <option value="1">PARCIAL 1</option>
+              <option value="2">PARCIAL 2</option>
+              <option value="3" selected>PARCIAL 3</option>
+            </select>
+          </label>
+          <label>MES OBJETIVO (CIERRE DE PARCIAL):
+            <select id="gugol-select-mes" onchange="renderGugol()">
+              <option value="0">ENERO</option>
+              <option value="1">FEBRERO</option>
+              <option value="2">MARZO</option>
+              <option value="3">ABRIL</option>
+              <option value="4">MAYO</option>
+              <option value="5">JUNIO</option>
+              <option value="6">JULIO</option>
+              <option value="7">AGOSTO</option>
+              <option value="8">SEPTIEMBRE</option>
+              <option value="9">OCTUBRE</option>
+              <option value="10">NOVIEMBRE</option>
+              <option value="11">DICIEMBRE</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div id="gugol-resultados-container"></div>
+
+      <div class="section-header" style="margin-top:24px;">
+        <h2>LOTES REGISTRADOS</h2>
+      </div>
+      <div id="gugol-lotes-lista" class="action-box"></div>
+    </section>
+
+    <!-- 5: REGISTRO MANUAL DIRECTO (+ GESTOR DE MATERIAS SOLO TRAS DEPURAR) -->
+    <section id="vista-datos" class="view-panel">
+      <div id="contenedor-config-materias-postdepuracion"></div>
+
+      <div class="section-header">
+        <h2>REGISTRO MANUAL DIRECTO</h2>
+      </div>
+
+      <form id="form-tarea" onsubmit="agregarTareaManual(event)">
+        <label>CLASIFICACIÓN DE LA ACTIVIDAD:
+          <select id="input-tipo" onchange="alternarCamposPonderacion(this.value)">
+            <option value="porcentual">PORCENTUAL</option>
+            <option value="ordinal">ORDINAL</option>
+            <option value="extra">EXTRA</option>
+          </select>
+        </label>
+        <label>ASIGNATURA:
+          <select id="input-materia" required></select>
+        </label>
+        <label>ACTIVIDAD:
+          <input type="text" id="input-actividad" placeholder="Ej. Visita Museo / Cuaderno / Problemario" required>
+        </label>
+        <label>ENLACE DE CLASSROOM:
+          <input type="url" id="input-url-classroom" placeholder="https://classroom.google.com/c/.../a/.../details">
+        </label>
+
+        <label class="checkbox-panel-row">
+          <input type="checkbox" id="input-sin-fecha" class="toggle-crt" onchange="alternarCamposFecha(this.checked)">
+          <span>CONTINUO SIN FECHA</span>
+        </label>
+
+        <div class="row" id="row-fecha-hora-inputs">
+          <label>FECHA LÍMITE:
+            <input type="date" id="input-fecha" required>
+          </label>
+          <label>HORA DE ENTREGA:
+            <input type="time" id="input-hora" value="00:00">
+          </label>
+        </div>
+        <div class="row" id="row-ponderacion-inputs">
+          <label>VALOR:
+            <input type="number" id="input-puntos" value="20" min="1" max="100">
+          </label>
+          <label>BASE DEL PROFESOR:
+            <input type="number" id="input-base" value="100" min="1" max="100">
+          </label>
+        </div>
+        <label>NOTAS:
+          <textarea id="input-detalles" placeholder="Especificaciones, rúbricas o apuntes de la actividad..." style="height:65px; resize:vertical;"></textarea>
+        </label>
+        <button type="submit" class="btn-ui btn-ui-primary" style="margin-top:6px;">GUARDAR REGISTRO</button>
+      </form>
+    </section>
+
+    <!-- 6: CONFIGURACIÓN -->
+    <section id="vista-config" class="view-panel">
+      <div class="section-header">
+        <h2>PARÁMETROS DE SISTEMA</h2>
+      </div>
+
+      <div class="action-box" style="border-left: 3px solid var(--green);">
+        <h3 style="color:var(--green);">FIREBASE FIRESTORE // NUBE EN TIEMPO REAL</h3>
+        <p>Pega aquí tu <code>firebaseConfig</code> para sincronizar automáticamente tus datos entre tu celular y computadora:</p>
+        <textarea id="input-firebase-config" placeholder='Pega aquí tu configuración:
+{
+  "apiKey": "AIzaSy...",
+  "authDomain": "...",
+  "projectId": "...",
+  "storageBucket": "...",
+  "messagingSenderId": "...",
+  "appId": "..."
+}' style="width:100%; height:110px; font-size:0.78rem; margin-bottom:12px;"></textarea>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn-ui btn-ui-primary" onclick="guardarConfigFirebase()">GUARDAR Y CONECTAR NUBE</button>
+          <button type="button" class="btn-ui btn-ui-danger" onclick="desconectarFirebase()">DESCONECTAR NUBE</button>
+        </div>
+        <p id="firebase-status-msg" style="margin-top:12px; font-size:0.85rem; font-weight:700; color:var(--accent);"></p>
+      </div>
+
+      <div class="action-box">
+        <h3>GOOGLE CALENDAR OAUTH 2.0</h3>
+        <p>Configura tu Client ID para habilitar llamadas autorizadas sin intermediarios:</p>
+        <input type="text" id="input-client-id" placeholder="ID...apps.googleusercontent.com" style="width:100%; margin-bottom:12px;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn-ui" onclick="guardarClientId()">GUARDAR ID</button>
+          <button type="button" class="btn-ui btn-ui-primary" id="btn-auth-google" onclick="iniciarSesionGoogle()">AUTH GOOGLE</button>
+        </div>
+        <p id="auth-status" style="margin-top:12px; color:var(--accent); font-size:0.85rem; font-weight:600;"></p>
+      </div>
+
+      <div class="action-box">
+        <h3>RESTABLECER SINCRONIZACIÓN DE CALENDAR</h3>
+        <p>Si eliminaste eventos en Google Calendar para reprogramarlos con la nueva hora:</p>
+        <button type="button" class="btn-ui btn-ui-primary" onclick="resetearSincronizacionCalendar()">REINICIAR ESTADO CALENDAR</button>
+      </div>
+
+      <div class="action-box">
+        <h3>RESPALDO Y MIGRACIÓN DE DATOS</h3>
+        <p>Genera o restaura una copia física estructurada de tu base de datos local:</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn-ui" onclick="exportarTareas()">DESCARGAR JSON</button>
+          <input type="file" id="import-file" style="display:none;" onchange="importarTareas(event)">
+          <button type="button" class="btn-ui" onclick="document.getElementById('import-file').click()">CARGAR JSON</button>
+        </div>
+      </div>
+
+      <div class="action-box" style="border-left: 3px solid var(--amber);">
+        <h3 style="color:var(--amber);">DEPURACIÓN DE SEMESTRE</h3>
+        <p>Archiva las fechas clave en GÚGOL, limpia el semestre actual y habilita el alta de asignaturas en REGISTRO:</p>
+        <button type="button" class="btn-ui btn-ui-danger" onclick="abrirModalDepuracionSemestre()">DEPURAR SEMESTRE</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- VENTANA EMERGENTE DE DETALLE DE BOLITA EN LÍNEA DEL TIEMPO -->
+  <div id="tl-popover" class="tl-popover" role="dialog" aria-live="polite"></div>
+
+  <!-- MODAL FLOTANTE DE DEPURACIÓN DE SEMESTRE -->
+  <div id="modal-depurar-semestre" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 style="font-size:1.05rem; color:var(--amber);">DEPURAR SEMESTRE</h2>
+        <button type="button" class="btn-ui btn-ui-danger" onclick="cerrarModalDepuracion()">X</button>
+      </div>
+      <div class="row">
+        <label>SEMESTRE QUE TERMINA:
+          <input type="number" id="depurar-num-semestre" min="1" max="12" value="1">
+        </label>
+        <label>PARCIAL DE ESTOS DATOS:
+          <select id="depurar-num-parcial">
+            <option value="1">PARCIAL 1</option>
+            <option value="2">PARCIAL 2</option>
+            <option value="3" selected>PARCIAL 3</option>
+          </select>
+        </label>
+      </div>
+      <label class="checkbox-panel-row">
+        <input type="checkbox" id="depurar-descargar-json" class="toggle-crt" checked>
+        <span>DESCARGAR RESPALDO JSON AL DEPURAR</span>
+      </label>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+        <button type="button" class="btn-ui btn-ui-primary" style="flex:1;" onclick="ejecutarDepuracionSemestre()">CONFIRMAR DEPURACIÓN</button>
+        <button type="button" class="btn-ui" onclick="cerrarModalDepuracion()">CANCELAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FLOTANTE DE ETIQUETADO AL IMPORTAR JSON EN GÚGOL -->
+  <div id="modal-etiquetar-gugol" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 style="font-size:1.05rem; color:#d8b4fe;">ETIQUETAR LOTE JSON</h2>
+        <button type="button" class="btn-ui btn-ui-danger" onclick="cerrarModalEtiquetarGugol()">X</button>
+      </div>
+      <p id="gugol-import-preview-msg" style="font-size:0.84rem; color:#cbd5e1; line-height:1.45;"></p>
+      <div class="row">
+        <label>SEMESTRE:
+          <input type="number" id="gugol-import-semestre" min="1" max="12" value="1">
+        </label>
+        <label>PARCIAL:
+          <select id="gugol-import-parcial">
+            <option value="1">PARCIAL 1</option>
+            <option value="2">PARCIAL 2</option>
+            <option value="3" selected>PARCIAL 3</option>
+          </select>
+        </label>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+        <button type="button" class="btn-ui btn-ui-primary" style="flex:1;" onclick="confirmarImportacionJsonGugol()">INTEGRAR A GÚGOL</button>
+        <button type="button" class="btn-ui" onclick="cerrarModalEtiquetarGugol()">CANCELAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FLOTANTE DE CONTROL MANUAL DE EDICIÓN -->
+  <div id="modal-editor-tarea" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 style="font-size:1.05rem;">MODIFICADOR MANUAL // CONTROL DE ENTREGA</h2>
+        <button type="button" class="btn-ui btn-ui-danger" onclick="cerrarEditorManual()">X</button>
+      </div>
+
+      <label>SELECCIONAR ACTIVIDAD A MODIFICAR:
+        <select id="edit-select-tarea" onchange="cargarDatosEnFormularioEdicion(this.value)"></select>
+      </label>
+
+      <label>ASIGNATURA:
+        <select id="edit-materia"></select>
+      </label>
+
+      <label>NOMBRE DE LA ACTIVIDAD:
+        <input type="text" id="edit-actividad" required>
+      </label>
+
+      <label>ENLACE DE CLASSROOM:
+        <input type="url" id="edit-url-classroom" placeholder="https://classroom.google.com/...">
+      </label>
+
+      <label>CLASIFICACIÓN:
+        <select id="edit-tipo" onchange="alternarCamposEdicionPonderacion(this.value)">
+          <option value="porcentual">PORCENTUAL</option>
+          <option value="ordinal">ORDINAL</option>
+          <option value="extra">EXTRA</option>
+        </select>
+      </label>
+
+      <label class="checkbox-panel-row">
+        <input type="checkbox" id="edit-sin-fecha" class="toggle-crt" onchange="alternarCamposEdicionFecha(this.checked)">
+        <span>CONTINUO SIN FECHA</span>
+      </label>
+
+      <div class="row" id="row-edit-fecha-hora">
+        <label>FECHA LÍMITE:
+          <input type="date" id="edit-fecha" required>
+        </label>
+        <label>HORA DE ENTREGA:
+          <input type="time" id="edit-hora" value="00:00">
+        </label>
+      </div>
+
+      <div class="row" id="row-edit-ponderacion">
+        <label>VALOR:
+          <input type="number" id="edit-puntos" min="1" max="100">
+        </label>
+        <label>BASE DEL PROFESOR:
+          <input type="number" id="edit-base" min="1" max="100">
+        </label>
+      </div>
+
+      <label>NOTAS:
+        <textarea id="edit-detalles" style="height:90px; resize:vertical;"></textarea>
+      </label>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-ui btn-ui-primary" style="flex:1;" onclick="guardarEdicionManualTarea()">GUARDAR CAMBIOS</button>
+        <button type="button" class="btn-ui" onclick="cerrarEditorManual()">CANCELAR</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_CONFIG_DEFAULT = null; 
+
+    let db = null;
+    let unsubscribeFirestore = null;
+
+    let semestreActualSistema = Number(localStorage.getItem("semestre_actual_amadeus")) || 1;
+    let parcialActualSistema = Number(localStorage.getItem("parcial_actual_amadeus")) || 3;
+    let modoConfigurarMateriasActivo = localStorage.getItem("modo_config_materias_amadeus") === "true";
+
+    const MATERIAS_DEFAULT_SEM1 = [
+      "Álgebra",
+      "Filosofía I",
+      "Computación Básica I",
+      "Inglés I",
+      "Expresión Oral y Escrita I",
+      "DHP",
+      "Historia de México Contemporáneo I",
+      "Desarrollo Personal",
+      "Orientación Juvenil y Profesional I"
+    ];
+
+    const COLORES_DEFAULT_SEM1 = {
+      "Álgebra": "#f87171",
+      "Expresión Oral y Escrita I": "#3b82f6",
+      "Historia de México Contemporáneo I": "#f97316",
+      "Inglés I": "#facc15",
+      "Filosofía I": "#c084fc",
+      "Computación Básica I": "#34d399",
+      "DHP": "#f472b6",
+      "Desarrollo Personal": "#a3e635",
+      "Orientación Juvenil y Profesional I": "#2dd4bf"
+    };
+
+    let MATERIAS_OFICIALES = [];
+    try {
+      const guardadasMat = JSON.parse(localStorage.getItem("materias_oficiales_amadeus"));
+      MATERIAS_OFICIALES = (Array.isArray(guardadasMat) && guardadasMat.length) ? guardadasMat : [...MATERIAS_DEFAULT_SEM1];
+    } catch (e) {
+      MATERIAS_OFICIALES = [...MATERIAS_DEFAULT_SEM1];
+    }
+
+    let COLORES_MATERIAS = {};
+    try {
+      COLORES_MATERIAS = JSON.parse(localStorage.getItem("colores_materias_amadeus")) || { ...COLORES_DEFAULT_SEM1 };
+    } catch (e) {
+      COLORES_MATERIAS = { ...COLORES_DEFAULT_SEM1 };
+    }
+
+    /* =====================================================================
+       BASE HISTÓRICA PRECARGADA EN GÚGOL: SEMESTRE 1 · PARCIAL 2
+       ===================================================================== */
+    const SEMILLA_GUGOL_S1_P2 = [
+      { id: "s1p2-1", semestre: 1, parcial: 2, categoria: "proyecto_aula", materia: "Historia de México Contemporáneo I", actividad: "Proyecto Aula en equipo (Reflexión escrita)", fecha: "2026-10-16" },
+      { id: "s1p2-2", semestre: 1, parcial: 2, categoria: "integradora", materia: "Historia de México Contemporáneo I", actividad: "Actividad Integradora (Cuento)", fecha: "2026-10-23" },
+      { id: "s1p2-3", semestre: 1, parcial: 2, categoria: "integradora", materia: "Desarrollo Personal", actividad: "Actividad Integradora 2 (Infografía en equipo)", fecha: "2026-10-26" },
+      { id: "s1p2-4", semestre: 1, parcial: 2, categoria: "examen", materia: "Historia de México Contemporáneo I", actividad: "Examen 6 preguntas", fecha: "2026-10-27" },
+      { id: "s1p2-5", semestre: 1, parcial: 2, categoria: "examen", materia: "Inglés I", actividad: "Examen escrito", fecha: "2026-10-28" },
+      { id: "s1p2-6", semestre: 1, parcial: 2, categoria: "examen", materia: "Filosofía I", actividad: "Examen escrito", fecha: "2026-10-29" },
+      { id: "s1p2-7", semestre: 1, parcial: 2, categoria: "examen", materia: "Desarrollo Personal", actividad: "Examen escrito", fecha: "2026-10-29" },
+      { id: "s1p2-8", semestre: 1, parcial: 2, categoria: "integradora", materia: "Expresión Oral y Escrita I", actividad: "Entrega del Periódico Cienticero", fecha: "2026-10-29" },
+      { id: "s1p2-9", semestre: 1, parcial: 2, categoria: "examen", materia: "Expresión Oral y Escrita I", actividad: "Examen escrito", fecha: "2026-10-29" },
+      { id: "s1p2-10", semestre: 1, parcial: 2, categoria: "integradora", materia: "Inglés I", actividad: "Actividad Integradora Minecraft", fecha: "2026-10-30" },
+      { id: "s1p2-11", semestre: 1, parcial: 2, categoria: "banco_reactivos", materia: "Álgebra", actividad: "Entrega del Banco de Reactivos", fecha: "2026-11-03" }
+    ];
+
+    function migrarCategoriaLegacyGugol(item) {
+      if (item.categoria === "integradora_pa") {
+        const txt = `${item.actividad || ""}`.toLowerCase();
+        return {
+          ...item,
+          categoria: /\b(?:proyecto\s*aula|proyecto\s+de\s+aula)\b/.test(txt) ? "proyecto_aula" : "integradora"
+        };
+      }
+      return item;
+    }
+
+    let gugolRegistros = [];
+    try {
+      const rawGugol = JSON.parse(localStorage.getItem("gugol_registros_amadeus"));
+      gugolRegistros = (Array.isArray(rawGugol) && rawGugol.length)
+        ? rawGugol.map(migrarCategoriaLegacyGugol)
+        : [...SEMILLA_GUGOL_S1_P2];
+    } catch (e) {
+      gugolRegistros = [...SEMILLA_GUGOL_S1_P2];
+    }
+
+    let loteJsonPendienteGugol = null;
+
+    function normalizarMateria(nombre) {
+      if (!nombre) return MATERIAS_OFICIALES[0] || "Álgebra";
+      const raw = String(nombre).trim();
+      const exacta = MATERIAS_OFICIALES.find(mat => mat.toLowerCase() === raw.toLowerCase());
+      if (exacta) return exacta;
+
+      const m = raw.toLowerCase();
+      if (m.includes("álgebra") || m.includes("algebra")) return "Álgebra";
+      if (m.includes("filosofía") || m.includes("filosofia") || /\bfilo\b/.test(m)) return "Filosofía I";
+      if (m.includes("computación") || m.includes("computacion") || /\bcompu\b/.test(m)) return "Computación Básica I";
+      if (m.includes("inglés") || m.includes("ingles") || m.includes("english")) return "Inglés I";
+      if (m.includes("expresión") || m.includes("expresion") || m.includes("oral y escrita") || m.includes("redacción") || m.includes("redaccion")) return "Expresión Oral y Escrita I";
+      if (/\bdhp\b/.test(m) || m.includes("habilidades del pensamiento") || m.includes("pensamiento")) return "DHP";
+      if (m.includes("historia")) return "Historia de México Contemporáneo I";
+      if (m.includes("desarrollo personal") || /\bdp\b/.test(m)) return "Desarrollo Personal";
+      if (m.includes("orientación") || m.includes("orientacion") || m.includes("juvenil") || m.includes("profesional") || /\boyp\b/.test(m) || /\bojp\b/.test(m)) return "Orientación Juvenil y Profesional I";
+      return raw;
+    }
+
+    function getColorMateria(nombre) {
+      const norm = normalizarMateria(nombre);
+      return COLORES_MATERIAS[norm] || "#38bdf8";
+    }
+
+    function valorRealPonderado(val) {
+      const n = parseFloat(val);
+      if (isNaN(n)) return 0;
+      if (Math.abs(n - 100 / 3) < 0.15 || n === 33.3 || n === 33.33 || n === 33.34) return 100 / 3;
+      if (Math.abs(n - 200 / 3) < 0.15 || n === 66.6 || n === 66.66 || n === 66.67) return 200 / 3;
+      return n;
+    }
+
+    function formatearPorcentajeNum(val) {
+      if (val === null || val === undefined || isNaN(val)) return "0";
+      const n = parseFloat(val);
+      if (Math.abs(n - Math.round(n)) < 0.001) return Math.round(n).toString();
+      const fixed = n.toFixed(1);
+      if (fixed.endsWith(".0")) return Math.round(n).toString();
+      return parseFloat(fixed).toString();
+    }
+
+    function formatearPorcentaje(val) {
+      return `${formatearPorcentajeNum(val)}%`;
+    }
+
+    function calcularRedondeoSAES(promedio100) {
+      if (promedio100 === null || isNaN(promedio100)) return null;
+      const prom10 = promedio100 / 10;
+      const enteroBase = Math.floor(prom10);
+      const decimal = Number((prom10 - enteroBase).toFixed(4));
+      let enteroSAES = decimal > 0.5 ? (enteroBase + 1) : enteroBase;
+      enteroSAES = Math.min(Math.max(enteroSAES, 0), 10);
+      return { prom10: Number(prom10.toFixed(2)), enteroSAES, decimal };
+    }
+
+    function abrirClassroom(url) {
+      if (!url) return;
+      window.open(url, '_blank');
+    }
+
+    function normalizarHoraSegura(horaRaw) {
+      if (!horaRaw || typeof horaRaw !== "string") return "00:00:00";
+      const match = horaRaw.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+      if (!match) return "00:00:00";
+      const h = Math.min(23, Math.max(0, parseInt(match[1], 10)));
+      const m = Math.min(59, Math.max(0, parseInt(match[2], 10)));
+      const s = match[3] ? Math.min(59, Math.max(0, parseInt(match[3], 10))) : 0;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function parsearFechaLocal(fechaStr, horaStr = "00:00:00") {
+      if (!fechaStr || typeof fechaStr !== "string") return null;
+      const partes = fechaStr.trim().split("-");
+      if (partes.length !== 3) return null;
+      const anio = parseInt(partes[0], 10);
+      const mes = parseInt(partes[1], 10) - 1;
+      const dia = parseInt(partes[2], 10);
+      if (isNaN(anio) || isNaN(mes) || isNaN(dia)) return null;
+      const horaSegura = normalizarHoraSegura(horaStr);
+      const hPartes = horaSegura.split(":");
+      const fecha = new Date(anio, mes, dia, parseInt(hPartes[0], 10), parseInt(hPartes[1], 10), parseInt(hPartes[2], 10));
+      return isNaN(fecha.getTime()) ? null : fecha;
+    }
+
+    function normalizarObjetoTarea(t) {
+      const fechaValida = parsearFechaLocal(t.fecha, t.hora);
+      const sinFecha = Boolean(t.sinFecha) || !fechaValida;
+      const tipoVal = (t.tipo === 'ordinal' || t.tipo === 'extra' || t.tipo === 'porcentual') ? t.tipo : 'porcentual';
+      return {
+        ...t,
+        id: Number(t.id) || Date.now() + Math.floor(Math.random() * 1000),
+        tipo: tipoVal,
+        materia: normalizarMateria(t.materia),
+        sinFecha: sinFecha,
+        fecha: sinFecha ? "" : t.fecha.trim(),
+        hora: sinFecha ? "" : normalizarHoraSegura(t.hora),
+        puntos: Number(t.puntos) || (tipoVal === 'ordinal' ? 0 : 20),
+        base: Number(t.base) || (tipoVal === 'ordinal' ? 0 : 100),
+        urlClassroom: t.urlClassroom || "",
+        detalles: t.detalles || "",
+        califX: t.califX !== undefined ? t.califX : (t.notaObtenida !== undefined ? t.notaObtenida : null),
+        semestre: Number(t.semestre) || semestreActualSistema,
+        parcial: Number(t.parcial) || parcialActualSistema
+      };
+    }
+
+    let tareas = [];
+    try {
+      const rawTareas = JSON.parse(localStorage.getItem("tareas_workstation"));
+      if (Array.isArray(rawTareas)) tareas = rawTareas.map(normalizarObjetoTarea);
+    } catch (e) {
+      tareas = [];
+    }
+
+    let calificacionesSemestre = {};
+    try {
+      calificacionesSemestre = JSON.parse(localStorage.getItem("calif_semestre_workstation")) || {};
+    } catch (e) {
+      calificacionesSemestre = {};
+    }
+
+    MATERIAS_OFICIALES.forEach(m => {
+      if (!calificacionesSemestre[m]) {
+        calificacionesSemestre[m] = { p1: null, p2: null, extraP3: 0 };
+      } else {
+        if (calificacionesSemestre[m].p1 !== null && calificacionesSemestre[m].p1 <= 10 && calificacionesSemestre[m].p1 > 0) {
+          calificacionesSemestre[m].p1 = Number((calificacionesSemestre[m].p1 * 10).toFixed(1));
+        }
+        if (calificacionesSemestre[m].p2 !== null && calificacionesSemestre[m].p2 <= 10 && calificacionesSemestre[m].p2 > 0) {
+          calificacionesSemestre[m].p2 = Number((calificacionesSemestre[m].p2 * 10).toFixed(1));
+        }
+      }
+    });
+
+    const PESOS_DEFAULT_GRUPO = {
+      "Orientación Juvenil y Profesional I": { p1: 33.33, p2: 33.33, p3: 33.33 },
+      "Historia de México Contemporáneo I": { p1: 33.33, p2: 33.33, p3: 33.33 },
+      "Desarrollo Personal": { p1: 30, p2: 40, p3: 30 },
+      "Álgebra": { p1: 30, p2: 30, p3: 40 },
+      "Filosofía I": { p1: 33.33, p2: 33.33, p3: 33.33 },
+      "Expresión Oral y Escrita I": { p1: 33.33, p2: 33.33, p3: 33.33 },
+      "Computación Básica I": { p1: 33.33, p2: 33.33, p3: 33.33 },
+      "Inglés I": { p1: 33.33, p2: 33.33, p3: 33.33 },
+      "DHP": { p1: 33.33, p2: 33.33, p3: 33.33 }
+    };
+
+    let pesosParciales = {};
+    try {
+      pesosParciales = JSON.parse(localStorage.getItem("pesos_parciales_workstation")) || { ...PESOS_DEFAULT_GRUPO };
+    } catch (e) {
+      pesosParciales = { ...PESOS_DEFAULT_GRUPO };
+    }
+
+    MATERIAS_OFICIALES.forEach(m => {
+      if (!pesosParciales[m]) {
+        pesosParciales[m] = PESOS_DEFAULT_GRUPO[m] || { p1: 33.33, p2: 33.33, p3: 33.33 };
+      } else {
+        ['p1', 'p2', 'p3'].forEach(pk => {
+          if (Math.abs(pesosParciales[m][pk] - 33.34) < 0.1 || Math.abs(pesosParciales[m][pk] - 33.4) < 0.1 || Math.abs(pesosParciales[m][pk] - 33.3) < 0.1) {
+            pesosParciales[m][pk] = 33.33;
+          }
+        });
+      }
+    });
+
+    let tokenClient = null;
+    let accessToken = localStorage.getItem("gcal_access_token") || null;
+    let filtroActual = 'todas';
+
+    let modoCronograma = localStorage.getItem("modo_crono_amadeus") || 'timeline';
+    if (!['timeline', 'scroll'].includes(modoCronograma)) modoCronograma = 'timeline';
+
+    const TL_ZOOM_MIN = 0.65;
+    const TL_ZOOM_MAX = 7.5;
+    let timelineZoom = parseFloat(localStorage.getItem("tl_zoom_amadeus"));
+    if (isNaN(timelineZoom) || timelineZoom < TL_ZOOM_MIN || timelineZoom > TL_ZOOM_MAX) timelineZoom = 1.0;
+
+    let tareaActivaPopoverId = null;
+    let hidePopoverTimeout = null;
+    let pinchStartDist = null;
+    let pinchStartZoom = 1.0;
+
+    function guardarLocal(origenRemoto = false) {
+      localStorage.setItem("tareas_workstation", JSON.stringify(tareas));
+      localStorage.setItem("calif_semestre_workstation", JSON.stringify(calificacionesSemestre));
+      localStorage.setItem("pesos_parciales_workstation", JSON.stringify(pesosParciales));
+      localStorage.setItem("gugol_registros_amadeus", JSON.stringify(gugolRegistros));
+      localStorage.setItem("materias_oficiales_amadeus", JSON.stringify(MATERIAS_OFICIALES));
+      localStorage.setItem("colores_materias_amadeus", JSON.stringify(COLORES_MATERIAS));
+      localStorage.setItem("semestre_actual_amadeus", String(semestreActualSistema));
+      localStorage.setItem("parcial_actual_amadeus", String(parcialActualSistema));
+      localStorage.setItem("modo_config_materias_amadeus", String(modoConfigurarMateriasActivo));
+
+      if (!origenRemoto && db) {
+        db.collection("workstation").doc("datos_academicos").set({
+          tareas,
+          calificacionesSemestre,
+          pesosParciales,
+          gugolRegistros,
+          materiasOficiales: MATERIAS_OFICIALES,
+          coloresMaterias: COLORES_MATERIAS,
+          semestreActualSistema,
+          parcialActualSistema,
+          ultimaActualizacion: Date.now()
+        }).catch(err => {
+          console.error("Error Firestore:", err);
+          actualizarEstadoNube(false, "ERROR DE ESCRITURA EN FIRESTORE");
+        });
+      }
+    }
+
+    function actualizarEstadoNube(conectado, mensaje = "") {
+      const badge = document.getElementById("cloud-badge");
+      const msgStatus = document.getElementById("firebase-status-msg");
+      if (badge) {
+        badge.className = conectado ? "cloud-status-badge cloud-online" : "cloud-status-badge cloud-offline";
+        badge.innerText = conectado ? "NUBE: SINCRONIZADA 🟢" : "NUBE: LOCAL ⚪";
+      }
+      if (msgStatus && mensaje) msgStatus.innerText = mensaje;
+    }
+
+    function inicializarFirebase() {
+      let config = FIREBASE_CONFIG_DEFAULT;
+      const configGuardada = localStorage.getItem("firebase_config_custom");
+      if (configGuardada) {
+        try { config = JSON.parse(configGuardada); } catch (e) {}
+      }
+      if (!config || !config.apiKey || !config.projectId) {
+        actualizarEstadoNube(false, "Modo local activo.");
+        return;
+      }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(config);
+        db = firebase.firestore();
+        if (unsubscribeFirestore) unsubscribeFirestore();
+        unsubscribeFirestore = db.collection("workstation").doc("datos_academicos").onSnapshot(doc => {
+          if (doc.exists) {
+            const data = doc.data();
+            if (Array.isArray(data.materiasOficiales) && data.materiasOficiales.length) MATERIAS_OFICIALES = data.materiasOficiales;
+            if (data.coloresMaterias) COLORES_MATERIAS = data.coloresMaterias;
+            if (Array.isArray(data.tareas)) tareas = data.tareas.map(normalizarObjetoTarea);
+            if (data.calificacionesSemestre) calificacionesSemestre = data.calificacionesSemestre;
+            if (data.pesosParciales) pesosParciales = data.pesosParciales;
+            if (Array.isArray(data.gugolRegistros) && data.gugolRegistros.length) {
+              gugolRegistros = data.gugolRegistros.map(migrarCategoriaLegacyGugol);
+            }
+            guardarLocal(true);
+            actualizarSelectsMaterias();
+            render();
+            actualizarEstadoNube(true, "CONEXIÓN ACTIVA // SINCRONIZANDO EN TIEMPO REAL");
+          } else {
+            guardarLocal(false);
+            actualizarEstadoNube(true, "BASE DE DATOS INICIALIZADA EN FIRESTORE");
+          }
+        }, () => actualizarEstadoNube(false, "ERROR: Revisa las reglas de Firestore."));
+      } catch (err) {
+        actualizarEstadoNube(false, "ERROR SDK: " + err.message);
+      }
+    }
+
+    function guardarConfigFirebase() {
+      const txt = document.getElementById("input-firebase-config").value.trim();
+      if (!txt) return alert("Pega tu configuración de Firebase primero.");
+      try {
+        let limpio = txt;
+        if (limpio.includes("firebaseConfig =")) limpio = limpio.split("firebaseConfig =")[1].replace(";", "").trim();
+        if (!limpio.startsWith("{")) limpio = "{" + limpio + "}";
+        limpio = limpio.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+        const configObj = JSON.parse(limpio);
+        if (!configObj.apiKey || !configObj.projectId) throw new Error("Falta apiKey o projectId.");
+        localStorage.setItem("firebase_config_custom", JSON.stringify(configObj));
+        alert("CONFIGURACIÓN REGISTRADA. INICIANDO CONEXIÓN...");
+        inicializarFirebase();
+      } catch (e) {
+        alert("Error de formato: " + e.message);
+      }
+    }
+
+    function desconectarFirebase() {
+      if (confirm("¿Desconectar sincronización en la nube?")) {
+        if (unsubscribeFirestore) unsubscribeFirestore();
+        localStorage.removeItem("firebase_config_custom");
+        db = null;
+        actualizarEstadoNube(false, "Nube desconectada. Modo local activo.");
+        alert("NUBE DESCONECTADA.");
+      }
+    }
+
+    function actualizarSelectsMaterias() {
+      const selectMat = document.getElementById("input-materia");
+      if (selectMat) {
+        selectMat.innerHTML = MATERIAS_OFICIALES.map(m => `<option value="${m}">${m.toUpperCase()}</option>`).join("");
+      }
+    }
+
+    /* =====================================================================
+       GÚGOL // SIN PORCENTAJES + REGLA LUNES A VIERNES EXCLUSIVA PARA EXÁMENES
+       ===================================================================== */
+    const DIAS_SEMANA_CORTOS = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
+
+    function clasificarActividadGugol(t) {
+      const matNorm = normalizarMateria(t.materia);
+      const txt = `${t.actividad || ""} ${t.detalles || ""}`.toLowerCase();
+
+      if (matNorm === "Álgebra" && txt.includes("banco de reactivos")) {
+        return "banco_reactivos";
+      }
+      if (/\b(?:proyecto\s*aula|proyecto\s+de\s+aula)\b/.test(txt)) {
+        return "proyecto_aula";
+      }
+      if (/\b(?:evidencia\s+integradora|actividad\s+integradora|integradora)\b/.test(txt)) {
+        return "integradora";
+      }
+      if (/\b(?:examen|ex[aá]men|departamental|parcial\s+escrito)\b/.test(txt) && !txt.includes("prueba corta")) {
+        return "examen";
+      }
+      return null;
+    }
+
+    function extraerRegistrosGugolDesdeTareas(listaTareas, semestreNum, parcialNum) {
+      const extraidos = [];
+      (listaTareas || []).forEach((t, idx) => {
+        if (t.sinFecha || !t.fecha) return;
+        const fObj = parsearFechaLocal(t.fecha, "00:00:00");
+        if (!fObj) return;
+        const cat = clasificarActividadGugol(t);
+        if (!cat) return;
+        extraidos.push({
+          id: `g-${semestreNum}-${parcialNum}-${Date.now()}-${idx}`,
+          semestre: Number(semestreNum) || 1,
+          parcial: Number(parcialNum) || 3,
+          categoria: cat,
+          materia: normalizarMateria(t.materia),
+          actividad: t.actividad || "Entrega registrada",
+          fecha: t.fecha.trim()
+        });
+      });
+      return extraidos;
+    }
+
+    function obtenerDiasEnMes(anio, mesIdx0) {
+      return new Date(anio, mesIdx0 + 1, 0).getDate();
+    }
+
+    function construirMapaMesAnclaPorLote(registros) {
+      const porLote = {};
+      registros.forEach(r => {
+        const f = parsearFechaLocal(r.fecha, "00:00:00");
+        if (!f) return;
+        const key = `${r.semestre}-${r.parcial}`;
+        if (!porLote[key]) porLote[key] = [];
+        porLote[key].push(f);
+      });
+
+      const mapaAncla = {};
+      Object.keys(porLote).forEach(key => {
+        const fechas = porLote[key].sort((a, b) => a.getTime() - b.getTime());
+        const ultima = fechas[fechas.length - 1];
+        const primera = fechas[0];
+        if (ultima.getDate() <= 10 && (ultima.getFullYear() * 12 + ultima.getMonth()) > (primera.getFullYear() * 12 + primera.getMonth())) {
+          const prevMonthDate = new Date(ultima.getFullYear(), ultima.getMonth() - 1, 1);
+          mapaAncla[key] = { anio: prevMonthDate.getFullYear(), mes: prevMonthDate.getMonth() };
+        } else {
+          mapaAncla[key] = { anio: ultima.getFullYear(), mes: ultima.getMonth() };
+        }
+      });
+      return mapaAncla;
+    }
+
+    function proyectarFechaAlCierreDeMesObjetivo(reg, mesDestinoIdx0, mapaAnclaLotes) {
+      const fObj = parsearFechaLocal(reg.fecha, "00:00:00");
+      if (!fObj) return null;
+
+      const anioObjetivo = new Date().getFullYear();
+      const loteKey = `${reg.semestre}-${reg.parcial}`;
+      const ancla = mapaAnclaLotes[loteKey] || { anio: fObj.getFullYear(), mes: fObj.getMonth() };
+
+      const diffMesesRespectoAncla = (fObj.getFullYear() * 12 + fObj.getMonth()) - (ancla.anio * 12 + ancla.mes);
+      const offsetFinal = diffMesesRespectoAncla >= 1 ? 1 : 0;
+
+      const diaOrigen = fObj.getDate();
+      const diasMesOrigen = obtenerDiasEnMes(fObj.getFullYear(), fObj.getMonth());
+      const fechaMesRealDestino = new Date(anioObjetivo, mesDestinoIdx0 + offsetFinal, 1);
+      const diasMesDestino = obtenerDiasEnMes(fechaMesRealDestino.getFullYear(), fechaMesRealDestino.getMonth());
+
+      const posRelativa = diasMesOrigen > 1 ? (diaOrigen - 1) / (diasMesOrigen - 1) : 0;
+      let diaProyectado = Math.min(Math.max(1, Math.round(1 + posRelativa * (diasMesDestino - 1))), diasMesDestino);
+      let fechaProy = new Date(fechaMesRealDestino.getFullYear(), fechaMesRealDestino.getMonth(), diaProyectado);
+
+      const diaSemLunes0 = (fechaProy.getDay() + 6) % 7;
+      const lunes = new Date(fechaProy.getFullYear(), fechaProy.getMonth(), diaProyectado - diaSemLunes0);
+      const viernes = new Date(fechaProy.getFullYear(), fechaProy.getMonth(), diaProyectado - diaSemLunes0 + 4);
+      const domingo = new Date(fechaProy.getFullYear(), fechaProy.getMonth(), diaProyectado - diaSemLunes0 + 6);
+      const weekKey = `${lunes.getFullYear()}-${String(lunes.getMonth() + 1).padStart(2, '0')}-${String(lunes.getDate()).padStart(2, '0')}`;
+
+      // Exclusivo para Exámenes: si cae en sábado (6) o domingo (0), reubicar al mismo día de la semana original (si es hábil) o al día hábil más cercano dentro de la misma semana
+      if (reg.categoria === "examen" && (fechaProy.getDay() === 0 || fechaProy.getDay() === 6)) {
+        const origDay = fObj.getDay();
+        let candidata = null;
+        if (origDay >= 1 && origDay <= 5) {
+          const offsetLunesOrig = origDay - 1;
+          candidata = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + offsetLunesOrig);
+        }
+        if (!candidata || candidata.getDay() === 0 || candidata.getDay() === 6) {
+          candidata = new Date(viernes.getFullYear(), viernes.getMonth(), viernes.getDate());
+        }
+        fechaProy = candidata;
+        diaProyectado = fechaProy.getDate();
+      }
+
+      return {
+        fechaProy,
+        diaProyectado,
+        diaSemanaNombre: DIAS_SEMANA_CORTOS[fechaProy.getDay()],
+        lunes,
+        viernes,
+        domingo,
+        weekKey
+      };
+    }
+
+    function formatearRangoSemana(lunes, diaFin, soloHabiles) {
+      const nombresMeses = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
+      const etiquetaFin = soloHabiles ? "VIE" : "DOM";
+      const mesLun = MESES_CORTOS[lunes.getMonth()];
+      const mesFin = MESES_CORTOS[diaFin.getMonth()];
+      if (lunes.getMonth() === diaFin.getMonth()) {
+        return `LUN ${lunes.getDate()} AL ${etiquetaFin} ${diaFin.getDate()} DE ${nombresMeses[lunes.getMonth()]}`;
+      }
+      return `LUN ${lunes.getDate()} ${mesLun} AL ${etiquetaFin} ${diaFin.getDate()} ${mesFin}`;
+    }
+
+    function calcularSemanasMayoritarias(puntosProyectados, soloHabiles = false) {
+      if (!puntosProyectados.length) return null;
+
+      const totalMuestra = puntosProyectados.length;
+      const gruposSemana = {};
+
+      puntosProyectados.forEach(p => {
+        const wk = p.proy.weekKey;
+        if (!gruposSemana[wk]) {
+          gruposSemana[wk] = {
+            weekKey: wk,
+            lunes: p.proy.lunes,
+            diaFin: soloHabiles ? p.proy.viernes : p.proy.domingo,
+            items: []
+          };
+        }
+        gruposSemana[wk].items.push(p);
+      });
+
+      const semanasPorDensidad = Object.values(gruposSemana).sort((a, b) => {
+        if (b.items.length !== a.items.length) return b.items.length - a.items.length;
+        return a.lunes.getTime() - b.lunes.getTime();
+      });
+
+      const s1 = semanasPorDensidad[0];
+      const s2 = semanasPorDensidad.length >= 2 ? semanasPorDensidad[1] : null;
+      const aisladosFueraS1 = puntosProyectados
+        .filter(p => p.proy.weekKey !== s1.weekKey)
+        .sort((a, b) => a.proy.fechaProy.getTime() - b.proy.fechaProy.getTime());
+
+      const esEmpate50 = s2 && (s1.items.length === s2.items.length) && ((s1.items.length / totalMuestra) === 0.5);
+
+      if (s2 && (aisladosFueraS1.length >= 3 || esEmpate50)) {
+        const dosSemanasCrono = [s1, s2].sort((a, b) => a.lunes.getTime() - b.lunes.getTime());
+        return {
+          dosRangos: true,
+          versiones: dosSemanasCrono.map(sem => ({
+            lunes: sem.lunes,
+            diaFin: sem.diaFin,
+            enSemana: sem.items.length
+          })),
+          totalMuestra,
+          aislados: []
+        };
+      }
+
+      return {
+        dosRangos: false,
+        versiones: [{
+          lunes: s1.lunes,
+          diaFin: s1.diaFin,
+          enSemana: s1.items.length
+        }],
+        totalMuestra,
+        aislados: aisladosFueraS1
+      };
+    }
+
+    function toggleCasosAisladosGugol(catKey) {
+      const lista = document.getElementById("gugol-outliers-" + catKey);
+      const btn = document.getElementById("btn-outliers-" + catKey);
+      if (!lista || !btn) return;
+      const abierto = lista.style.display === "flex";
+      lista.style.display = abierto ? "none" : "flex";
+      btn.innerText = abierto ? "VER ▾" : "OCULTAR ▴";
+    }
+
+    function prepararImportacionJsonGugol(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const data = JSON.parse(evt.target.result);
+          const lista = Array.isArray(data) ? data : (Array.isArray(data.tareas) ? data.tareas : []);
+          if (!lista.length) {
+            alert("El archivo JSON no contiene entregas válidas.");
+            return;
+          }
+          loteJsonPendienteGugol = lista;
+          const semSugerido = Number(data.semestre) || Number(lista[0]?.semestre) || 1;
+          const parSugerido = Number(data.parcial) || Number(lista[0]?.parcial) || 3;
+
+          document.getElementById("gugol-import-semestre").value = semSugerido;
+          document.getElementById("gugol-import-parcial").value = String(parSugerido);
+          document.getElementById("gugol-import-preview-msg").innerText = `${lista.length} registros detectados.`;
+          document.getElementById("modal-etiquetar-gugol").style.display = "flex";
+        } catch (err) {
+          alert("No se pudo leer el archivo JSON.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    function cerrarModalEtiquetarGugol() {
+      loteJsonPendienteGugol = null;
+      document.getElementById("modal-etiquetar-gugol").style.display = "none";
+    }
+
+    function confirmarImportacionJsonGugol() {
+      if (!loteJsonPendienteGugol) return;
+      const sem = Number(document.getElementById("gugol-import-semestre").value) || 1;
+      const par = Number(document.getElementById("gugol-import-parcial").value) || 3;
+      const nuevos = extraerRegistrosGugolDesdeTareas(loteJsonPendienteGugol, sem, par);
+
+      if (!nuevos.length) {
+        alert("No se encontraron fechas válidas para GÚGOL en este JSON.");
+        cerrarModalEtiquetarGugol();
+        return;
+      }
+
+      nuevos.forEach(item => {
+        const existe = gugolRegistros.some(g =>
+          g.semestre === item.semestre &&
+          g.parcial === item.parcial &&
+          g.materia === item.materia &&
+          g.fecha === item.fecha &&
+          g.categoria === item.categoria
+        );
+        if (!existe) gugolRegistros.push(item);
+      });
+
+      guardarLocal();
+      cerrarModalEtiquetarGugol();
+      document.getElementById("gugol-select-parcial").value = String(par);
+      renderGugol();
+    }
+
+    function eliminarLoteGugol(semestreNum, parcialNum) {
+      if (!confirm(`¿Eliminar lote Semestre ${semestreNum} · Parcial ${parcialNum}?`)) return;
+      gugolRegistros = gugolRegistros.filter(g => !(g.semestre === semestreNum && g.parcial === parcialNum));
+      guardarLocal();
+      renderGugol();
+    }
+
+    function renderGugol() {
+      const contRes = document.getElementById("gugol-resultados-container");
+      const contLotes = document.getElementById("gugol-lotes-lista");
+      if (!contRes || !contLotes) return;
+
+      const parcialFiltro = document.getElementById("gugol-select-parcial")?.value || "3";
+      const mesDestinoIdx = parseInt(document.getElementById("gugol-select-mes")?.value || "11", 10);
+
+      const activosActuales = extraerRegistrosGugolDesdeTareas(tareas, semestreActualSistema, parcialActualSistema);
+      const universo = [...gugolRegistros];
+      activosActuales.forEach(act => {
+        const yaEsta = universo.some(u =>
+          u.semestre === act.semestre &&
+          u.parcial === act.parcial &&
+          u.materia === act.materia &&
+          u.fecha === act.fecha &&
+          u.categoria === act.categoria
+        );
+        if (!yaEsta) universo.push(act);
+      });
+
+      const mapaAnclaLotes = construirMapaMesAnclaPorLote(universo);
+      const filtrados = universo.filter(r => parcialFiltro === "todos" || String(r.parcial) === parcialFiltro);
+
+      const categoriasConfig = [
+        { key: "integradora", titulo: "EVIDENCIAS INTEGRADORAS", color: "#38bdf8", soloHabiles: false },
+        { key: "proyecto_aula", titulo: "PROYECTO AULA", color: "#34d399", soloHabiles: false },
+        { key: "examen", titulo: "EXÁMENES PARCIALES", color: "#c084fc", soloHabiles: true },
+        { key: "banco_reactivos", titulo: "BANCO DE REACTIVOS (ÁLGEBRA)", color: "#f87171", soloHabiles: false }
+      ];
+
+      const etiquetaParcial = parcialFiltro === "todos" ? "TODOS LOS PARCIALES" : `PARCIAL ${parcialFiltro}`;
+
+      contRes.innerHTML = categoriasConfig.map(cat => {
+        const itemsCat = filtrados.filter(r => r.categoria === cat.key);
+        const puntos = itemsCat.map(r => ({
+          ...r,
+          proy: proyectarFechaAlCierreDeMesObjetivo(r, mesDestinoIdx, mapaAnclaLotes)
+        })).filter(p => p.proy !== null);
+
+        const resultado = calcularSemanasMayoritarias(puntos, cat.soloHabiles);
+        if (!resultado) {
+          return `
+            <div class="gugol-forecast-card" style="border-left: 3px solid ${cat.color};">
+              <div class="gugol-forecast-header">
+                <strong style="color:${cat.color}; letter-spacing:1px;">${cat.titulo}</strong>
+                <span class="badge" style="border:1px solid #334155; color:#94a3b8;">${etiquetaParcial}</span>
+              </div>
+              <p style="font-size:0.84rem; color:#94a3b8;">Sin muestras registradas.</p>
+            </div>
+          `;
+        }
+
+        const totalTexto = `${resultado.totalMuestra} ${resultado.totalMuestra === 1 ? 'FECHA UTILIZADA' : 'FECHAS UTILIZADAS'}`;
+
+        const versionesVerticalHtml = resultado.versiones.map((v, idx) => {
+          const textoRango = formatearRangoSemana(v.lunes, v.diaFin, cat.soloHabiles);
+          const esSegunda = idx === 1;
+          const etiquetaVersion = resultado.dosRangos
+            ? (idx === 0 ? "1RA VERSIÓN" : "2DA VERSIÓN")
+            : "RANGO ESTIMADO";
+          const colorBorde = esSegunda ? "#c084fc" : cat.color;
+          const textoCoinciden = `${v.enSemana} COINCIDEN`;
+
+          return `
+            <div class="gugol-version-banner ${esSegunda ? 'v-second' : ''}" style="border-color:${colorBorde};">
+              <div class="gugol-version-left">
+                <span class="gugol-version-tag" style="color:${colorBorde};">${etiquetaVersion}</span>
+                <span class="gugol-version-count">${textoCoinciden}</span>
+              </div>
+              <span class="gugol-version-dates">${textoRango}</span>
+            </div>
+          `;
+        }).join("");
+
+        const aisladosHtml = (!resultado.dosRangos && resultado.aislados.length)
+          ? `<div class="gugol-outlier-wrapper">
+              <div class="gugol-outlier-bar">
+                <span class="gugol-outlier-label">CASOS AISLADOS (${resultado.aislados.length})</span>
+                <button type="button" class="btn-ui" id="btn-outliers-${cat.key}" style="padding:4px 10px; font-size:0.74rem;" onclick="toggleCasosAisladosGugol('${cat.key}')">VER ▾</button>
+              </div>
+              <div id="gugol-outliers-${cat.key}" class="gugol-outlier-list" style="display:none;">
+                ${resultado.aislados.map(a => {
+                  const mesAislado = MESES_CORTOS[a.proy.fechaProy.getMonth()];
+                  return `
+                    <div class="gugol-outlier-item">
+                      <div style="font-weight:700; color:${getColorMateria(a.materia)};">${a.materia.toUpperCase()} — ${a.proy.diaSemanaNombre} ${a.proy.diaProyectado} ${mesAislado}</div>
+                      <div style="color:#e2e8f0; margin-top:2px;">${a.actividad}</div>
+                      <div style="font-size:0.78rem; color:#94a3b8; margin-top:3px;">Semestre ${a.semestre} · Parcial ${a.parcial}</div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>`
+          : "";
+
+        return `
+          <div class="gugol-forecast-card" style="border-left: 3px solid ${cat.color};">
+            <div class="gugol-forecast-header">
+              <span style="font-size:1.08rem; font-weight:700; color:${cat.color}; letter-spacing:1.2px;">${cat.titulo}</span>
+              <span class="gugol-total-pill">${totalTexto}</span>
+            </div>
+
+            <div class="gugol-versions-vertical">
+              ${versionesVerticalHtml}
+            </div>
+
+            ${aisladosHtml}
+          </div>
+        `;
+      }).join("");
+
+      const mapaLotes = {};
+      universo.forEach(item => {
+        const key = `${item.semestre}-${item.parcial}`;
+        if (!mapaLotes[key]) mapaLotes[key] = { semestre: item.semestre, parcial: item.parcial, count: 0 };
+        mapaLotes[key].count++;
+      });
+
+      const lotesArr = Object.values(mapaLotes).sort((a, b) => (a.semestre - b.semestre) || (a.parcial - b.parcial));
+      contLotes.innerHTML = lotesArr.length
+        ? `<div style="display:flex; gap:10px; flex-wrap:wrap;">
+            ${lotesArr.map(l => `
+              <div class="gugol-batch-chip">
+                <span style="color:#d8b4fe;">SEMESTRE ${l.semestre} · PARCIAL ${l.parcial}</span>
+                <span style="color:#94a3b8;">(${l.count})</span>
+                <button type="button" class="btn-ui btn-ui-danger" style="padding:2px 6px; font-size:0.68rem;" onclick="eliminarLoteGugol(${l.semestre}, ${l.parcial})" title="Eliminar lote">X</button>
+              </div>
+            `).join("")}
+          </div>`
+        : `<p style="color:#94a3b8; font-size:0.82rem;">Sin lotes registrados.</p>`;
+    }
+
+    /* =====================================================================
+       DEPURACIÓN DE SEMESTRE + ALTA TEMPORAL DE ASIGNATURAS EN REGISTRO
+       ===================================================================== */
+    function abrirModalDepuracionSemestre() {
+      document.getElementById("depurar-num-semestre").value = semestreActualSistema;
+      document.getElementById("depurar-num-parcial").value = String(parcialActualSistema);
+      document.getElementById("modal-depurar-semestre").style.display = "flex";
+    }
+
+    function cerrarModalDepuracion() {
+      document.getElementById("modal-depurar-semestre").style.display = "none";
+    }
+
+    function ejecutarDepuracionSemestre() {
+      const semArchivar = Number(document.getElementById("depurar-num-semestre").value) || semestreActualSistema;
+      const parArchivar = Number(document.getElementById("depurar-num-parcial").value) || parcialActualSistema;
+      const descargarJson = document.getElementById("depurar-descargar-json").checked;
+
+      if (descargarJson && tareas.length) {
+        const respaldo = {
+          semestre: semArchivar,
+          parcial: parArchivar,
+          tareas,
+          calificacionesSemestre,
+          pesosParciales
+        };
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(respaldo, null, 2));
+        const a = document.createElement("a");
+        a.setAttribute("href", dataStr);
+        a.setAttribute("download", `amadeus_semestre_${semArchivar}_parcial_${parArchivar}.json`);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      const extraidos = extraerRegistrosGugolDesdeTareas(tareas, semArchivar, parArchivar);
+      extraidos.forEach(item => {
+        const existe = gugolRegistros.some(g =>
+          g.semestre === item.semestre &&
+          g.parcial === item.parcial &&
+          g.materia === item.materia &&
+          g.fecha === item.fecha &&
+          g.categoria === item.categoria
+        );
+        if (!existe) gugolRegistros.push(item);
+      });
+
+      tareas = [];
+      for (let k in calificacionesSemestre) {
+        calificacionesSemestre[k] = { p1: null, p2: null, extraP3: 0 };
+      }
+      semestreActualSistema = semArchivar + 1;
+      parcialActualSistema = 1;
+      modoConfigurarMateriasActivo = true;
+
+      guardarLocal();
+      cerrarModalDepuracion();
+      renderPanelConfigurarMaterias();
+      cambiarVista("datos");
+      alert(`SEMESTRE ${semArchivar} DEPURADO.\nConfigura ahora las asignaturas del Semestre ${semestreActualSistema} en REGISTRO.`);
+    }
+
+    function agregarNuevaMateriaSemestre() {
+      const inputNombre = document.getElementById("nueva-materia-nombre");
+      const inputColor = document.getElementById("nueva-materia-color");
+      if (!inputNombre) return;
+      const nombre = inputNombre.value.trim();
+      if (!nombre) return alert("Escribe el nombre de la asignatura.");
+      if (MATERIAS_OFICIALES.some(m => m.toLowerCase() === nombre.toLowerCase())) {
+        return alert("Esa asignatura ya está registrada.");
+      }
+
+      MATERIAS_OFICIALES.push(nombre);
+      COLORES_MATERIAS[nombre] = inputColor ? inputColor.value : "#38bdf8";
+      calificacionesSemestre[nombre] = { p1: null, p2: null, extraP3: 0 };
+      pesosParciales[nombre] = { p1: 33.33, p2: 33.33, p3: 33.33 };
+
+      inputNombre.value = "";
+      guardarLocal();
+      actualizarSelectsMaterias();
+      renderPanelConfigurarMaterias();
+      render();
+    }
+
+    function eliminarMateriaSemestre(idx) {
+      if (MATERIAS_OFICIALES.length <= 1) return alert("Debe quedar al menos una asignatura.");
+      const mat = MATERIAS_OFICIALES[idx];
+      MATERIAS_OFICIALES.splice(idx, 1);
+      delete COLORES_MATERIAS[mat];
+      delete calificacionesSemestre[mat];
+      delete pesosParciales[mat];
+
+      guardarLocal();
+      actualizarSelectsMaterias();
+      renderPanelConfigurarMaterias();
+      render();
+    }
+
+    function confirmarMateriasDelSemestre() {
+      if (!MATERIAS_OFICIALES.length) return alert("Agrega al menos una asignatura antes de confirmar.");
+      modoConfigurarMateriasActivo = false;
+      guardarLocal();
+      actualizarSelectsMaterias();
+      renderPanelConfigurarMaterias();
+      render();
+      alert("ASIGNATURAS CONFIRMADAS.");
+    }
+
+    function renderPanelConfigurarMaterias() {
+      const cont = document.getElementById("contenedor-config-materias-postdepuracion");
+      if (!cont) return;
+      if (!modoConfigurarMateriasActivo) {
+        cont.innerHTML = "";
+        return;
+      }
+
+      cont.innerHTML = `
+        <div class="subject-setup-panel">
+          <div class="section-header" style="border-left-color: var(--amber);">
+            <h2 style="color:var(--amber);">CONFIGURAR ASIGNATURAS // SEMESTRE ${semestreActualSistema}</h2>
+          </div>
+          <div class="row">
+            <label>NOMBRE DE LA ASIGNATURA:
+              <input type="text" id="nueva-materia-nombre" placeholder="Ej. Física I / Programación Estructurada">
+            </label>
+            <label style="max-width:120px;">COLOR NEÓN:
+              <input type="color" id="nueva-materia-color" value="#38bdf8" style="height:42px; padding:4px; cursor:pointer;">
+            </label>
+          </div>
+          <div style="margin-top:10px;">
+            <button type="button" class="btn-ui" onclick="agregarNuevaMateriaSemestre()">+ AGREGAR ASIGNATURA</button>
+          </div>
+          <div class="subject-chip-list">
+            ${MATERIAS_OFICIALES.map((m, idx) => `
+              <div class="subject-chip-row">
+                <span style="color:${getColorMateria(m)}; font-weight:700;">${m.toUpperCase()}</span>
+                <button type="button" class="btn-ui btn-ui-danger" style="padding:3px 9px; font-size:0.72rem;" onclick="eliminarMateriaSemestre(${idx})">QUITAR</button>
+              </div>
+            `).join("")}
+          </div>
+          <button type="button" class="btn-ui btn-ui-primary" style="width:100%;" onclick="confirmarMateriasDelSemestre()">CONFIRMAR MATERIAS DEL SEMESTRE</button>
+        </div>
+      `;
+    }
+
+    function setFiltro(tipo) {
+      filtroActual = tipo;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.getElementById('flt-' + tipo);
+      if (activeBtn) activeBtn.classList.add('active');
+      render();
+    }
+
+    function alternarModoCronograma() {
+      modoCronograma = (modoCronograma === 'timeline') ? 'scroll' : 'timeline';
+      localStorage.setItem("modo_crono_amadeus", modoCronograma);
+      ocultarPopoverTimeline();
+      actualizarBotonModo();
+      render();
+    }
+
+    function actualizarBotonModo() {
+      const btn = document.getElementById("btn-modo-crono");
+      if (btn) {
+        btn.innerText = (modoCronograma === 'timeline') ? 'VISTA: LÍNEA DEL TIEMPO' : 'VISTA: SCROLL';
+      }
+    }
+
+    /* =====================================================================
+       ZOOM LOCAL AL CURSOR EXCLUSIVO PARA EL RECUADRO DE LA LÍNEA DEL TIEMPO
+       ===================================================================== */
+    function aplicarZoomDirectoTimeline(objetivoZoom, anclaXEnViewport = null) {
+      const viewport = document.getElementById("tl-scroll-viewport");
+      const anteriorZoom = timelineZoom;
+      const nuevoZoom = Math.min(Math.max(Number(objetivoZoom.toFixed(2)), TL_ZOOM_MIN), TL_ZOOM_MAX);
+      if (nuevoZoom === anteriorZoom) return;
+
+      const scrollPrev = viewport ? viewport.scrollLeft : 0;
+      const anchorLocal = (anclaXEnViewport !== null && viewport)
+        ? (scrollPrev + anclaXEnViewport)
+        : (scrollPrev + (viewport ? viewport.clientWidth * 0.5 : 0));
+
+      timelineZoom = nuevoZoom;
+      localStorage.setItem("tl_zoom_amadeus", String(timelineZoom));
+      render();
+
+      const viewportActual = document.getElementById("tl-scroll-viewport");
+      if (viewportActual) {
+        const ratio = timelineZoom / anteriorZoom;
+        const nuevoAnchor = anchorLocal * ratio;
+        viewportActual.scrollLeft = Math.max(0, nuevoAnchor - (anclaXEnViewport !== null ? anclaXEnViewport : viewportActual.clientWidth * 0.5));
+      }
+    }
+
+    function ajustarZoomTimeline(delta, anclaXEnViewport = null) {
+      aplicarZoomDirectoTimeline(timelineZoom + delta, anclaXEnViewport);
+    }
+
+    function resetearZoomTimeline() {
+      aplicarZoomDirectoTimeline(1.0, null);
+    }
+
+    function vincularEventosTimeline() {
+      const viewport = document.getElementById("tl-scroll-viewport");
+      if (!viewport) return;
+
+      viewport.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const rect = viewport.getBoundingClientRect();
+        const xCursorEnCaja = e.clientX - rect.left;
+        const paso = e.deltaY < 0 ? 0.45 : -0.45;
+        ajustarZoomTimeline(paso, xCursorEnCaja);
+      }, { passive: false });
+
+      viewport.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchStartDist = Math.hypot(dx, dy);
+          pinchStartZoom = timelineZoom;
+        }
+      }, { passive: true });
+
+      viewport.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches.length === 2 && pinchStartDist) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const distActual = Math.hypot(dx, dy);
+          const factor = distActual / pinchStartDist;
+          const rect = viewport.getBoundingClientRect();
+          const centroX = ((e.touches[0].clientX + e.touches[1].clientX) * 0.5) - rect.left;
+          aplicarZoomDirectoTimeline(pinchStartZoom * factor, centroX);
+        }
+      }, { passive: false });
+
+      viewport.addEventListener("touchend", () => {
+        pinchStartDist = null;
+      }, { passive: true });
+    }
+
+    function alternarCamposPonderacion(tipo) {
+      const row = document.getElementById("row-ponderacion-inputs");
+      if (row) row.style.display = tipo === 'ordinal' ? 'none' : 'flex';
+    }
+
+    function alternarCamposFecha(sinFecha) {
+      const row = document.getElementById("row-fecha-hora-inputs");
+      const inputFecha = document.getElementById("input-fecha");
+      if (row) row.style.display = sinFecha ? 'none' : 'flex';
+      if (inputFecha) {
+        if (sinFecha) { inputFecha.removeAttribute("required"); inputFecha.value = ""; }
+        else { inputFecha.setAttribute("required", "required"); }
+      }
+    }
+
+    function alternarCamposEdicionPonderacion(tipo) {
+      const row = document.getElementById("row-edit-ponderacion");
+      if (row) row.style.display = tipo === 'ordinal' ? 'none' : 'flex';
+    }
+
+    function alternarCamposEdicionFecha(sinFecha) {
+      const row = document.getElementById("row-edit-fecha-hora");
+      const editFecha = document.getElementById("edit-fecha");
+      if (row) row.style.display = sinFecha ? 'none' : 'flex';
+      if (editFecha) {
+        if (sinFecha) editFecha.removeAttribute("required");
+        else editFecha.setAttribute("required", "required");
+      }
+    }
+
+    function toggleDesgloseDetalles(id) {
+      const el = document.getElementById("drawer-detalles-" + id);
+      if (!el) return;
+      el.style.display = (el.style.display === "none" || !el.style.display) ? "block" : "none";
+    }
+
+    function resetearSincronizacionCalendar() {
+      tareas = tareas.map(t => ({ ...t, sincronizada: false }));
+      guardarLocal();
+      render();
+      alert("TODAS LAS TAREAS SE HAN MARCADO COMO NO AGENDADAS.");
+    }
+
+    function abrirEditorManualDirecto(idPreseleccionado = null) {
+      if (!tareas.length) return alert("Aún no tienes actividades registradas para editar.");
+      ocultarPopoverTimeline();
+      const modal = document.getElementById("modal-editor-tarea");
+      const selectTarea = document.getElementById("edit-select-tarea");
+      const selectMat = document.getElementById("edit-materia");
+
+      selectMat.innerHTML = MATERIAS_OFICIALES.map(m => `<option value="${m}">${m.toUpperCase()}</option>`).join("");
+      selectTarea.innerHTML = tareas.map(t => `<option value="${t.id}">[${t.materia.toUpperCase()}] ${t.actividad}${t.tipo === 'extra' ? ' [EXTRA]' : ''}${t.sinFecha ? ' - CONTINUO SIN FECHA' : ''}</option>`).join("");
+
+      if (idPreseleccionado) selectTarea.value = idPreseleccionado;
+      cargarDatosEnFormularioEdicion(selectTarea.value);
+      modal.style.display = "flex";
+    }
+
+    function cerrarEditorManual() {
+      document.getElementById("modal-editor-tarea").style.display = "none";
+    }
+
+    function cargarDatosEnFormularioEdicion(idStr) {
+      const id = Number(idStr);
+      const t = tareas.find(x => x.id === id);
+      if (!t) return;
+      const sinFecha = Boolean(t.sinFecha) || !t.fecha;
+
+      document.getElementById("edit-materia").value = t.materia;
+      document.getElementById("edit-actividad").value = t.actividad;
+      document.getElementById("edit-url-classroom").value = t.urlClassroom || "";
+      document.getElementById("edit-tipo").value = t.tipo || 'porcentual';
+      document.getElementById("edit-sin-fecha").checked = sinFecha;
+      document.getElementById("edit-fecha").value = sinFecha ? "" : t.fecha;
+      document.getElementById("edit-hora").value = (!sinFecha && t.hora && t.hora.length >= 5) ? t.hora.substring(0, 5) : "00:00";
+      document.getElementById("edit-puntos").value = t.puntos;
+      document.getElementById("edit-base").value = t.base;
+      document.getElementById("edit-detalles").value = t.detalles || "";
+      alternarCamposEdicionPonderacion(t.tipo || 'porcentual');
+      alternarCamposEdicionFecha(sinFecha);
+    }
+
+    function guardarEdicionManualTarea() {
+      const id = Number(document.getElementById("edit-select-tarea").value);
+      const t = tareas.find(x => x.id === id);
+      if (!t) return;
+
+      const sinFecha = document.getElementById("edit-sin-fecha").checked;
+      const fechaVal = document.getElementById("edit-fecha").value;
+      if (!sinFecha && !fechaVal) return alert("Selecciona una fecha límite o marca CONTINUO SIN FECHA.");
+
+      const tipo = document.getElementById("edit-tipo").value;
+      const nuevoPuntos = tipo === 'ordinal' ? 0 : (Number(document.getElementById("edit-puntos").value) || 20);
+      const nuevoBase = tipo === 'ordinal' ? 0 : (Number(document.getElementById("edit-base").value) || 100);
+
+      if (t.puntos !== nuevoPuntos) t.califX = null;
+
+      const horaEdit = normalizarHoraSegura(document.getElementById("edit-hora").value);
+
+      t.materia = normalizarMateria(document.getElementById("edit-materia").value);
+      t.actividad = document.getElementById("edit-actividad").value.trim() || t.actividad;
+      t.urlClassroom = document.getElementById("edit-url-classroom").value.trim();
+      t.tipo = tipo;
+      t.sinFecha = sinFecha;
+      t.fecha = sinFecha ? "" : fechaVal;
+      t.hora = sinFecha ? "" : horaEdit;
+      t.puntos = nuevoPuntos;
+      t.base = nuevoBase;
+      t.detalles = document.getElementById("edit-detalles").value.trim();
+      t.sincronizada = false;
+
+      guardarLocal();
+      render();
+      cerrarEditorManual();
+    }
+
+    const MESES_CORTOS = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+
+    function formatearDiaMesCorto(fechaObj) {
+      if (!fechaObj || isNaN(fechaObj.getTime())) return "--";
+      const dia = fechaObj.getDate();
+      const mes = MESES_CORTOS[fechaObj.getMonth()] || "";
+      return `${dia} ${mes}`;
+    }
+
+    function obtenerInfoSemanaMes(fechaStr) {
+      const fObj = parsearFechaLocal(fechaStr, "00:00:00");
+      if (!fObj) return { key: "0000-00-W1", titulo: "SIN SEMANA" };
+      const anio = fObj.getFullYear();
+      const mesIdx = fObj.getMonth();
+      const dia = fObj.getDate();
+      const mesesNombres = [
+        "ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO",
+        "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"
+      ];
+      const primerDiaMes = new Date(anio, mesIdx, 1).getDay();
+      const numSemana = Math.ceil((dia + primerDiaMes) / 7);
+      const mesNombre = mesesNombres[mesIdx] || "";
+      return {
+        key: `${anio}-${String(mesIdx + 1).padStart(2, '0')}-W${numSemana}`,
+        titulo: `${numSemana} SEMANA DE ${mesNombre}`
+      };
+    }
+
+    function obtenerKeySemanaActual() {
+      const hoy = new Date();
+      const str = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+      return obtenerInfoSemanaMes(str).key;
+    }
+
+    function formatearFechaLarga(fechaStr) {
+      const fechaObj = parsearFechaLocal(fechaStr, "00:00:00");
+      if (!fechaObj) return "CONTINUO SIN FECHA";
+      return fechaObj.toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function calcularCuentaRegresiva(fechaStr, horaStr = "00:00:00") {
+      const target = parsearFechaLocal(fechaStr, horaStr);
+      if (!target) return { texto: "CONTINUO SIN FECHA", urgente: false, zero: true, diffMs: Infinity };
+      const diff = target.getTime() - Date.now();
+      if (diff <= 0) return { texto: "PLAZO CUMPLIDO", urgente: false, zero: true, diffMs: diff };
+      const dias = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const horas = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      return { texto: `${dias} dias y ${horas} horas`, urgente: dias < 1, zero: false, diffMs: diff };
+    }
+
+    setInterval(() => {
+      document.querySelectorAll(".countdown-timer").forEach(el => {
+        const fecha = el.getAttribute("data-fecha");
+        const hora = el.getAttribute("data-hora") || "00:00:00";
+        if (fecha) {
+          const res = calcularCuentaRegresiva(fecha, hora);
+          el.innerText = res.texto;
+          el.className = res.zero ? "countdown-timer zero" : (res.urgente ? "countdown-timer urgente" : "countdown-timer");
+        }
+      });
+      if (modoCronograma === 'timeline' && document.getElementById("vista-cronograma")?.classList.contains("active")) {
+        actualizarRelojTimeline();
+      }
+    }, 30000);
+
+    function obtenerMomentoDelDiaTexto(ahora = new Date()) {
+      const h = String(ahora.getHours()).padStart(2, '0');
+      const m = String(ahora.getMinutes()).padStart(2, '0');
+      return `${formatearDiaMesCorto(ahora)} · ${h}:${m} HRS`;
+    }
+
+    function actualizarRelojTimeline() {
+      const relojEl = document.getElementById("tl-clock-display");
+      if (relojEl) relojEl.innerText = obtenerMomentoDelDiaTexto(new Date());
+    }
+
+    /* =====================================================================
+       LÍNEA DEL TIEMPO: DÍAS SEPARADOS + ESCALA HASTA 24 HRS + LEMA EN LATÍN
+       ===================================================================== */
+    function construirLineaDelTiempo(items) {
+      const MS_POR_DIA = 1000 * 60 * 60 * 24;
+      const ahora = new Date();
+      const inicioHoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()).getTime();
+      const ahoraExactoMs = ahora.getTime();
+
+      const tareasPorDia = {};
+      const timestampsValidos = [];
+
+      items.forEach(t => {
+        const fechaObj = parsearFechaLocal(t.fecha, t.hora);
+        if (!fechaObj) return;
+        const ts = fechaObj.getTime();
+        timestampsValidos.push(ts);
+        const diaKey = `${fechaObj.getFullYear()}-${String(fechaObj.getMonth() + 1).padStart(2, '0')}-${String(fechaObj.getDate()).padStart(2, '0')}`;
+        if (!tareasPorDia[diaKey]) tareasPorDia[diaKey] = [];
+        tareasPorDia[diaKey].push({ tarea: t, ts });
+      });
+
+      if (!timestampsValidos.length) {
+        return `<div class="timeline-shell"><p style="color:#94a3b8; text-align:center; padding:24px;">NO HAY ENTREGAS CON FECHA EN ESTE FILTRO</p></div>`;
+      }
+
+      const minTs = Math.min(inicioHoy, ...timestampsValidos);
+      const maxTs = Math.max(inicioHoy, ...timestampsValidos);
+
+      const startDayTs = new Date(new Date(minTs).getFullYear(), new Date(minTs).getMonth(), new Date(minTs).getDate()).getTime();
+      const endDayTs = new Date(new Date(maxTs).getFullYear(), new Date(maxTs).getMonth(), new Date(maxTs).getDate()).getTime();
+
+      const totalDiasEnteros = Math.min(365, Math.max(0, Math.round((endDayTs - startDayTs) / MS_POR_DIA)));
+
+      const BRECHA_ENTRE_DIAS = 14;
+      const ANCHO_BASE_DIA = 112 * timelineZoom;
+      const EXTRA_POR_TAREA = 56 * timelineZoom;
+      const MARGEN_LATERAL = 28;
+
+      const diaInicioX = [];
+      const diaAncho = [];
+      let cursorX = MARGEN_LATERAL;
+
+      for (let d = 0; d <= totalDiasEnteros; d++) {
+        const tsDia = startDayTs + d * MS_POR_DIA;
+        const fObj = new Date(tsDia);
+        const diaKey = `${fObj.getFullYear()}-${String(fObj.getMonth() + 1).padStart(2, '0')}-${String(fObj.getDate()).padStart(2, '0')}`;
+        const cantTareasDia = tareasPorDia[diaKey] ? tareasPorDia[diaKey].length : 0;
+        const anchoEsteDia = ANCHO_BASE_DIA + cantTareasDia * EXTRA_POR_TAREA;
+
+        diaInicioX[d] = cursorX;
+        diaAncho[d] = anchoEsteDia;
+        cursorX += anchoEsteDia + BRECHA_ENTRE_DIAS;
+      }
+
+      const anchoCanvas = Math.max(360, Math.round(cursorX - BRECHA_ENTRE_DIAS + MARGEN_LATERAL));
+
+      function obtenerXPorTimestamp(ts) {
+        const diffDias = (ts - startDayTs) / MS_POR_DIA;
+        if (diffDias <= 0) return MARGEN_LATERAL;
+        if (diffDias >= totalDiasEnteros + 1) {
+          return diaInicioX[totalDiasEnteros] + diaAncho[totalDiasEnteros];
+        }
+        const idx = Math.floor(diffDias);
+        const frac = diffDias - idx;
+        return diaInicioX[idx] + frac * diaAncho[idx];
+      }
+
+      const xAhora = Math.max(MARGEN_LATERAL, Math.min(anchoCanvas - MARGEN_LATERAL, obtenerXPorTimestamp(ahoraExactoMs)));
+
+      let segmentsHtml = "";
+      let ultimoMesMostrado = "";
+
+      let pasoHoras = null;
+      if (timelineZoom >= 5.2) pasoHoras = 1;
+      else if (timelineZoom >= 3.4) pasoHoras = 2;
+      else if (timelineZoom >= 2.2) pasoHoras = 4;
+      else if (timelineZoom >= 1.5) pasoHoras = 6;
+
+      for (let d = 0; d <= totalDiasEnteros; d++) {
+        const tsDia = startDayTs + d * MS_POR_DIA;
+        const fechaTick = new Date(tsDia);
+        const diaKey = `${fechaTick.getFullYear()}-${String(fechaTick.getMonth() + 1).padStart(2, '0')}-${String(fechaTick.getDate()).padStart(2, '0')}`;
+        const tieneTareas = Boolean(tareasPorDia[diaKey] && tareasPorDia[diaKey].length > 0);
+        const xIni = diaInicioX[d];
+        const wDia = diaAncho[d];
+        const esPasado = (tsDia + MS_POR_DIA) <= ahoraExactoMs;
+        const etiquetaDia = formatearDiaMesCorto(fechaTick);
+        const mesActualCorto = `${MESES_CORTOS[fechaTick.getMonth()]} ${String(fechaTick.getFullYear()).slice(-2)}`;
+
+        if (mesActualCorto !== ultimoMesMostrado) {
+          ultimoMesMostrado = mesActualCorto;
+          segmentsHtml += `<div class="tl-month-banner" style="left:${Math.max(8, xIni)}px;">${mesActualCorto}</div>`;
+        }
+
+        const clasePast = esPasado ? "seg-past" : "";
+        const claseTareas = tieneTareas ? "seg-has-tasks" : "";
+
+        segmentsHtml += `
+          <div class="tl-day-segment ${clasePast} ${claseTareas}" style="left:${xIni}px; width:${Math.max(24, wDia)}px;">
+            <span class="tl-day-label-under">${etiquetaDia}</span>
+          </div>
+        `;
+
+        if (pasoHoras !== null && wDia >= 150) {
+          for (let h = 0; h < 24; h += pasoHoras) {
+            const xHora = xIni + (h / 24) * wDia;
+            const esHoraClave = (h % 6 === 0);
+            const textoHora = pasoHoras === 1 ? `${String(h).padStart(2, '0')}h` : `${String(h).padStart(2, '0')}:00`;
+            segmentsHtml += `
+              <div class="tl-hour-tick ${esHoraClave ? 'major-hour' : ''}" style="left:${xHora}px;">
+                <span class="tl-hour-label">${textoHora}</span>
+                <span class="tl-hour-stem"></span>
+              </div>
+            `;
+          }
+        }
+      }
+
+      const nodosHtml = [];
+      for (let d = 0; d <= totalDiasEnteros; d++) {
+        const tsDia = startDayTs + d * MS_POR_DIA;
+        const fechaTick = new Date(tsDia);
+        const diaKey = `${fechaTick.getFullYear()}-${String(fechaTick.getMonth() + 1).padStart(2, '0')}-${String(fechaTick.getDate()).padStart(2, '0')}`;
+        const listaDia = tareasPorDia[diaKey];
+        if (!listaDia || !listaDia.length) continue;
+
+        listaDia.sort((a, b) => a.ts - b.ts);
+
+        listaDia.forEach((entry, idxEnDia) => {
+          const t = entry.tarea;
+          const tsTarea = entry.ts;
+          const fracEnDia = Math.min(Math.max((tsTarea - tsDia) / MS_POR_DIA, 0.08), 0.92);
+          let xNodo = diaInicioX[d] + fracEnDia * diaAncho[d];
+
+          if (idxEnDia > 0) {
+            const prevEntry = listaDia[idxEnDia - 1];
+            const prevFrac = Math.min(Math.max((prevEntry.ts - tsDia) / MS_POR_DIA, 0.08), 0.92);
+            const prevX = diaInicioX[d] + prevFrac * diaAncho[d];
+            if (Math.abs(xNodo - prevX) < 32) {
+              xNodo = Math.min(diaInicioX[d] + diaAncho[d] - 14, prevX + 34);
+            }
+          }
+
+          const yaPaso = tsTarea < ahoraExactoMs;
+          const colorMat = getColorMateria(t.materia);
+          const colorBolita = t.tipo === 'extra' ? '#c084fc' : colorMat;
+
+          let claseBolita = "tl-ball";
+          if (t.completada) claseBolita += " done-ball";
+          else if (yaPaso) claseBolita += " past-ball";
+
+          const activeClass = (tareaActivaPopoverId === t.id) ? "active-node" : "";
+
+          nodosHtml.push(`
+            <div class="tl-node-wrapper ${activeClass}" style="left:${xNodo}px;"
+                 onmouseenter="mostrarPopoverTarea(${t.id}, true)"
+                 onmouseleave="programarOcultarPopover()">
+              <button type="button" class="${claseBolita}"
+                      style="background:${colorBolita};"
+                      onclick="mostrarPopoverTarea(${t.id}, false)"
+                      aria-label="${t.materia}: ${t.actividad}">
+              </button>
+            </div>
+          `);
+        });
+      }
+
+      return `
+        <div class="timeline-shell">
+          <div class="timeline-topbar">
+            <span class="timeline-clock-pill" id="tl-clock-display">${obtenerMomentoDelDiaTexto(ahora)}</span>
+            <span class="timeline-latin-motto">Tanquam ex ungue leonem</span>
+            <div class="timeline-zoom-controls">
+              <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(-0.55)">−</button>
+              <button type="button" class="timeline-zoom-label" style="background:none; border:none;" onclick="resetearZoomTimeline()">${Math.round(timelineZoom * 100)}%</button>
+              <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(0.55)">+</button>
+            </div>
+          </div>
+          <div class="timeline-scroll-viewport" id="tl-scroll-viewport">
+            <div class="timeline-track-canvas" style="width:${anchoCanvas}px;">
+              <div class="timeline-base-rail"></div>
+              ${segmentsHtml}
+              <div class="timeline-now-marker" style="left:${xAhora}px;">
+                <span class="timeline-now-tag">AHORA</span>
+              </div>
+              ${nodosHtml.join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function mostrarPopoverTarea(id, esHover) {
+      if (hidePopoverTimeout) {
+        clearTimeout(hidePopoverTimeout);
+        hidePopoverTimeout = null;
+      }
+      const t = tareas.find(x => x.id === id);
+      const pop = document.getElementById("tl-popover");
+      if (!t || !pop) return;
+
+      tareaActivaPopoverId = id;
+      document.querySelectorAll(".tl-node-wrapper").forEach(el => el.classList.remove("active-node"));
+
+      const colorMat = getColorMateria(t.materia);
+      const fechaObj = parsearFechaLocal(t.fecha, "00:00:00");
+      const fechaCorta = fechaObj ? formatearDiaMesCorto(fechaObj) : "CONTINUO SIN FECHA";
+      const doom = calcularCuentaRegresiva(t.fecha, t.hora);
+
+      let ponderacionTexto = "ACTIVIDAD ORDINAL";
+      if (t.tipo !== 'ordinal') {
+        const porc = formatearPorcentaje(((Number(t.puntos) || 20) / (Number(t.base) || 100)) * 100);
+        ponderacionTexto = t.tipo === 'extra' ? `+${porc} EXTRA` : `${porc} (${t.puntos}/${t.base || 100} PTS)`;
+      }
+
+      pop.innerHTML = `
+        <div class="tl-pop-header">
+          <div class="tl-pop-title">
+            <span class="materia-tag" style="color:${colorMat};">${t.materia.toUpperCase()}:</span>
+            <span>${t.actividad}</span>
+          </div>
+          <button type="button" class="btn-ui btn-ui-danger" style="padding:3px 8px; font-size:0.72rem;" onclick="ocultarPopoverTimeline()">X</button>
+        </div>
+        <div class="tl-pop-meta">
+          <span style="color:${colorMat};">${fechaCorta}</span>
+          <span>·</span>
+          <span>${t.hora || '00:00:00'} HRS</span>
+          <span>·</span>
+          <span>${doom.texto}</span>
+        </div>
+        <div style="font-size:0.86rem; font-weight:700; color:#e2e8f0; margin-bottom:8px;">
+          PONDERACIÓN: <span style="color:${t.tipo === 'extra' ? '#c084fc' : colorMat};">${ponderacionTexto}</span>
+        </div>
+        <div class="tl-pop-notes">${t.detalles ? t.detalles : '<em>Sin notas registradas.</em>'}</div>
+        <div class="tl-pop-actions" onmouseenter="cancelarCierrePopover()" onmouseleave="programarOcultarPopover()">
+          ${t.urlClassroom ? `<button type="button" class="btn-ui" style="border-color:var(--accent); color:var(--accent);" onclick="abrirClassroom('${t.urlClassroom}')">CLASSROOM ↗</button>` : ''}
+          <button type="button" class="btn-ui btn-ui-primary" onclick="abrirEditorManualDirecto(${t.id})">EDITAR</button>
+          <button type="button" class="btn-ui" onclick="alternarTarea(${t.id}); ocultarPopoverTimeline();">${t.completada ? 'REACTIVAR' : 'COMPLETAR'}</button>
+        </div>
+      `;
+
+      pop.onmouseenter = cancelarCierrePopover;
+      pop.onmouseleave = esHover ? programarOcultarPopover : null;
+      pop.classList.add("visible");
+    }
+
+    function cancelarCierrePopover() {
+      if (hidePopoverTimeout) {
+        clearTimeout(hidePopoverTimeout);
+        hidePopoverTimeout = null;
+      }
+    }
+
+    function programarOcultarPopover() {
+      cancelarCierrePopover();
+      hidePopoverTimeout = setTimeout(() => {
+        ocultarPopoverTimeline();
+      }, 240);
+    }
+
+    function ocultarPopoverTimeline() {
+      tareaActivaPopoverId = null;
+      const pop = document.getElementById("tl-popover");
+      if (pop) pop.classList.remove("visible");
+    }
+
+    function actualizarCalifTarea(id, valor) {
+      const valNum = parseFloat(valor);
+      tareas = tareas.map(t => t.id === id ? { ...t, califX: isNaN(valNum) ? null : Math.max(0, valNum) } : t);
+      guardarLocal();
+      render();
+    }
+
+    function calcularP3Materia(materia) {
+      const matNorm = normalizarMateria(materia);
+      const tareasMat = tareas.filter(t => normalizarMateria(t.materia).toLowerCase() === matNorm.toLowerCase());
+      
+      let puntosGanadosBase100 = 0;
+      let puntosGanadosExtra100 = 0;
+      let puntosProgramadosBase100 = 0;
+      let puntosProgramadosExtra100 = 0;
+
+      tareasMat.forEach(t => {
+        if (t.tipo === 'ordinal') return;
+        const base = t.base || 100;
+        const pesoBase100 = (t.puntos / base) * 100;
+        if (t.tipo === 'extra') {
+          puntosProgramadosExtra100 += pesoBase100;
+          if (t.califX !== null && t.califX !== undefined) puntosGanadosExtra100 += (t.califX / base) * 100;
+        } else {
+          puntosProgramadosBase100 += pesoBase100;
+          if (t.califX !== null && t.califX !== undefined) puntosGanadosBase100 += (t.califX / base) * 100;
+        }
+      });
+
+      const extraManual = (calificacionesSemestre[matNorm] && Number(calificacionesSemestre[matNorm].extraP3)) || 0;
+      const totalExtraProgramado = puntosProgramadosExtra100 + extraManual;
+      const totalAcumulado = puntosGanadosBase100 + puntosGanadosExtra100 + extraManual;
+      const califBase100 = Math.min(100.0, totalAcumulado);
+      const colchon = Math.max(0, totalAcumulado - 100.0);
+
+      return {
+        puntosAcumulados: Number(califBase100.toFixed(2)),
+        colchon: Number(colchon.toFixed(2)),
+        puntosProgramadosBase: Number(puntosProgramadosBase100.toFixed(2)),
+        puntosProgramadosExtra: Number(totalExtraProgramado.toFixed(2))
+      };
+    }
+
+    function actualizarNotaParcial(mat, parcialKey, valor) {
+      const matNorm = normalizarMateria(mat);
+      if (!calificacionesSemestre[matNorm]) calificacionesSemestre[matNorm] = { p1: null, p2: null, extraP3: 0 };
+      let valNum = parseFloat(valor);
+      if (isNaN(valNum)) calificacionesSemestre[matNorm][parcialKey] = null;
+      else {
+        if (valNum <= 10 && valNum > 0) valNum = valNum * 10;
+        calificacionesSemestre[matNorm][parcialKey] = Math.max(valNum, 0);
+      }
+      guardarLocal();
+      render();
+    }
+
+    function actualizarPesoMateria(mat, parcialKey, valor) {
+      const matNorm = normalizarMateria(mat);
+      const valNum = parseFloat(valor);
+      if (isNaN(valNum) || valNum <= 0) return;
+      if (!pesosParciales[matNorm]) pesosParciales[matNorm] = { p1: 33.33, p2: 33.33, p3: 33.33 };
+      if (Math.abs(valNum - 100 / 3) < 0.15 || valNum === 33.3 || valNum === 33.33 || valNum === 33.34) {
+        pesosParciales[matNorm][parcialKey] = 33.33;
+      } else {
+        pesosParciales[matNorm][parcialKey] = Number(valNum.toFixed(2));
+      }
+      guardarLocal();
+      render();
+    }
+
+    function guardarClientId() {
+      const val = document.getElementById("input-client-id").value.trim();
+      if (!val) return alert("CLIENT ID INVÁLIDO.");
+      localStorage.setItem("gcal_client_id", val);
+      alert("CLIENT ID REGISTRADO.");
+      configurarClienteOAuth();
+    }
+
+    function configurarClienteOAuth() {
+      const clientId = localStorage.getItem("gcal_client_id");
+      if (!clientId) return;
+      if (typeof google === "undefined" || !google.accounts || !google.accounts.oauth2) {
+        setTimeout(configurarClienteOAuth, 500);
+        return;
+      }
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: "https://www.googleapis.com/auth/calendar.events",
+        callback: (resp) => {
+          if (resp && resp.access_token) {
+            accessToken = resp.access_token;
+            localStorage.setItem("gcal_access_token", accessToken);
+            document.getElementById("auth-status").innerText = "ESTADO: AUTENTICACIÓN ACTIVA CON CALENDAR";
+            alert("CONEXIÓN DIRECTA ESTABLECIDA CON GOOGLE CALENDAR.");
+          } else if (resp && resp.error) {
+            document.getElementById("auth-status").innerText = "ERROR: " + resp.error;
+          }
+        },
+      });
+    }
+
+    function iniciarSesionGoogle() {
+      const clientId = localStorage.getItem("gcal_client_id");
+      if (!clientId) return alert("CONFIGURA Y GUARDA TU CLIENT ID PRIMERO.");
+      if (!tokenClient) configurarClienteOAuth();
+      if (tokenClient) tokenClient.requestAccessToken({ prompt: 'consent' });
+      else alert("INICIALIZANDO LIBRERÍAS... REINTENTA EN 2 SEGUNDOS.");
+    }
+
+    window.addEventListener("load", () => {
+      actualizarSelectsMaterias();
+      renderPanelConfigurarMaterias();
+
+      const mesHoy = new Date().getMonth();
+      const selMes = document.getElementById("gugol-select-mes");
+      if (selMes) selMes.value = String(mesHoy);
+
+      const savedClientId = localStorage.getItem("gcal_client_id");
+      if (savedClientId) {
+        const input = document.getElementById("input-client-id");
+        if (input) input.value = savedClientId;
+        configurarClienteOAuth();
+      }
+      if (accessToken) document.getElementById("auth-status").innerText = "ESTADO: SESIÓN ACTIVA CON GOOGLE CALENDAR";
+      const savedFb = localStorage.getItem("firebase_config_custom");
+      if (savedFb) {
+        const fbArea = document.getElementById("input-firebase-config");
+        if (fbArea) fbArea.value = savedFb;
+      }
+      actualizarBotonModo();
+      render();
+      inicializarFirebase();
+    });
+
+    async function insertarEventoGoogle(t) {
+      if (t.sinFecha || !t.fecha) return false;
+      if (!accessToken) { iniciarSesionGoogle(); return false; }
+      const horaEvento = normalizarHoraSegura(t.hora);
+      const fechaInicio = parsearFechaLocal(t.fecha, horaEvento);
+      if (!fechaInicio) return false;
+      const fechaFin = new Date(fechaInicio.getTime() + 30 * 60000);
+
+      const evento = {
+        summary: `[${t.materia}]${t.tipo === 'extra' ? ' [EXTRA]' : ''} ${t.actividad}`,
+        description: `Entrega Amadeus System.\nHora: ${horaEvento}\nClassroom: ${t.urlClassroom || 'N/A'}\nNotas: ${t.detalles || 'Sin notas'}`,
+        start: { dateTime: fechaInicio.toISOString() },
+        end: { dateTime: fechaFin.toISOString() },
+        reminders: {
+          useDefault: false,
+          overrides: [{ method: 'popup', minutes: 10080 }, { method: 'popup', minutes: 4320 }, { method: 'popup', minutes: 1440 }]
+        }
+      };
+
+      try {
+        const res = await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${accessToken}`, "Content-Type": "application/json" },
+          body: JSON.stringify(evento)
+        });
+        if (res.ok) { t.sincronizada = true; guardarLocal(); render(); return true; }
+        if (res.status === 401) { accessToken = null; localStorage.removeItem("gcal_access_token"); iniciarSesionGoogle(); }
+      } catch (err) {}
+      return false;
+    }
+
+    async function agendarTareaDirecta(id) {
+      const t = tareas.find(x => x.id === id);
+      if (!t || t.sinFecha || !t.fecha) return;
+      if (await insertarEventoGoogle(t)) alert(`EVENTO AGENDADO: "${t.actividad}".`);
+    }
+
+    async function sincronizarTodasLasTareas() {
+      const pendientes = tareas.filter(t => !t.sincronizada && !t.sinFecha && t.fecha);
+      if (!pendientes.length) return alert("TODAS LAS ENTREGAS CON FECHA YA ESTÁN SINCRONIZADAS.");
+      if (!accessToken) { alert("INICIA SESIÓN CON GOOGLE EN CONFIGURACIÓN."); cambiarVista("config"); return; }
+      let subidas = 0;
+      for (const t of pendientes) { if (await insertarEventoGoogle(t)) subidas++; }
+      alert(`SINCRONIZACIÓN FINALIZADA: ${subidas} NUEVAS ENTREGAS AGENDADAS.`);
+    }
+
+    function exportarTareas() {
+      const respaldo = {
+        semestre: semestreActualSistema,
+        parcial: parcialActualSistema,
+        tareas,
+        calificacionesSemestre,
+        pesosParciales
+      };
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(respaldo, null, 2));
+      const a = document.createElement("a");
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", `amadeus_semestre_${semestreActualSistema}_parcial_${parcialActualSistema}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function importarTareas(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const imp = JSON.parse(evt.target.result);
+          if (imp.tareas && imp.calificacionesSemestre) {
+            tareas = imp.tareas.map(normalizarObjetoTarea);
+            calificacionesSemestre = imp.calificacionesSemestre;
+            if (imp.pesosParciales) pesosParciales = imp.pesosParciales;
+          } else if (Array.isArray(imp)) {
+            tareas = imp.map(normalizarObjetoTarea);
+          }
+          guardarLocal();
+          render();
+          alert("BASE DE DATOS RESTAURADA.");
+          cambiarVista("evaluacion");
+        } catch (err) { alert("ARCHIVO CORRUPTO."); }
+      };
+      reader.readAsText(file);
+    }
+
+    function cambiarVista(vista) {
+      ocultarPopoverTimeline();
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      const botones = document.querySelectorAll(".nav-tabs button");
+      botones.forEach(b => b.classList.remove("active"));
+      const panel = document.getElementById("vista-" + vista);
+      if (panel) panel.classList.add("active");
+      const nombres = ['cronograma', 'materias', 'evaluacion', 'gugol', 'datos', 'config'];
+      const idx = nombres.indexOf(vista);
+      if (idx !== -1 && botones[idx]) botones[idx].classList.add("active");
+      if (vista === "gugol") renderGugol();
+      else render();
+    }
+
+    function alternarTarea(id) {
+      tareas = tareas.map(t => t.id === id ? { ...t, completada: !t.completada } : t);
+      guardarLocal();
+      render();
+    }
+
+    function eliminarTarea(id, elementoBoton) {
+      const card = elementoBoton.closest(".card");
+      if (card) {
+        card.classList.add("borrando");
+        setTimeout(() => { tareas = tareas.filter(t => t.id !== id); guardarLocal(); render(); }, 180);
+      } else {
+        tareas = tareas.filter(t => t.id !== id);
+        guardarLocal();
+        render();
+      }
+    }
+
+    function agregarTareaManual(e) {
+      e.preventDefault();
+      const sinFecha = document.getElementById("input-sin-fecha").checked;
+      const fechaVal = document.getElementById("input-fecha").value;
+      if (!sinFecha && !fechaVal) return alert("Selecciona una fecha límite o marca CONTINUO SIN FECHA.");
+
+      const tipo = document.getElementById("input-tipo").value;
+      const puntos = tipo === 'ordinal' ? 0 : (Number(document.getElementById("input-puntos").value) || 20);
+      const base = tipo === 'ordinal' ? 0 : (Number(document.getElementById("input-base").value) || 100);
+      const detalles = document.getElementById("input-detalles").value.trim();
+      const urlClassroom = document.getElementById("input-url-classroom").value.trim();
+      const horaInput = normalizarHoraSegura(document.getElementById("input-hora").value);
+
+      tareas.push({
+        id: Date.now(),
+        tipo,
+        materia: normalizarMateria(document.getElementById("input-materia").value.trim()),
+        actividad: document.getElementById("input-actividad").value.trim(),
+        urlClassroom,
+        sinFecha,
+        fecha: sinFecha ? "" : fechaVal,
+        hora: sinFecha ? "" : horaInput,
+        puntos,
+        base,
+        detalles,
+        califX: null,
+        completada: false,
+        sincronizada: false,
+        semestre: semestreActualSistema,
+        parcial: parcialActualSistema
+      });
+      guardarLocal();
+      e.target.reset();
+      document.getElementById("input-hora").value = "00:00";
+      alternarCamposPonderacion('porcentual');
+      alternarCamposFecha(false);
+      cambiarVista(sinFecha ? "materias" : "cronograma");
+    }
+
+    function generarBloqueBarrasActividad(t) {
+      if (t.tipo === 'ordinal') {
+        return `<div class="ordinal-card-box"><span style="font-size:0.8rem; color:#cbd5e1; font-weight:700;">ACTIVIDAD FORMATIVA:</span><span class="badge-ordinal">ORDINALES</span></div>`;
+      }
+      const esExtra = (t.tipo === 'extra');
+      const colorMat = getColorMateria(t.materia);
+      const puntosX = Number(t.puntos) || 20;
+      const baseX = Number(t.base) || 100;
+      const porcBaseX = Math.min((puntosX / baseX) * 100, 100);
+      const valorEn100 = ((puntosX / baseX) * 100);
+      const esBase100 = (baseX === 100);
+
+      const wrapperClass = esExtra ? "dual-bars-wrapper extra-wrapper" : "dual-bars-wrapper";
+      const wrapperStyle = esExtra ? "" : `border-color: ${colorMat}44;`;
+      const fillClass = esExtra ? "bar-fill extra-overflow" : "bar-fill";
+      const fillStyle = esExtra
+        ? `width: ${Math.min(valorEn100, 100)}%;`
+        : `width: ${Math.min(valorEn100, 100)}%; background: linear-gradient(90deg, ${colorMat}99 0%, ${colorMat} 100%);`;
+      const baseFillStyle = esExtra
+        ? `width: ${porcBaseX}%;`
+        : `width: ${porcBaseX}%; background: linear-gradient(90deg, ${colorMat}66 0%, ${colorMat}cc 100%);`;
+      const pctClass = esExtra ? "pct-extra" : "pct-destacado";
+      const pctStyle = esExtra ? "" : `color: ${colorMat};`;
+      const labelTitle = esExtra ? "PORCENTAJE EXTRA" : "PORCENTAJE";
+
+      if (esBase100) {
+        return `
+          <div class="${wrapperClass}" style="${wrapperStyle}">
+            <div class="bar-row-block">
+              <div class="bar-label-sub">
+                <span>${labelTitle}</span>
+                <span class="${pctClass}" style="${pctStyle}">${esExtra ? '+' : ''}${formatearPorcentaje(valorEn100)}</span>
+              </div>
+              <div class="bar-container"><div class="${fillClass}" style="${fillStyle}"></div></div>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="${wrapperClass}" style="${wrapperStyle}">
+          <div class="bar-row-block">
+            <div class="bar-label-sub"><span>BASE DEL PROFESOR</span><span>${puntosX} / ${baseX} PTS</span></div>
+            <div class="bar-container"><div class="bar-fill ${esExtra ? 'bar-gold' : ''}" style="${baseFillStyle}"></div></div>
+          </div>
+          <div class="bar-row-block">
+            <div class="bar-label-sub">
+              <span>${labelTitle}</span>
+              <span class="${pctClass}" style="${pctStyle}">${esExtra ? '+' : ''}${formatearPorcentaje(valorEn100)}</span>
+            </div>
+            <div class="bar-container"><div class="${fillClass}" style="${fillStyle}"></div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderizarTarjetaScroll(t) {
+      const doom = calcularCuentaRegresiva(t.fecha, t.hora);
+      const doomClase = doom.zero ? 'countdown-timer zero' : (doom.urgente ? 'countdown-timer urgente' : 'countdown-timer');
+      const syncClase = t.sincronizada ? 'sync-ok' : 'sync-pending';
+      const colorMat = getColorMateria(t.materia);
+      const extraTimingBadge = t.tipo === 'extra' ? `<span class="badge-extra">EXTRA</span>` : '';
+      const bloqueVisual = generarBloqueBarrasActividad(t);
+
+      return `
+        <div class="card ${syncClase} ${t.completada ? 'completada' : ''}">
+          <div class="card-top">
+            <span class="materia-tag" style="color:${colorMat};">${normalizarMateria(t.materia).toUpperCase()}:</span>
+            <span>${t.actividad}</span>
+          </div>
+          <div class="card-timing">
+            <span class="fecha-destacada" style="color:${colorMat};">${formatearFechaLarga(t.fecha)}</span>
+            <span class="${doomClase}" data-fecha="${t.fecha}" data-hora="${t.hora || '00:00:00'}">${doom.texto}</span>
+            ${extraTimingBadge}
+          </div>
+          ${bloqueVisual}
+          <div class="card-bottom">
+            <div class="card-meta">
+              <span>HORA: ${t.hora || '00:00:00'} HRS</span>
+              ${t.sincronizada ? '<span class="badge badge-sync-ok">AGENDADO</span>' : '<span class="badge badge-sync-pending">PENDIENTE POR AGENDAR</span>'}
+              ${t.completada ? '<span class="badge" style="border: 1px solid #334155; color:#64748b;">ARCHIVADO</span>' : ''}
+            </div>
+            <div class="card-actions">
+              ${t.urlClassroom ? `<button type="button" class="btn-ui" style="border-color:var(--accent); color:var(--accent);" onclick="abrirClassroom('${t.urlClassroom}')">CLASSROOM ↗</button>` : ''}
+              <button type="button" class="btn-ui" onclick="toggleDesgloseDetalles(${t.id})">DETALLES ▾</button>
+              <button type="button" class="btn-ui" onclick="agendarTareaDirecta(${t.id})">CALENDAR</button>
+              <input type="checkbox" class="toggle-crt" ${t.completada ? 'checked' : ''} onclick="alternarTarea(${t.id})" title="Marcar completada / pendiente">
+              <button type="button" class="btn-ui btn-ui-danger" onclick="eliminarTarea(${t.id}, this)">X</button>
+            </div>
+          </div>
+          <div id="drawer-detalles-${t.id}" class="card-details-drawer" style="display:none;">
+            <div class="details-top-bar">
+              <span class="details-title-tag">NOTAS DE LA ACTIVIDAD:</span>
+              <button type="button" class="btn-ui btn-ui-primary" style="font-size:0.75rem; padding:4px 10px;" onclick="abrirEditorManualDirecto(${t.id})">EDITAR</button>
+            </div>
+            <div class="details-text-content">${t.detalles ? t.detalles : '<em>Sin notas registradas.</em>'}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const semanaActualKey = obtenerKeySemanaActual();
+      const cronogramaEl = document.getElementById("lista-cronograma");
+
+      let ordenadas = tareas
+        .filter(t => !t.sinFecha && Boolean(parsearFechaLocal(t.fecha, t.hora)))
+        .sort((a, b) => parsearFechaLocal(a.fecha, a.hora).getTime() - parsearFechaLocal(b.fecha, b.hora).getTime());
+
+      if (filtroActual === 'activas') ordenadas = ordenadas.filter(t => !t.completada);
+      else if (filtroActual === 'completadas') ordenadas = ordenadas.filter(t => t.completada);
+
+      if (modoCronograma === 'timeline') {
+        cronogramaEl.innerHTML = construirLineaDelTiempo(ordenadas);
+        vincularEventosTimeline();
+      } else {
+        if (ordenadas.length) {
+          const gruposSemanales = [];
+          const mapaSemanas = {};
+          ordenadas.forEach(t => {
+            const infoSem = obtenerInfoSemanaMes(t.fecha);
+            if (!mapaSemanas[infoSem.key]) {
+              const grupo = { ...infoSem, tareas: [] };
+              mapaSemanas[infoSem.key] = grupo;
+              gruposSemanales.push(grupo);
+            }
+            mapaSemanas[infoSem.key].tareas.push(t);
+          });
+
+          cronogramaEl.innerHTML = gruposSemanales.map(grupo => {
+            const esActual = (grupo.key === semanaActualKey);
+            return `
+              <div class="semana-bloque ${esActual ? 'semana-actual' : ''}">
+                <div class="semana-header">
+                  <span class="semana-titulo">${grupo.titulo}</span>
+                  ${esActual ? '<span class="badge-semana-actual">SEMANA EN CURSO</span>' : ''}
+                </div>
+                <div class="tasks-stack">${grupo.tareas.map(t => renderizarTarjetaScroll(t)).join("")}</div>
+              </div>
+            `;
+          }).join("");
+        } else {
+          cronogramaEl.innerHTML = "<p style='color:#ffffff; text-align:center; padding:24px;'>NO HAY ENTREGAS CON FECHA REGISTRADAS</p>";
+        }
+      }
+
+      // 2. MATERIAS
+      const materiasEl = document.getElementById("lista-materias");
+      const materiasConTareas = MATERIAS_OFICIALES.filter(mat =>
+        tareas.some(t => normalizarMateria(t.materia).toLowerCase() === mat.toLowerCase()) ||
+        ((calificacionesSemestre[mat] && Number(calificacionesSemestre[mat].extraP3)) || 0) > 0
+      );
+
+      materiasEl.innerHTML = materiasConTareas.length ? materiasConTareas.map(mat => {
+        const tareasMat = tareas
+          .filter(t => normalizarMateria(t.materia).toLowerCase() === mat.toLowerCase())
+          .sort((a, b) => {
+            const fa = parsearFechaLocal(a.fecha, a.hora);
+            const fb = parsearFechaLocal(b.fecha, b.hora);
+            if (!fa && !fb) return 0;
+            if (!fa) return 1;
+            if (!fb) return -1;
+            return fa.getTime() - fb.getTime();
+          });
+        const colorMat = getColorMateria(mat);
+        const extraManualMat = (calificacionesSemestre[mat] && Number(calificacionesSemestre[mat].extraP3)) || 0;
+        let puntosBase100 = 0;
+        let puntosExtraAct100 = 0;
+
+        tareasMat.forEach(curr => {
+          if (curr.tipo === 'ordinal') return;
+          const val = (curr.puntos / (curr.base || 100)) * 100;
+          if (curr.tipo === 'extra') puntosExtraAct100 += val;
+          else puntosBase100 += val;
+        });
+
+        const totalExtra100 = Number((puntosExtraAct100 + extraManualMat).toFixed(2));
+        const matBarStyle = `background: linear-gradient(90deg, ${colorMat}99 0%, ${colorMat} 100%);`;
+        const matPctStyle = `color: ${colorMat};`;
+
+        let badgeCoberturaHtml = '';
+        let textoCoberturaHtml = '';
+        let barraUniversalHtml = '';
+
+        if (totalExtra100 > 0) {
+          const baseLimit = Math.max(100, puntosBase100);
+          const totalScale = baseLimit + totalExtra100;
+          const baseZonePct = (baseLimit / totalScale) * 100;
+          const baseFillInsideZonePct = Math.min((puntosBase100 / baseLimit) * 100, 100);
+          const extraBarPct = (totalExtra100 / totalScale) * 100;
+
+          badgeCoberturaHtml = `<span class="badge" style="border: 1px solid #c084fc; color:#e9d5ff; background: rgba(168,85,247,0.22);">${formatearPorcentaje(puntosBase100)} + ${formatearPorcentaje(totalExtra100)} EXTRA</span>`;
+          textoCoberturaHtml = `<div style="display:flex; align-items:center; gap:8px;"><strong class="pct-destacado" style="font-size:1.22rem; ${matPctStyle}">${formatearPorcentaje(puntosBase100)}</strong><strong class="pct-extra" style="font-size:1.22rem;">+ ${formatearPorcentaje(totalExtra100)} EXTRA</strong></div>`;
+          barraUniversalHtml = `<div class="bar-container" style="height: 15px;"><div class="bar-base-zone" style="width: ${baseZonePct}%;"><div class="bar-fill" style="width: ${baseFillInsideZonePct}%; ${matBarStyle}"></div></div><div class="bar-fill extra-overflow" style="width: ${extraBarPct}%;"></div></div>`;
+        } else {
+          badgeCoberturaHtml = `<span class="badge" style="border: 1px solid ${colorMat}; color:${colorMat}; background: ${colorMat}1a;">${formatearPorcentaje(puntosBase100)}</span>`;
+          textoCoberturaHtml = `<span><strong class="pct-destacado" style="font-size:1.22rem; ${matPctStyle}">${formatearPorcentaje(puntosBase100)}</strong></span>`;
+          barraUniversalHtml = `<div class="bar-container" style="height: 15px;"><div class="bar-fill" style="width: ${Math.min(Math.max(puntosBase100, 0), 100)}%; ${matBarStyle}"></div></div>`;
+        }
+
+        return `
+          <div class="materia-bloque" style="border-color: ${colorMat}44;">
+            <div class="materia-header">
+              <div class="materia-title-row">
+                <span class="materia-titulo" style="color:${colorMat};">${mat.toUpperCase()}</span>
+                <div>${badgeCoberturaHtml}</div>
+              </div>
+              <div class="materia-universal-bar">
+                <div class="bar-label-sub"><span>COBERTURA TOTAL:</span>${textoCoberturaHtml}</div>
+                ${barraUniversalHtml}
+              </div>
+            </div>
+            <div class="tasks-stack">
+              ${tareasMat.map(t => {
+                const esSinFecha = t.sinFecha || !t.fecha;
+                const doom = !esSinFecha ? calcularCuentaRegresiva(t.fecha, t.hora) : null;
+                const doomClase = doom ? (doom.zero ? 'countdown-timer zero' : (doom.urgente ? 'countdown-timer urgente' : 'countdown-timer')) : '';
+                const extraTimingBadge = t.tipo === 'extra' ? `<span class="badge-extra">EXTRA</span>` : '';
+                const timingHtml = esSinFecha
+                  ? `<span class="badge-sin-fecha">CONTINUO SIN FECHA</span>${extraTimingBadge}`
+                  : `<span class="fecha-destacada" style="color:${colorMat};">${formatearFechaLarga(t.fecha)}</span><span class="${doomClase}" data-fecha="${t.fecha}" data-hora="${t.hora || '00:00:00'}">${doom.texto}</span>${extraTimingBadge}`;
+
+                return `
+                  <div class="card ${t.completada ? 'completada' : ''}">
+                    <div class="card-top"><span style="font-weight:700;">${t.actividad}</span></div>
+                    <div class="card-timing">${timingHtml}</div>
+                    ${generarBloqueBarrasActividad(t)}
+                    <div class="card-bottom">
+                      <div class="card-meta"><span>${esSinFecha ? 'CONTINUO SIN FECHA' : 'HORA: ' + (t.hora || '00:00:00') + ' HRS'}</span></div>
+                      <div class="card-actions">
+                        ${t.urlClassroom ? `<button type="button" class="btn-ui" style="border-color:var(--accent); color:var(--accent);" onclick="abrirClassroom('${t.urlClassroom}')">CLASSROOM ↗</button>` : ''}
+                        <button type="button" class="btn-ui" onclick="toggleDesgloseDetalles('mat-${t.id}')">DETALLES ▾</button>
+                        <input type="checkbox" class="toggle-crt" ${t.completada ? 'checked' : ''} onclick="alternarTarea(${t.id})" title="Marcar completada / pendiente">
+                        <button type="button" class="btn-ui btn-ui-danger" onclick="eliminarTarea(${t.id}, this)">X</button>
+                      </div>
+                    </div>
+                    <div id="drawer-detalles-mat-${t.id}" class="card-details-drawer" style="display:none;">
+                      <div class="details-top-bar">
+                        <span class="details-title-tag">NOTAS DE LA ACTIVIDAD:</span>
+                        <button type="button" class="btn-ui btn-ui-primary" style="font-size:0.75rem; padding:4px 10px;" onclick="abrirEditorManualDirecto(${t.id})">EDITAR</button>
+                      </div>
+                      <div class="details-text-content">${t.detalles ? t.detalles : '<em>Sin notas registradas.</em>'}</div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("") : "<p style='color:#ffffff; text-align:center; padding:24px;'>NO HAY REGISTROS POR ASIGNATURA</p>";
+
+      // 3. EVALUACIÓN Y MATRIZ
+      const evalP3El = document.getElementById("lista-evaluacion-p3");
+      const matrizBody = document.getElementById("tabla-matriz-body");
+
+      evalP3El.innerHTML = MATERIAS_OFICIALES.map(mat => {
+        const p3Info = calcularP3Materia(mat);
+        const tareasP3 = tareas.filter(t => normalizarMateria(t.materia).toLowerCase() === mat.toLowerCase());
+        const colorMat = getColorMateria(mat);
+        const matBarStyle = `background: linear-gradient(90deg, ${colorMat}99 0%, ${colorMat} 100%);`;
+        const matPctStyle = `color: ${colorMat};`;
+
+        return `
+          <div class="eval-materia-card" style="border-color: ${colorMat}44;">
+            <div class="eval-materia-header">
+              <div class="eval-materia-topline">
+                <span class="materia-tag" style="font-size:1.15rem; color:${colorMat};">${mat.toUpperCase()}</span>
+                <div class="eval-grade-display" style="${matPctStyle}">
+                  <span>${formatearPorcentaje(p3Info.puntosAcumulados)}</span>
+                  ${p3Info.colchon > 0 ? `<span class="badge" style="border:1px solid #a855f7; color:#c084fc; background:rgba(168,85,247,0.15);">+${formatearPorcentaje(p3Info.colchon)} COLCHÓN</span>` : ''}
+                </div>
+              </div>
+              <div class="bar-container" style="height:16px; margin-top:6px;"><div class="bar-fill" style="width: ${p3Info.puntosAcumulados}%; ${matBarStyle}"></div></div>
+              <div class="coverage-meta-row">
+                <span>TOTAL PROGRAMADO: <strong style="${matPctStyle}">${formatearPorcentaje(p3Info.puntosProgramadosBase)}</strong></span>
+                <span>TOTAL EVALUADO: <strong style="${matPctStyle}">${formatearPorcentaje(p3Info.puntosAcumulados)}</strong></span>
+              </div>
+            </div>
+            <div class="eval-activities-list">
+              ${tareasP3.length ? tareasP3.map(t => {
+                const badgeSinFechaHtml = (t.sinFecha || !t.fecha) ? `<span class="badge-sin-fecha" style="font-size:0.78rem; padding:3px 10px;">CONTINUO SIN FECHA</span>` : '';
+                if (t.tipo === 'ordinal') {
+                  return `<div class="eval-act-card" style="border-left: 3px solid var(--amber);"><div class="eval-act-header"><div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><strong style="font-size:0.95rem;">${t.actividad}</strong>${badgeSinFechaHtml}</div><div style="display:flex; align-items:center; gap:10px;"><span class="badge-ordinal">ORDINALES</span><input type="checkbox" class="toggle-crt" ${t.completada ? 'checked' : ''} onclick="alternarTarea(${t.id})"></div></div></div>`;
+                }
+                const esExtra = (t.tipo === 'extra');
+                const puntosX = Number(t.puntos) || 20;
+                const califVal = (t.califX !== null && t.califX !== undefined) ? t.califX : "";
+                const califNum = parseFloat(califVal);
+                const hasGrade = !isNaN(califNum);
+                const porcRendimientoX = hasGrade ? Math.min((califNum / puntosX) * 100, 100) : 0;
+
+                return `
+                  <div class="eval-act-card" style="border-left: 3px solid ${esExtra ? '#a855f7' : colorMat};">
+                    <div class="eval-act-header">
+                      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><strong style="font-size:0.95rem;">${t.actividad}</strong>${esExtra ? `<span class="badge-extra" style="font-size:0.78rem; padding:3px 10px;">EXTRA</span>` : ''}${badgeSinFechaHtml}</div>
+                    </div>
+                    <div class="${esExtra ? 'dual-bars-wrapper extra-wrapper' : 'dual-bars-wrapper'}" style="background:#090d17;">
+                      <div class="bar-row-block">
+                        <div class="bar-label-sub">
+                          <span>${esExtra ? 'PORCENTAJE EXTRA' : 'PORCENTAJE'}</span>
+                          <div style="display:flex; align-items:center; gap:6px;">
+                            <input type="number" class="input-mini" step="0.1" min="0" max="${puntosX}" value="${califVal}" placeholder="--" onchange="actualizarCalifTarea(${t.id}, this.value)">
+                            <span class="${esExtra ? 'pct-extra' : 'pct-destacado'}" style="${esExtra ? '' : matPctStyle}">/ ${esExtra ? '+' : ''}${formatearPorcentaje(puntosX)}</span>
+                          </div>
+                        </div>
+                        <div class="bar-container"><div class="${esExtra ? 'bar-fill extra-overflow' : 'bar-fill'}" style="width:${porcRendimientoX}%; ${esExtra ? '' : matBarStyle}"></div></div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("") : "<p style='font-size:0.8rem; color:#64748b;'>Sin actividades registradas para el parcial actual.</p>"}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      let sumaEnterosSAES = 0;
+      let materiasEvaluadasCount = 0;
+
+      matrizBody.innerHTML = MATERIAS_OFICIALES.map(mat => {
+        const califs = calificacionesSemestre[mat] || { p1: null, p2: null, extraP3: 0 };
+        const pesos = pesosParciales[mat] || { p1: 33.33, p2: 33.33, p3: 33.33 };
+        const colorMat = getColorMateria(mat);
+        const p1Val = califs.p1 !== null && califs.p1 !== undefined ? califs.p1 : "";
+        const p2Val = califs.p2 !== null && califs.p2 !== undefined ? califs.p2 : "";
+        const p3Val = calcularP3Materia(mat).puntosAcumulados;
+        const p1Num = parseFloat(p1Val);
+        const p2Num = parseFloat(p2Val);
+        const peso1 = valorRealPonderado(pesos.p1);
+        const peso2 = valorRealPonderado(pesos.p2);
+        const peso3 = valorRealPonderado(pesos.p3);
+
+        let sumaPonderada = 0;
+        let pesoAcumulado = 0;
+        if (!isNaN(p1Num)) { sumaPonderada += p1Num * peso1; pesoAcumulado += peso1; }
+        if (!isNaN(p2Num)) { sumaPonderada += p2Num * peso2; pesoAcumulado += peso2; }
+        if (p3Val !== null && p3Val !== undefined) { sumaPonderada += p3Val * peso3; pesoAcumulado += peso3; }
+
+        let saesHtml = "--";
+        if (pesoAcumulado > 0) {
+          const saesData = calcularRedondeoSAES(sumaPonderada / pesoAcumulado);
+          sumaEnterosSAES += saesData.enteroSAES;
+          materiasEvaluadasCount++;
+          saesHtml = `<div style="display:flex; flex-direction:column; align-items:center; gap:2px;"><span style="font-size:1.55rem; font-weight:700; line-height:1;">${saesData.enteroSAES}</span><span style="font-size:0.75rem; color:#94a3b8; font-weight:600;">REAL: ${saesData.prom10.toFixed(1)}</span></div>`;
+        }
+
+        return `
+          <tr>
+            <td style="font-weight:700;"><span class="materia-tag" style="color:${colorMat};">${mat.toUpperCase()}</span></td>
+            <td><div class="partial-cell-content"><input type="number" class="input-cell" step="1" min="0" value="${p1Val}" placeholder="--" onchange="actualizarNotaParcial('${mat}', 'p1', this.value)"><div class="weight-box"><span class="weight-label">VALOR</span><input type="number" class="input-weight" step="0.1" min="1" max="100" value="${formatearPorcentajeNum(pesos.p1)}" onchange="actualizarPesoMateria('${mat}', 'p1', this.value)"><span class="weight-unit">%</span></div></div></td>
+            <td><div class="partial-cell-content"><input type="number" class="input-cell" step="1" min="0" value="${p2Val}" placeholder="--" onchange="actualizarNotaParcial('${mat}', 'p2', this.value)"><div class="weight-box"><span class="weight-label">VALOR</span><input type="number" class="input-weight" step="0.1" min="1" max="100" value="${formatearPorcentajeNum(pesos.p2)}" onchange="actualizarPesoMateria('${mat}', 'p2', this.value)"><span class="weight-unit">%</span></div></div></td>
+            <td><div class="partial-cell-content"><div class="p3-grade-display" style="color:${colorMat};">${formatearPorcentaje(p3Val)}</div><div class="weight-box"><span class="weight-label">VALOR</span><input type="number" class="input-weight" step="0.1" min="1" max="100" value="${formatearPorcentajeNum(pesos.p3)}" onchange="actualizarPesoMateria('${mat}', 'p3', this.value)"><span class="weight-unit">%</span></div></div></td>
+            <td style="text-align:center;">${saesHtml}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const hudNumero = document.getElementById("hud-promedio-general");
+      const hudEstado = document.getElementById("hud-estado-academico");
+      if (materiasEvaluadasCount > 0) {
+        hudNumero.innerText = (sumaEnterosSAES / materiasEvaluadasCount).toFixed(2);
+        hudEstado.innerText = `PROMEDIO OFICIAL SAES // SUMA DE ENTEROS: ${sumaEnterosSAES} PTS / ${materiasEvaluadasCount} ASIGNATURAS`;
+      } else {
+        hudNumero.innerText = "0.00";
+        hudEstado.innerText = "ESCALA PONDERADA OFICIAL // REDONDEO A ENTEROS POR ASIGNATURA";
+      }
+
+      if (document.getElementById("vista-gugol")?.classList.contains("active")) {
+        renderGugol();
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
