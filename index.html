@@ -580,7 +580,7 @@
     }
 
     /* =====================================================================
-       INTERFAZ GÚGOL
+       INTERFAZ GÚGOL // CENTROIDE PROPORCIONAL + BLOQUES SEMANALES
        ===================================================================== */
     .gugol-hero {
       background: linear-gradient(180deg, #1b1433 0%, #0d1222 100%);
@@ -1659,7 +1659,7 @@
       <div id="gugol-lotes-lista" class="action-box"></div>
     </section>
 
-    <!-- 5: REGISTRO MANUAL DIRECTO (+ GESTOR DE MATERIAS SOLO TRAS DEPURAR) -->
+    <!-- 5: REGISTRO MANUAL DIRECTO -->
     <section id="vista-datos" class="view-panel">
       <div id="contenedor-config-materias-postdepuracion"></div>
 
@@ -1948,6 +1948,13 @@
       COLORES_MATERIAS = { ...COLORES_DEFAULT_SEM1 };
     }
 
+    let HORARIOS_MATERIAS = {};
+    try {
+      HORARIOS_MATERIAS = JSON.parse(localStorage.getItem("horarios_materias_amadeus")) || {};
+    } catch (e) {
+      HORARIOS_MATERIAS = {};
+    }
+
     /* =====================================================================
        BASE HISTÓRICA PRECARGADA EN GÚGOL: SEMESTRE 1 · PARCIAL 2
        ===================================================================== */
@@ -2177,6 +2184,7 @@
       localStorage.setItem("gugol_registros_amadeus", JSON.stringify(gugolRegistros));
       localStorage.setItem("materias_oficiales_amadeus", JSON.stringify(MATERIAS_OFICIALES));
       localStorage.setItem("colores_materias_amadeus", JSON.stringify(COLORES_MATERIAS));
+      localStorage.setItem("horarios_materias_amadeus", JSON.stringify(HORARIOS_MATERIAS));
       localStorage.setItem("semestre_actual_amadeus", String(semestreActualSistema));
       localStorage.setItem("parcial_actual_amadeus", String(parcialActualSistema));
       localStorage.setItem("modo_config_materias_amadeus", String(modoConfigurarMateriasActivo));
@@ -2189,6 +2197,7 @@
           gugolRegistros,
           materiasOficiales: MATERIAS_OFICIALES,
           coloresMaterias: COLORES_MATERIAS,
+          horariosMaterias: HORARIOS_MATERIAS,
           semestreActualSistema,
           parcialActualSistema,
           ultimaActualizacion: Date.now()
@@ -2228,6 +2237,7 @@
             const data = doc.data();
             if (Array.isArray(data.materiasOficiales) && data.materiasOficiales.length) MATERIAS_OFICIALES = data.materiasOficiales;
             if (data.coloresMaterias) COLORES_MATERIAS = data.coloresMaterias;
+            if (data.horariosMaterias) HORARIOS_MATERIAS = data.horariosMaterias;
             if (Array.isArray(data.tareas)) tareas = data.tareas.map(normalizarObjetoTarea);
             if (data.calificacionesSemestre) calificacionesSemestre = data.calificacionesSemestre;
             if (data.pesosParciales) pesosParciales = data.pesosParciales;
@@ -2284,9 +2294,14 @@
     }
 
     /* =====================================================================
-       GÚGOL // SIN PORCENTAJES + REGLA LUNES A VIERNES EXCLUSIVA PARA EXÁMENES
+       GÚGOL // CENTROIDE PROPORCIONAL + ENVOLVENTE SEMANAL + VIGENCIA MATERIA
        ===================================================================== */
     const DIAS_SEMANA_CORTOS = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
+
+    function esMateriaVigente(nombreMateria) {
+      const norm = normalizarMateria(nombreMateria).toLowerCase();
+      return MATERIAS_OFICIALES.some(m => m.toLowerCase() === norm);
+    }
 
     function clasificarActividadGugol(t) {
       const matNorm = normalizarMateria(t.materia);
@@ -2332,6 +2347,11 @@
       return new Date(anio, mesIdx0 + 1, 0).getDate();
     }
 
+    function obtenerLunesDeFecha(fechaObj) {
+      const diaSemLunes0 = (fechaObj.getDay() + 6) % 7;
+      return new Date(fechaObj.getFullYear(), fechaObj.getMonth(), fechaObj.getDate() - diaSemLunes0);
+    }
+
     function construirMapaMesAnclaPorLote(registros) {
       const porLote = {};
       registros.forEach(r => {
@@ -2357,56 +2377,105 @@
       return mapaAncla;
     }
 
-    function proyectarFechaAlCierreDeMesObjetivo(reg, mesDestinoIdx0, mapaAnclaLotes) {
-      const fObj = parsearFechaLocal(reg.fecha, "00:00:00");
-      if (!fObj) return null;
+    /**
+     * Proyección por Centroide Proporcional + Envolvente Semanal:
+     * 1) Agrupa primero las fechas de cada lote (Semestre+Parcial) por su semana calendario real en el origen,
+     *    preservando intactos los grupos que nacieron juntos (nunca parte un 3+1 en 2+2).
+     * 2) Calcula el centroide (mediana) de cada semana origen y lo proyecta proporcionalmente al cierre del mes objetivo.
+     * 3) Ubica la semana calendario real (Lunes a Domingo / Lunes a Viernes) que envuelve ese centroide proyectado.
+     * 4) Para Exámenes en casos aislados: fuerza día hábil (Lunes-Viernes) conservando el día de la semana original
+     *    o usando el horario del nuevo semestre si está configurado.
+     */
+    function proyectarBloquesSemanalesAlCierre(itemsCategoria, mesDestinoIdx0, mapaAnclaLotes, soloHabiles) {
+      if (!itemsCategoria.length) return [];
 
       const anioObjetivo = new Date().getFullYear();
-      const loteKey = `${reg.semestre}-${reg.parcial}`;
-      const ancla = mapaAnclaLotes[loteKey] || { anio: fObj.getFullYear(), mes: fObj.getMonth() };
+      const MS_SEMANA = 7 * 24 * 60 * 60 * 1000;
 
-      const diffMesesRespectoAncla = (fObj.getFullYear() * 12 + fObj.getMonth()) - (ancla.anio * 12 + ancla.mes);
-      const offsetFinal = diffMesesRespectoAncla >= 1 ? 1 : 0;
-
-      const diaOrigen = fObj.getDate();
-      const diasMesOrigen = obtenerDiasEnMes(fObj.getFullYear(), fObj.getMonth());
-      const fechaMesRealDestino = new Date(anioObjetivo, mesDestinoIdx0 + offsetFinal, 1);
-      const diasMesDestino = obtenerDiasEnMes(fechaMesRealDestino.getFullYear(), fechaMesRealDestino.getMonth());
-
-      const posRelativa = diasMesOrigen > 1 ? (diaOrigen - 1) / (diasMesOrigen - 1) : 0;
-      let diaProyectado = Math.min(Math.max(1, Math.round(1 + posRelativa * (diasMesDestino - 1))), diasMesDestino);
-      let fechaProy = new Date(fechaMesRealDestino.getFullYear(), fechaMesRealDestino.getMonth(), diaProyectado);
-
-      const diaSemLunes0 = (fechaProy.getDay() + 6) % 7;
-      const lunes = new Date(fechaProy.getFullYear(), fechaProy.getMonth(), diaProyectado - diaSemLunes0);
-      const viernes = new Date(fechaProy.getFullYear(), fechaProy.getMonth(), diaProyectado - diaSemLunes0 + 4);
-      const domingo = new Date(fechaProy.getFullYear(), fechaProy.getMonth(), diaProyectado - diaSemLunes0 + 6);
-      const weekKey = `${lunes.getFullYear()}-${String(lunes.getMonth() + 1).padStart(2, '0')}-${String(lunes.getDate()).padStart(2, '0')}`;
-
-      // Exclusivo para Exámenes: si cae en sábado (6) o domingo (0), reubicar al mismo día de la semana original (si es hábil) o al día hábil más cercano dentro de la misma semana
-      if (reg.categoria === "examen" && (fechaProy.getDay() === 0 || fechaProy.getDay() === 6)) {
-        const origDay = fObj.getDay();
-        let candidata = null;
-        if (origDay >= 1 && origDay <= 5) {
-          const offsetLunesOrig = origDay - 1;
-          candidata = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + offsetLunesOrig);
+      // Agrupar por lote + semana real de origen para conservar topología semanal
+      const bloquesOrigen = {};
+      itemsCategoria.forEach(reg => {
+        const fObj = parsearFechaLocal(reg.fecha, "00:00:00");
+        if (!fObj) return;
+        const lunOrig = obtenerLunesDeFecha(fObj);
+        const origWeekKey = `${reg.semestre}-${reg.parcial}|${lunOrig.getFullYear()}-${String(lunOrig.getMonth() + 1).padStart(2, '0')}-${String(lunOrig.getDate()).padStart(2, '0')}`;
+        if (!bloquesOrigen[origWeekKey]) {
+          bloquesOrigen[origWeekKey] = {
+            loteKey: `${reg.semestre}-${reg.parcial}`,
+            lunOrig,
+            items: []
+          };
         }
-        if (!candidata || candidata.getDay() === 0 || candidata.getDay() === 6) {
-          candidata = new Date(viernes.getFullYear(), viernes.getMonth(), viernes.getDate());
-        }
-        fechaProy = candidata;
-        diaProyectado = fechaProy.getDate();
-      }
+        bloquesOrigen[origWeekKey].items.push({ reg, fObj });
+      });
 
-      return {
-        fechaProy,
-        diaProyectado,
-        diaSemanaNombre: DIAS_SEMANA_CORTOS[fechaProy.getDay()],
-        lunes,
-        viernes,
-        domingo,
-        weekKey
-      };
+      const resultados = [];
+
+      Object.values(bloquesOrigen).forEach(bloque => {
+        bloque.items.sort((a, b) => a.fObj.getTime() - b.fObj.getTime());
+        const centroideObj = bloque.items[Math.floor(bloque.items.length / 2)].fObj;
+
+        const ancla = mapaAnclaLotes[bloque.loteKey] || { anio: centroideObj.getFullYear(), mes: centroideObj.getMonth() };
+        const diffMesesRespectoAncla = (centroideObj.getFullYear() * 12 + centroideObj.getMonth()) - (ancla.anio * 12 + ancla.mes);
+        const offsetFinal = diffMesesRespectoAncla >= 1 ? 1 : 0;
+
+        const diaCentroide = centroideObj.getDate();
+        const diasMesOrigen = obtenerDiasEnMes(centroideObj.getFullYear(), centroideObj.getMonth());
+        const fechaMesRealDestino = new Date(anioObjetivo, mesDestinoIdx0 + offsetFinal, 1);
+        const diasMesDestino = obtenerDiasEnMes(fechaMesRealDestino.getFullYear(), fechaMesRealDestino.getMonth());
+
+        const posRelativa = diasMesOrigen > 1 ? (diaCentroide - 1) / (diasMesOrigen - 1) : 0;
+        const diaCentroideDest = Math.min(Math.max(1, Math.round(1 + posRelativa * (diasMesDestino - 1))), diasMesDestino);
+        const fechaCentroideDest = new Date(fechaMesRealDestino.getFullYear(), fechaMesRealDestino.getMonth(), diaCentroideDest);
+
+        const lunDestBase = obtenerLunesDeFecha(fechaCentroideDest);
+        const lunCentroideOrig = obtenerLunesDeFecha(centroideObj);
+
+        bloque.items.forEach(({ reg, fObj }) => {
+          const lunItemOrig = obtenerLunesDeFecha(fObj);
+          const deltaSemanas = Math.round((lunItemOrig.getTime() - lunCentroideOrig.getTime()) / MS_SEMANA);
+
+          const lunes = new Date(lunDestBase.getFullYear(), lunDestBase.getMonth(), lunDestBase.getDate() + deltaSemanas * 7);
+          const viernes = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 4);
+          const domingo = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 6);
+          const weekKey = `${lunes.getFullYear()}-${String(lunes.getMonth() + 1).padStart(2, '0')}-${String(lunes.getDate()).padStart(2, '0')}`;
+
+          // Ubicar día dentro de la semana proyectada
+          const origDay = fObj.getDay(); // 0=Dom ... 6=Sab
+          let fechaProy;
+
+          if (soloHabiles) {
+            // Exámenes: forzar día hábil (Lun-Vie) usando horario nuevo si existe o día de semana original
+            const matNorm = normalizarMateria(reg.materia);
+            const diasHorario = Array.isArray(HORARIOS_MATERIAS[matNorm]) ? HORARIOS_MATERIAS[matNorm] : [];
+            let offsetHabil = (origDay >= 1 && origDay <= 5) ? (origDay - 1) : 4;
+            if (diasHorario.length) {
+              const cercano = diasHorario.reduce((prev, curr) => Math.abs((curr - 1) - offsetHabil) < Math.abs((prev - 1) - offsetHabil) ? curr : prev);
+              offsetHabil = Math.min(Math.max(0, cercano - 1), 4);
+            }
+            fechaProy = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + offsetHabil);
+          } else {
+            // Entregas / Proyectos: proporción continua libre dentro de la envolvente semanal
+            const offsetSem = (origDay + 6) % 7;
+            fechaProy = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + offsetSem);
+          }
+
+          resultados.push({
+            ...reg,
+            proy: {
+              fechaProy,
+              diaProyectado: fechaProy.getDate(),
+              diaSemanaNombre: DIAS_SEMANA_CORTOS[fechaProy.getDay()],
+              lunes,
+              viernes,
+              domingo,
+              weekKey
+            }
+          });
+        });
+      });
+
+      return resultados;
     }
 
     function formatearRangoSemana(lunes, diaFin, soloHabiles) {
@@ -2466,6 +2535,9 @@
         };
       }
 
+      // Filtrar casos aislados: solo conservar materias vigentes en el semestre actual
+      const aisladosVigentes = aisladosFueraS1.filter(a => esMateriaVigente(a.materia));
+
       return {
         dosRangos: false,
         versiones: [{
@@ -2474,7 +2546,7 @@
           enSemana: s1.items.length
         }],
         totalMuestra,
-        aislados: aisladosFueraS1
+        aislados: aisladosVigentes
       };
     }
 
@@ -2581,8 +2653,8 @@
       const filtrados = universo.filter(r => parcialFiltro === "todos" || String(r.parcial) === parcialFiltro);
 
       const categoriasConfig = [
-        { key: "integradora", titulo: "EVIDENCIAS INTEGRADORAS", color: "#38bdf8", soloHabiles: false },
         { key: "proyecto_aula", titulo: "PROYECTO AULA", color: "#34d399", soloHabiles: false },
+        { key: "integradora", titulo: "EVIDENCIAS INTEGRADORAS", color: "#38bdf8", soloHabiles: false },
         { key: "examen", titulo: "EXÁMENES PARCIALES", color: "#c084fc", soloHabiles: true },
         { key: "banco_reactivos", titulo: "BANCO DE REACTIVOS (ÁLGEBRA)", color: "#f87171", soloHabiles: false }
       ];
@@ -2591,10 +2663,7 @@
 
       contRes.innerHTML = categoriasConfig.map(cat => {
         const itemsCat = filtrados.filter(r => r.categoria === cat.key);
-        const puntos = itemsCat.map(r => ({
-          ...r,
-          proy: proyectarFechaAlCierreDeMesObjetivo(r, mesDestinoIdx, mapaAnclaLotes)
-        })).filter(p => p.proy !== null);
+        const puntos = proyectarBloquesSemanalesAlCierre(itemsCat, mesDestinoIdx, mapaAnclaLotes, cat.soloHabiles);
 
         const resultado = calcularSemanasMayoritarias(puntos, cat.soloHabiles);
         if (!resultado) {
@@ -2778,6 +2847,7 @@
       const mat = MATERIAS_OFICIALES[idx];
       MATERIAS_OFICIALES.splice(idx, 1);
       delete COLORES_MATERIAS[mat];
+      delete HORARIOS_MATERIAS[mat];
       delete calificacionesSemestre[mat];
       delete pesosParciales[mat];
 
