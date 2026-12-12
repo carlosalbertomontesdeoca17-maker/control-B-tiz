@@ -580,7 +580,7 @@
     }
 
     /* =====================================================================
-       INTERFAZ GÚGOL // CENTROIDE PROPORCIONAL + BLOQUES SEMANALES
+       INTERFAZ GÚGOL // MÉTRICA HÍBRIDA (w_rel EXÁMENES + \alpha ENTREGAS)
        ===================================================================== */
     .gugol-hero {
       background: linear-gradient(180deg, #1b1433 0%, #0d1222 100%);
@@ -2294,7 +2294,9 @@
     }
 
     /* =====================================================================
-       GÚGOL // CENTROIDE PROPORCIONAL + ENVOLVENTE SEMANAL + VIGENCIA MATERIA
+       GÚGOL // MÉTRICA HÍBRIDA HONESTA:
+       - Exámenes: Invariante de Semana Relativa al Cierre (w_rel) en Lun–Vie
+       - Proyecto Aula / Integradoras / Banco: Proporción Continua (\alpha) en Lun–Dom
        ===================================================================== */
     const DIAS_SEMANA_CORTOS = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
 
@@ -2352,6 +2354,19 @@
       return new Date(fechaObj.getFullYear(), fechaObj.getMonth(), fechaObj.getDate() - diaSemLunes0);
     }
 
+    // Devuelve el lunes de la última semana hábil (Lun-Vie) contenida o cerrando el mes dado
+    function obtenerLunesSemanaCierreHabil(anio, mesIdx0) {
+      const ultimoDia = obtenerDiasEnMes(anio, mesIdx0);
+      const fechaFinMes = new Date(anio, mesIdx0, ultimoDia);
+      const dow = fechaFinMes.getDay(); // 0=Dom, 1=Lun, ..., 5=Vie, 6=Sab
+      // Si el mes cierra en Lun-Jue, la última semana hábil completa pertenece al viernes previo; si cierra en Vie/Sab/Dom, esa misma semana contiene al viernes
+      if (dow >= 1 && dow <= 4) {
+        const lunesActual = obtenerLunesDeFecha(fechaFinMes);
+        return new Date(lunesActual.getFullYear(), lunesActual.getMonth(), lunesActual.getDate() - 7);
+      }
+      return obtenerLunesDeFecha(fechaFinMes);
+    }
+
     function construirMapaMesAnclaPorLote(registros) {
       const porLote = {};
       registros.forEach(r => {
@@ -2377,22 +2392,13 @@
       return mapaAncla;
     }
 
-    /**
-     * Proyección por Centroide Proporcional + Envolvente Semanal:
-     * 1) Agrupa primero las fechas de cada lote (Semestre+Parcial) por su semana calendario real en el origen,
-     *    preservando intactos los grupos que nacieron juntos (nunca parte un 3+1 en 2+2).
-     * 2) Calcula el centroide (mediana) de cada semana origen y lo proyecta proporcionalmente al cierre del mes objetivo.
-     * 3) Ubica la semana calendario real (Lunes a Domingo / Lunes a Viernes) que envuelve ese centroide proyectado.
-     * 4) Para Exámenes en casos aislados: fuerza día hábil (Lunes-Viernes) conservando el día de la semana original
-     *    o usando el horario del nuevo semestre si está configurado.
-     */
     function proyectarBloquesSemanalesAlCierre(itemsCategoria, mesDestinoIdx0, mapaAnclaLotes, soloHabiles) {
       if (!itemsCategoria.length) return [];
 
       const anioObjetivo = new Date().getFullYear();
       const MS_SEMANA = 7 * 24 * 60 * 60 * 1000;
 
-      // Agrupar por lote + semana real de origen para conservar topología semanal
+      // Agrupar primero por lote + semana calendario real de origen para no fragmentar bloques
       const bloquesOrigen = {};
       itemsCategoria.forEach(reg => {
         const fObj = parsearFechaLocal(reg.fecha, "00:00:00");
@@ -2414,38 +2420,24 @@
       Object.values(bloquesOrigen).forEach(bloque => {
         bloque.items.sort((a, b) => a.fObj.getTime() - b.fObj.getTime());
         const centroideObj = bloque.items[Math.floor(bloque.items.length / 2)].fObj;
-
         const ancla = mapaAnclaLotes[bloque.loteKey] || { anio: centroideObj.getFullYear(), mes: centroideObj.getMonth() };
-        const diffMesesRespectoAncla = (centroideObj.getFullYear() * 12 + centroideObj.getMonth()) - (ancla.anio * 12 + ancla.mes);
-        const offsetFinal = diffMesesRespectoAncla >= 1 ? 1 : 0;
 
-        const diaCentroide = centroideObj.getDate();
-        const diasMesOrigen = obtenerDiasEnMes(centroideObj.getFullYear(), centroideObj.getMonth());
-        const fechaMesRealDestino = new Date(anioObjetivo, mesDestinoIdx0 + offsetFinal, 1);
-        const diasMesDestino = obtenerDiasEnMes(fechaMesRealDestino.getFullYear(), fechaMesRealDestino.getMonth());
+        if (soloHabiles) {
+          // 1) EXÁMENES: Invariante de Semana Relativa al Cierre Hábil (w_rel)
+          // Nunca colapsa semanas distintas ni fuerza fechas entre meses desiguales
+          const lunCierreOrig = obtenerLunesSemanaCierreHabil(ancla.anio, ancla.mes);
+          const lunCierreDest = obtenerLunesSemanaCierreHabil(anioObjetivo, mesDestinoIdx0);
 
-        const posRelativa = diasMesOrigen > 1 ? (diaCentroide - 1) / (diasMesOrigen - 1) : 0;
-        const diaCentroideDest = Math.min(Math.max(1, Math.round(1 + posRelativa * (diasMesDestino - 1))), diasMesDestino);
-        const fechaCentroideDest = new Date(fechaMesRealDestino.getFullYear(), fechaMesRealDestino.getMonth(), diaCentroideDest);
+          bloque.items.forEach(({ reg, fObj }) => {
+            const lunItemOrig = obtenerLunesDeFecha(fObj);
+            const wRel = Math.round((lunItemOrig.getTime() - lunCierreOrig.getTime()) / MS_SEMANA);
 
-        const lunDestBase = obtenerLunesDeFecha(fechaCentroideDest);
-        const lunCentroideOrig = obtenerLunesDeFecha(centroideObj);
+            const lunes = new Date(lunCierreDest.getFullYear(), lunCierreDest.getMonth(), lunCierreDest.getDate() + wRel * 7);
+            const viernes = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 4);
+            const domingo = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 6);
+            const weekKey = `${lunes.getFullYear()}-${String(lunes.getMonth() + 1).padStart(2, '0')}-${String(lunes.getDate()).padStart(2, '0')}`;
 
-        bloque.items.forEach(({ reg, fObj }) => {
-          const lunItemOrig = obtenerLunesDeFecha(fObj);
-          const deltaSemanas = Math.round((lunItemOrig.getTime() - lunCentroideOrig.getTime()) / MS_SEMANA);
-
-          const lunes = new Date(lunDestBase.getFullYear(), lunDestBase.getMonth(), lunDestBase.getDate() + deltaSemanas * 7);
-          const viernes = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 4);
-          const domingo = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 6);
-          const weekKey = `${lunes.getFullYear()}-${String(lunes.getMonth() + 1).padStart(2, '0')}-${String(lunes.getDate()).padStart(2, '0')}`;
-
-          // Ubicar día dentro de la semana proyectada
-          const origDay = fObj.getDay(); // 0=Dom ... 6=Sab
-          let fechaProy;
-
-          if (soloHabiles) {
-            // Exámenes: forzar día hábil (Lun-Vie) usando horario nuevo si existe o día de semana original
+            const origDay = fObj.getDay();
             const matNorm = normalizarMateria(reg.materia);
             const diasHorario = Array.isArray(HORARIOS_MATERIAS[matNorm]) ? HORARIOS_MATERIAS[matNorm] : [];
             let offsetHabil = (origDay >= 1 && origDay <= 5) ? (origDay - 1) : 4;
@@ -2453,26 +2445,64 @@
               const cercano = diasHorario.reduce((prev, curr) => Math.abs((curr - 1) - offsetHabil) < Math.abs((prev - 1) - offsetHabil) ? curr : prev);
               offsetHabil = Math.min(Math.max(0, cercano - 1), 4);
             }
-            fechaProy = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + offsetHabil);
-          } else {
-            // Entregas / Proyectos: proporción continua libre dentro de la envolvente semanal
-            const offsetSem = (origDay + 6) % 7;
-            fechaProy = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + offsetSem);
-          }
+            const fechaProy = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + offsetHabil);
 
-          resultados.push({
-            ...reg,
-            proy: {
-              fechaProy,
-              diaProyectado: fechaProy.getDate(),
-              diaSemanaNombre: DIAS_SEMANA_CORTOS[fechaProy.getDay()],
-              lunes,
-              viernes,
-              domingo,
-              weekKey
-            }
+            resultados.push({
+              ...reg,
+              proy: {
+                fechaProy,
+                diaProyectado: fechaProy.getDate(),
+                diaSemanaNombre: DIAS_SEMANA_CORTOS[fechaProy.getDay()],
+                lunes,
+                viernes,
+                domingo,
+                weekKey
+              }
+            });
           });
-        });
+        } else {
+          // 2) PROYECTO AULA / INTEGRADORAS / BANCO: Proporción Continua (\alpha) + Envolvente Semanal Lun-Dom
+          const diffMesesRespectoAncla = (centroideObj.getFullYear() * 12 + centroideObj.getMonth()) - (ancla.anio * 12 + ancla.mes);
+          const offsetFinal = diffMesesRespectoAncla >= 1 ? 1 : 0;
+
+          const diaCentroide = centroideObj.getDate();
+          const diasMesOrigen = obtenerDiasEnMes(centroideObj.getFullYear(), centroideObj.getMonth());
+          const fechaMesRealDestino = new Date(anioObjetivo, mesDestinoIdx0 + offsetFinal, 1);
+          const diasMesDestino = obtenerDiasEnMes(fechaMesRealDestino.getFullYear(), fechaMesRealDestino.getMonth());
+
+          const posRelativa = diasMesOrigen > 1 ? (diaCentroide - 1) / (diasMesOrigen - 1) : 0;
+          const diaCentroideDest = Math.min(Math.max(1, Math.round(1 + posRelativa * (diasMesDestino - 1))), diasMesDestino);
+          const fechaCentroideDest = new Date(fechaMesRealDestino.getFullYear(), fechaMesRealDestino.getMonth(), diaCentroideDest);
+
+          const lunDestBase = obtenerLunesDeFecha(fechaCentroideDest);
+          const lunCentroideOrig = obtenerLunesDeFecha(centroideObj);
+
+          bloque.items.forEach(({ reg, fObj }) => {
+            const lunItemOrig = obtenerLunesDeFecha(fObj);
+            const deltaSemanas = Math.round((lunItemOrig.getTime() - lunCentroideOrig.getTime()) / MS_SEMANA);
+
+            const lunes = new Date(lunDestBase.getFullYear(), lunDestBase.getMonth(), lunDestBase.getDate() + deltaSemanas * 7);
+            const viernes = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 4);
+            const domingo = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 6);
+            const weekKey = `${lunes.getFullYear()}-${String(lunes.getMonth() + 1).padStart(2, '0')}-${String(lunes.getDate()).padStart(2, '0')}`;
+
+            const offsetSem = (fObj.getDay() + 6) % 7;
+            const fechaProy = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + offsetSem);
+
+            resultados.push({
+              ...reg,
+              proy: {
+                fechaProy,
+                diaProyectado: fechaProy.getDate(),
+                diaSemanaNombre: DIAS_SEMANA_CORTOS[fechaProy.getDay()],
+                lunes,
+                viernes,
+                domingo,
+                weekKey
+              }
+            });
+          });
+        }
       });
 
       return resultados;
