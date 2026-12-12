@@ -35,6 +35,8 @@
       --card-border-default: #2a3a5a;
       --accent: #38bdf8;
       --accent-glow: rgba(56, 189, 248, 0.35);
+      --wave-accent: #2dd4bf;
+      --wave-glow: rgba(45, 212, 191, 0.35);
       --green: #10b981;
       --danger: #ef4444;
       --amber: #f59e0b;
@@ -60,6 +62,11 @@
       color: var(--text-main);
       padding: 20px 14px;
       min-height: 100vh;
+      transition: background-image 0.3s ease;
+    }
+
+    body.wave-state {
+      background-image: radial-gradient(circle at 50% 0%, rgba(13, 148, 136, 0.24) 0%, transparent 62%);
     }
 
     .app-container {
@@ -77,6 +84,12 @@
       border: 1px solid var(--card-border-default);
       box-shadow: inset 1px 1px 0px var(--bevel-high), 0 6px 18px rgba(0, 0, 0, 0.4);
       position: relative;
+      transition: border-color 0.25s ease;
+    }
+
+    body.wave-state header {
+      border-color: #115e59;
+      background: linear-gradient(180deg, #0f292e 0%, #09131c 100%);
     }
 
     .cloud-status-badge {
@@ -120,6 +133,10 @@
       font-weight: 700;
     }
 
+    body.wave-state .subtitle {
+      color: var(--wave-accent);
+    }
+
     .nav-tabs {
       max-width: 1120px;
       margin: 0 auto 20px auto;
@@ -161,6 +178,11 @@
       border-color: #38bdf8;
     }
 
+    body.wave-state .tab-btn.active:first-child {
+      background: linear-gradient(180deg, #0d9488 0%, #115e59 100%);
+      border-color: #2dd4bf;
+    }
+
     .tab-btn.tab-gugol {
       border-color: #7e22ce;
       color: #e9d5ff;
@@ -199,6 +221,10 @@
       gap: 10px;
     }
 
+    body.wave-state .section-header {
+      border-left-color: var(--wave-accent);
+    }
+
     h2 {
       font-size: 1rem;
       letter-spacing: 1.5px;
@@ -212,6 +238,40 @@
       gap: 8px;
       flex-wrap: wrap;
       margin-left: auto;
+    }
+
+    .duality-switch-bar {
+      display: inline-flex;
+      background: #070b14;
+      border: 1px solid #243658;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .duality-btn {
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .duality-btn.active-particula {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+
+    .duality-btn.active-onda {
+      background: linear-gradient(180deg, #0d9488 0%, #115e59 100%);
+      border-color: #2dd4bf;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(45, 212, 191, 0.4);
     }
 
     .filter-bar {
@@ -245,6 +305,11 @@
       color: var(--accent);
     }
 
+    body.wave-state .filter-btn.active {
+      border-color: var(--wave-accent);
+      color: var(--wave-accent);
+    }
+
     /* =====================================================================
        LÍNEA DEL TIEMPO
        ===================================================================== */
@@ -254,6 +319,11 @@
       padding: 18px 18px 22px 18px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
       position: relative;
+    }
+
+    body.wave-state .timeline-shell {
+      background: linear-gradient(180deg, #0a1c22 0%, #071018 100%);
+      border-color: #134e4a;
     }
 
     .timeline-topbar {
@@ -275,6 +345,12 @@
       font-size: 0.84rem;
       font-weight: 700;
       letter-spacing: 1px;
+    }
+
+    body.wave-state .timeline-clock-pill {
+      background: rgba(45, 212, 191, 0.12);
+      border-color: var(--wave-accent);
+      color: var(--wave-accent);
     }
 
     .timeline-zoom-controls {
@@ -302,6 +378,10 @@
       color: #f8fafc;
       letter-spacing: 1.4px;
       text-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+    }
+
+    body.wave-state .timeline-latin-motto {
+      text-shadow: 0 0 12px rgba(45, 212, 191, 0.6);
     }
 
     .timeline-scroll-viewport {
@@ -362,6 +442,13 @@
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.5), inset 0 0 4px rgba(255, 255, 255, 0.35);
     }
 
+    body.wave-state .tl-day-segment {
+      border-left-color: #5eead4;
+      border-right-color: #5eead4;
+      background: linear-gradient(90deg, rgba(13, 148, 136, 0.42) 0%, rgba(45, 212, 191, 0.9) 50%, rgba(13, 148, 136, 0.42) 100%);
+      box-shadow: 0 0 12px rgba(45, 212, 191, 0.5), inset 0 0 4px rgba(255, 255, 255, 0.35);
+    }
+
     .tl-day-segment.seg-has-tasks {
       border-left: 3px solid #f0abfc;
       border-right: 3px solid #f0abfc;
@@ -369,11 +456,18 @@
       box-shadow: 0 0 15px rgba(192, 132, 252, 0.65), inset 0 0 5px rgba(255, 255, 255, 0.45);
     }
 
+    body.wave-state .tl-day-segment.seg-has-tasks {
+      border-left-color: #fde047;
+      border-right-color: #fde047;
+      background: linear-gradient(90deg, rgba(45, 212, 191, 0.6) 0%, rgba(250, 204, 21, 0.92) 50%, rgba(45, 212, 191, 0.6) 100%);
+      box-shadow: 0 0 15px rgba(250, 204, 21, 0.55);
+    }
+
     .tl-day-segment.seg-past {
-      border-left: 3px solid #64748b;
-      border-right: 3px solid #64748b;
-      background: #334155;
-      box-shadow: none;
+      border-left: 3px solid #64748b !important;
+      border-right: 3px solid #64748b !important;
+      background: #334155 !important;
+      box-shadow: none !important;
       opacity: 0.65;
     }
 
@@ -457,6 +551,11 @@
       transform: translateX(-1px);
     }
 
+    body.wave-state .timeline-now-marker {
+      background: #2dd4bf;
+      box-shadow: 0 0 10px rgba(45, 212, 191, 0.9);
+    }
+
     .timeline-now-tag {
       position: absolute;
       top: -22px;
@@ -470,6 +569,11 @@
       font-weight: 700;
       letter-spacing: 0.8px;
       white-space: nowrap;
+    }
+
+    body.wave-state .timeline-now-tag {
+      background: #0d9488;
+      border-color: #99f6e4;
     }
 
     .tl-node-wrapper {
@@ -579,8 +683,37 @@
       padding-top: 10px;
     }
 
+    .weekday-picker-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .weekday-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #080d1a;
+      border: 1px solid #243658;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .prompt-format-box {
+      background: #070b14;
+      border: 1px solid #1e3a3a;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: #99f6e4;
+      font-family: monospace;
+      white-space: pre-wrap;
+      line-height: 1.4;
+    }
+
     /* =====================================================================
-       INTERFAZ GÚGOL // MÉTRICA HÍBRIDA (w_rel EXÁMENES + \alpha ENTREGAS)
+       INTERFAZ GÚGOL
        ===================================================================== */
     .gugol-hero {
       background: linear-gradient(180deg, #1b1433 0%, #0d1222 100%);
@@ -749,9 +882,6 @@
       color: #e2e8f0;
     }
 
-    /* =====================================================================
-       GESTOR TEMPORAL DE ASIGNATURAS (SOLO VISIBLE TRAS DEPURAR SEMESTRE)
-       ===================================================================== */
     .subject-setup-panel {
       background: linear-gradient(180deg, #16223b 0%, #0d1424 100%);
       border: 2px solid var(--amber);
@@ -792,6 +922,10 @@
       border-color: rgba(56, 189, 248, 0.55);
     }
 
+    body.wave-state .semana-bloque.semana-actual {
+      border-color: rgba(45, 212, 191, 0.55);
+    }
+
     .semana-header {
       display: flex;
       justify-content: space-between;
@@ -819,6 +953,12 @@
       font-size: 0.76rem;
       font-weight: 700;
       letter-spacing: 1px;
+    }
+
+    body.wave-state .badge-semana-actual {
+      background: rgba(45, 212, 191, 0.16);
+      border-color: var(--wave-accent);
+      color: var(--wave-accent);
     }
 
     .tasks-stack {
@@ -1147,6 +1287,16 @@
 
     .btn-ui-primary:hover {
       background: #0ea5e9;
+    }
+
+    .btn-ui-wave {
+      background: linear-gradient(180deg, #0d9488 0%, #115e59 100%);
+      border-color: #2dd4bf;
+      color: #ffffff;
+    }
+
+    .btn-ui-wave:hover {
+      background: #14b8a6;
     }
 
     .btn-ui-mode {
@@ -1538,7 +1688,7 @@
     <header>
       <div id="cloud-badge" class="cloud-status-badge cloud-offline">NUBE: DESCONECTADA</div>
       <h1>AMADEUS SYSTEM</h1>
-      <p class="subtitle">V.3.8</p>
+      <p class="subtitle" id="header-subtitle">V.3.8 // PARTÍCULA</p>
     </header>
 
     <nav class="nav-tabs">
@@ -1550,14 +1700,20 @@
       <button type="button" class="tab-btn" onclick="cambiarVista('config')">CONFIG</button>
     </nav>
 
-    <!-- 1: CRONOGRAMA -->
+    <!-- 1: CRONOGRAMA (PARTÍCULA // ONDA EN PARALELO) -->
     <section id="vista-cronograma" class="view-panel active">
       <div class="section-header">
-        <h2>ENTREGAS</h2>
+        <h2 id="crono-section-title">PARTÍCULA</h2>
         <div class="controls-cluster">
+          <div class="duality-switch-bar" role="group">
+            <button type="button" class="duality-btn active-particula" id="btn-dual-particula" onclick="cambiarEstadoCuantico('particula')">PARTÍCULA</button>
+            <button type="button" class="duality-btn" id="btn-dual-onda" onclick="cambiarEstadoCuantico('onda')">ONDA</button>
+          </div>
           <button type="button" class="btn-ui btn-ui-mode" id="btn-modo-crono" onclick="alternarModoCronograma()">VISTA: LÍNEA DEL TIEMPO</button>
-          <button type="button" class="btn-ui" onclick="abrirEditorManualDirecto()">MODIFICADOR MANUAL</button>
-          <button type="button" class="btn-ui btn-ui-primary" onclick="sincronizarTodasLasTareas()">TODO A CALENDAR</button>
+          <button type="button" class="btn-ui btn-ui-wave" id="btn-accion-onda-prompt" style="display:none;" onclick="abrirModalPromptOnda()">+ PROMPT ONDA</button>
+          <button type="button" class="btn-ui btn-ui-wave" id="btn-accion-onda-serie" style="display:none;" onclick="abrirModalSerieOnda()">+ SERIE</button>
+          <button type="button" class="btn-ui" id="btn-editor-crono" onclick="abrirEditorContextual()">MODIFICADOR MANUAL</button>
+          <button type="button" class="btn-ui btn-ui-primary" id="btn-sync-crono" onclick="sincronizarCronogramaActivo()">TODO A CALENDAR</button>
         </div>
       </div>
 
@@ -1665,10 +1821,15 @@
 
       <div class="section-header">
         <h2>REGISTRO MANUAL DIRECTO</h2>
+        <div class="duality-switch-bar">
+          <button type="button" class="duality-btn active-particula" id="btn-reg-particula" onclick="cambiarFormularioRegistro('particula')">PARTÍCULA</button>
+          <button type="button" class="duality-btn" id="btn-reg-onda" onclick="cambiarFormularioRegistro('onda')">ONDA</button>
+        </div>
       </div>
 
+      <!-- FORMULARIO PARTÍCULA -->
       <form id="form-tarea" onsubmit="agregarTareaManual(event)">
-        <label>CLASIFICACIÓN DE LA ACTIVIDAD:
+        <label>CLASIFICACIÓN:
           <select id="input-tipo" onchange="alternarCamposPonderacion(this.value)">
             <option value="porcentual">PORCENTUAL</option>
             <option value="ordinal">ORDINAL</option>
@@ -1679,10 +1840,10 @@
           <select id="input-materia" required></select>
         </label>
         <label>ACTIVIDAD:
-          <input type="text" id="input-actividad" placeholder="Ej. Visita Museo / Cuaderno / Problemario" required>
+          <input type="text" id="input-actividad" required>
         </label>
         <label>ENLACE DE CLASSROOM:
-          <input type="url" id="input-url-classroom" placeholder="https://classroom.google.com/c/.../a/.../details">
+          <input type="url" id="input-url-classroom">
         </label>
 
         <label class="checkbox-panel-row">
@@ -1707,9 +1868,54 @@
           </label>
         </div>
         <label>NOTAS:
-          <textarea id="input-detalles" placeholder="Especificaciones, rúbricas o apuntes de la actividad..." style="height:65px; resize:vertical;"></textarea>
+          <textarea id="input-detalles" style="height:65px; resize:vertical;"></textarea>
         </label>
-        <button type="submit" class="btn-ui btn-ui-primary" style="margin-top:6px;">GUARDAR REGISTRO</button>
+        <button type="submit" class="btn-ui btn-ui-primary" style="margin-top:6px;">GUARDAR EN PARTÍCULA</button>
+      </form>
+
+      <!-- FORMULARIO ONDA -->
+      <form id="form-onda" style="display:none; border-color:#115e59;" onsubmit="agregarOndaManual(event)">
+        <div class="row">
+          <label>ÁREA / TEMA:
+            <input type="text" id="onda-categoria" list="onda-categorias-sugeridas" required>
+            <datalist id="onda-categorias-sugeridas">
+              <option value="Repaso Álgebra">
+              <option value="Adelanto Geometría y Trigonometría">
+              <option value="AMADEUS">
+              <option value="Idiomas">
+              <option value="Ajedrez">
+            </datalist>
+          </label>
+          <label style="max-width:120px;">COLOR:
+            <input type="color" id="onda-color" value="#2dd4bf" style="height:42px; padding:4px; cursor:pointer;">
+          </label>
+        </div>
+        <label>SESIÓN:
+          <input type="text" id="onda-titulo" required>
+        </label>
+        <div class="row">
+          <label>FECHA:
+            <input type="date" id="onda-fecha" required>
+          </label>
+          <label>HORA:
+            <input type="time" id="onda-hora" value="10:00" required>
+          </label>
+          <label>DURACIÓN (MIN):
+            <input type="number" id="onda-duracion" value="60" min="10" max="480">
+          </label>
+        </div>
+        <label>ALERTA CALENDAR (MINUTOS ANTES):
+          <select id="onda-alerta-min">
+            <option value="60" selected>60 MINUTOS ANTES (1 HORA)</option>
+            <option value="30">30 MINUTOS ANTES</option>
+            <option value="15">15 MINUTOS ANTES</option>
+            <option value="120">120 MINUTOS ANTES (2 HORAS)</option>
+          </select>
+        </label>
+        <label>NOTAS:
+          <textarea id="onda-detalles" style="height:65px; resize:vertical;"></textarea>
+        </label>
+        <button type="submit" class="btn-ui btn-ui-wave" style="margin-top:6px;">GUARDAR EN ONDA</button>
       </form>
     </section>
 
@@ -1720,11 +1926,9 @@
       </div>
 
       <div class="action-box" style="border-left: 3px solid var(--green);">
-        <h3 style="color:var(--green);">FIREBASE FIRESTORE // NUBE EN TIEMPO REAL</h3>
-        <p>Pega aquí tu <code>firebaseConfig</code> para sincronizar automáticamente tus datos entre tu celular y computadora:</p>
-        <textarea id="input-firebase-config" placeholder='Pega aquí tu configuración:
-{
-  "apiKey": "AIzaSy...",
+        <h3 style="color:var(--green);">FIREBASE FIRESTORE</h3>
+        <textarea id="input-firebase-config" placeholder='{
+  "apiKey": "...",
   "authDomain": "...",
   "projectId": "...",
   "storageBucket": "...",
@@ -1732,15 +1936,14 @@
   "appId": "..."
 }' style="width:100%; height:110px; font-size:0.78rem; margin-bottom:12px;"></textarea>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button type="button" class="btn-ui btn-ui-primary" onclick="guardarConfigFirebase()">GUARDAR Y CONECTAR NUBE</button>
-          <button type="button" class="btn-ui btn-ui-danger" onclick="desconectarFirebase()">DESCONECTAR NUBE</button>
+          <button type="button" class="btn-ui btn-ui-primary" onclick="guardarConfigFirebase()">GUARDAR Y CONECTAR</button>
+          <button type="button" class="btn-ui btn-ui-danger" onclick="desconectarFirebase()">DESCONECTAR</button>
         </div>
         <p id="firebase-status-msg" style="margin-top:12px; font-size:0.85rem; font-weight:700; color:var(--accent);"></p>
       </div>
 
       <div class="action-box">
         <h3>GOOGLE CALENDAR OAUTH 2.0</h3>
-        <p>Configura tu Client ID para habilitar llamadas autorizadas sin intermediarios:</p>
         <input type="text" id="input-client-id" placeholder="ID...apps.googleusercontent.com" style="width:100%; margin-bottom:12px;">
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn-ui" onclick="guardarClientId()">GUARDAR ID</button>
@@ -1750,14 +1953,15 @@
       </div>
 
       <div class="action-box">
-        <h3>RESTABLECER SINCRONIZACIÓN DE CALENDAR</h3>
-        <p>Si eliminaste eventos en Google Calendar para reprogramarlos con la nueva hora:</p>
-        <button type="button" class="btn-ui btn-ui-primary" onclick="resetearSincronizacionCalendar()">REINICIAR ESTADO CALENDAR</button>
+        <h3>SINCRONIZACIÓN CALENDAR</h3>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn-ui btn-ui-primary" onclick="resetearSincronizacionCalendar()">REINICIAR PARTÍCULA</button>
+          <button type="button" class="btn-ui btn-ui-wave" onclick="resetearSincronizacionOndas()">REINICIAR ONDA</button>
+        </div>
       </div>
 
       <div class="action-box">
-        <h3>RESPALDO Y MIGRACIÓN DE DATOS</h3>
-        <p>Genera o restaura una copia física estructurada de tu base de datos local:</p>
+        <h3>RESPALDO JSON</h3>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn-ui" onclick="exportarTareas()">DESCARGAR JSON</button>
           <input type="file" id="import-file" style="display:none;" onchange="importarTareas(event)">
@@ -1767,14 +1971,165 @@
 
       <div class="action-box" style="border-left: 3px solid var(--amber);">
         <h3 style="color:var(--amber);">DEPURACIÓN DE SEMESTRE</h3>
-        <p>Archiva las fechas clave en GÚGOL, limpia el semestre actual y habilita el alta de asignaturas en REGISTRO:</p>
         <button type="button" class="btn-ui btn-ui-danger" onclick="abrirModalDepuracionSemestre()">DEPURAR SEMESTRE</button>
       </div>
     </section>
   </div>
 
-  <!-- VENTANA EMERGENTE DE DETALLE DE BOLITA EN LÍNEA DEL TIEMPO -->
+  <!-- POPOVER LÍNEA DEL TIEMPO -->
   <div id="tl-popover" class="tl-popover" role="dialog" aria-live="polite"></div>
+
+  <!-- MODAL GENERADOR POR PROMPT EN ONDA -->
+  <div id="modal-prompt-onda" class="modal-overlay">
+    <div class="modal-container" style="border-color:#2dd4bf;">
+      <div class="modal-header">
+        <h2 style="font-size:1.05rem; color:#2dd4bf;">PROMPT ONDA // GENERADOR AUTOMÁTICO</h2>
+        <button type="button" class="btn-ui btn-ui-danger" onclick="cerrarModalPromptOnda()">X</button>
+      </div>
+
+      <div class="row">
+        <label>INICIO DE RUTINA:
+          <input type="date" id="prompt-onda-inicio" required>
+        </label>
+        <label>DURACIÓN TOTAL (DÍAS):
+          <input type="number" id="prompt-onda-dias" value="21" min="1" max="365">
+        </label>
+        <label>ALERTA CALENDAR:
+          <select id="prompt-onda-alerta">
+            <option value="60" selected>60 MIN ANTES</option>
+            <option value="30">30 MIN ANTES</option>
+            <option value="15">15 MIN ANTES</option>
+          </select>
+        </label>
+      </div>
+
+      <label>BLOQUES DE RUTINA (PROMPT / JSON / LÍNEAS):
+        <textarea id="prompt-onda-texto" style="height:190px; resize:vertical; font-family:monospace;" placeholder='Acepta formato de líneas o bloque JSON:
+
+LUN, MIÉ, VIE | 10:00 | 90 | Repaso Álgebra | Factorización y fracciones (Stewart)
+MAR, JUE | 10:00 | 90 | Geometría y Trigonometría | Ángulos, triángulos y funciones trigonométricas
+SÁB | 11:00 | 60 | Repaso Álgebra | Sistemas 3x3 Cramer y Sarrus'></textarea>
+      </label>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn-ui btn-ui-wave" style="flex:1;" onclick="procesarPromptOnda()">GENERAR CRONOGRAMA ONDA</button>
+        <button type="button" class="btn-ui" onclick="copiarPlantillaPromptOnda()">COPIAR PROMPT BASE</button>
+        <button type="button" class="btn-ui" onclick="cerrarModalPromptOnda()">CANCELAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SERIE SEMANAL LUN-DOM EN MODO ONDA -->
+  <div id="modal-serie-onda" class="modal-overlay">
+    <div class="modal-container" style="border-color:#2dd4bf;">
+      <div class="modal-header">
+        <h2 style="font-size:1.05rem; color:#2dd4bf;">SERIE LUN–DOM // ONDA</h2>
+        <button type="button" class="btn-ui btn-ui-danger" onclick="cerrarModalSerieOnda()">X</button>
+      </div>
+      <div class="row">
+        <label>ÁREA / TEMA:
+          <input type="text" id="serie-onda-categoria" list="onda-categorias-sugeridas" value="Repaso Álgebra" required>
+        </label>
+        <label style="max-width:120px;">COLOR:
+          <input type="color" id="serie-onda-color" value="#2dd4bf" style="height:42px; padding:4px; cursor:pointer;">
+        </label>
+      </div>
+      <label>TÍTULO:
+        <input type="text" id="serie-onda-titulo" required>
+      </label>
+      <div class="row">
+        <label>DESDE:
+          <input type="date" id="serie-onda-inicio" required>
+        </label>
+        <label>HASTA:
+          <input type="date" id="serie-onda-fin" required>
+        </label>
+      </div>
+      <div class="row">
+        <label>HORA:
+          <input type="time" id="serie-onda-hora" value="10:00" required>
+        </label>
+        <label>DURACIÓN (MIN):
+          <input type="number" id="serie-onda-duracion" value="60" min="15" max="480">
+        </label>
+        <label>ALERTA CALENDAR:
+          <select id="serie-onda-alerta">
+            <option value="60" selected>60 MIN ANTES</option>
+            <option value="30">30 MIN ANTES</option>
+            <option value="15">15 MIN ANTES</option>
+          </select>
+        </label>
+      </div>
+      <label>DÍAS (LUNES A DOMINGO):
+        <div class="weekday-picker-row">
+          <label class="weekday-pill"><input type="checkbox" class="toggle-crt serie-dia-chk" value="1" checked> LUN</label>
+          <label class="weekday-pill"><input type="checkbox" class="toggle-crt serie-dia-chk" value="2" checked> MAR</label>
+          <label class="weekday-pill"><input type="checkbox" class="toggle-crt serie-dia-chk" value="3" checked> MIÉ</label>
+          <label class="weekday-pill"><input type="checkbox" class="toggle-crt serie-dia-chk" value="4" checked> JUE</label>
+          <label class="weekday-pill"><input type="checkbox" class="toggle-crt serie-dia-chk" value="5" checked> VIE</label>
+          <label class="weekday-pill"><input type="checkbox" class="toggle-crt serie-dia-chk" value="6" checked> SÁB</label>
+          <label class="weekday-pill"><input type="checkbox" class="toggle-crt serie-dia-chk" value="0" checked> DOM</label>
+        </div>
+      </label>
+      <label>NOTAS:
+        <textarea id="serie-onda-detalles" style="height:65px; resize:vertical;"></textarea>
+      </label>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+        <button type="button" class="btn-ui btn-ui-wave" style="flex:1;" onclick="generarSerieSemanalOnda()">CREAR SESIONES</button>
+        <button type="button" class="btn-ui" onclick="cerrarModalSerieOnda()">CANCELAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITOR MANUAL DE ONDA -->
+  <div id="modal-editor-onda" class="modal-overlay">
+    <div class="modal-container" style="border-color:#2dd4bf;">
+      <div class="modal-header">
+        <h2 style="font-size:1.05rem; color:#2dd4bf;">MODIFICADOR MANUAL // ONDA</h2>
+        <button type="button" class="btn-ui btn-ui-danger" onclick="cerrarEditorOnda()">X</button>
+      </div>
+      <label>SESIÓN:
+        <select id="edit-onda-select" onchange="cargarDatosEnFormularioOnda(this.value)"></select>
+      </label>
+      <div class="row">
+        <label>ÁREA / TEMA:
+          <input type="text" id="edit-onda-categoria" list="onda-categorias-sugeridas">
+        </label>
+        <label style="max-width:120px;">COLOR:
+          <input type="color" id="edit-onda-color" style="height:42px; padding:4px; cursor:pointer;">
+        </label>
+      </div>
+      <label>TÍTULO:
+        <input type="text" id="edit-onda-titulo">
+      </label>
+      <div class="row">
+        <label>FECHA:
+          <input type="date" id="edit-onda-fecha">
+        </label>
+        <label>HORA:
+          <input type="time" id="edit-onda-hora">
+        </label>
+        <label>DURACIÓN (MIN):
+          <input type="number" id="edit-onda-duracion" min="10" max="480">
+        </label>
+      </div>
+      <label>ALERTA CALENDAR (MINUTOS ANTES):
+        <select id="edit-onda-alerta">
+          <option value="60">60 MINUTOS ANTES</option>
+          <option value="30">30 MINUTOS ANTES</option>
+          <option value="15">15 MINUTOS ANTES</option>
+          <option value="120">120 MINUTOS ANTES</option>
+        </select>
+      </label>
+      <label>NOTAS:
+        <textarea id="edit-onda-detalles" style="height:80px; resize:vertical;"></textarea>
+      </label>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn-ui btn-ui-wave" style="flex:1;" onclick="guardarEdicionOnda()">GUARDAR CAMBIOS</button>
+        <button type="button" class="btn-ui" onclick="cerrarEditorOnda()">CANCELAR</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL FLOTANTE DE DEPURACIÓN DE SEMESTRE -->
   <div id="modal-depurar-semestre" class="modal-overlay">
@@ -1787,7 +2142,7 @@
         <label>SEMESTRE QUE TERMINA:
           <input type="number" id="depurar-num-semestre" min="1" max="12" value="1">
         </label>
-        <label>PARCIAL DE ESTOS DATOS:
+        <label>PARCIAL:
           <select id="depurar-num-parcial">
             <option value="1">PARCIAL 1</option>
             <option value="2">PARCIAL 2</option>
@@ -1833,15 +2188,15 @@
     </div>
   </div>
 
-  <!-- MODAL FLOTANTE DE CONTROL MANUAL DE EDICIÓN -->
+  <!-- MODAL FLOTANTE DE CONTROL MANUAL DE EDICIÓN (PARTÍCULA) -->
   <div id="modal-editor-tarea" class="modal-overlay">
     <div class="modal-container">
       <div class="modal-header">
-        <h2 style="font-size:1.05rem;">MODIFICADOR MANUAL // CONTROL DE ENTREGA</h2>
+        <h2 style="font-size:1.05rem;">MODIFICADOR MANUAL // PARTÍCULA</h2>
         <button type="button" class="btn-ui btn-ui-danger" onclick="cerrarEditorManual()">X</button>
       </div>
 
-      <label>SELECCIONAR ACTIVIDAD A MODIFICAR:
+      <label>ACTIVIDAD:
         <select id="edit-select-tarea" onchange="cargarDatosEnFormularioEdicion(this.value)"></select>
       </label>
 
@@ -1849,12 +2204,12 @@
         <select id="edit-materia"></select>
       </label>
 
-      <label>NOMBRE DE LA ACTIVIDAD:
+      <label>NOMBRE:
         <input type="text" id="edit-actividad" required>
       </label>
 
       <label>ENLACE DE CLASSROOM:
-        <input type="url" id="edit-url-classroom" placeholder="https://classroom.google.com/...">
+        <input type="url" id="edit-url-classroom">
       </label>
 
       <label>CLASIFICACIÓN:
@@ -1904,6 +2259,15 @@
 
     let db = null;
     let unsubscribeFirestore = null;
+
+    let estadoCuanticoCrono = localStorage.getItem("estado_cuantico_amadeus") || "particula";
+    if (!["particula", "onda"].includes(estadoCuanticoCrono)) estadoCuanticoCrono = "particula";
+
+    let modoCronoParticula = localStorage.getItem("modo_crono_particula_amadeus") || "timeline";
+    if (!["timeline", "scroll"].includes(modoCronoParticula)) modoCronoParticula = "timeline";
+
+    let modoCronoOnda = localStorage.getItem("modo_crono_onda_amadeus") || "timeline";
+    if (!["timeline", "scroll"].includes(modoCronoOnda)) modoCronoOnda = "timeline";
 
     let semestreActualSistema = Number(localStorage.getItem("semestre_actual_amadeus")) || 1;
     let parcialActualSistema = Number(localStorage.getItem("parcial_actual_amadeus")) || 3;
@@ -1956,8 +2320,16 @@
     }
 
     /* =====================================================================
-       BASE HISTÓRICA PRECARGADA EN GÚGOL: SEMESTRE 1 · PARCIAL 2
+       UNIVERSO PARALELO ONDA
        ===================================================================== */
+    let ondas = [];
+    try {
+      const rawOndas = JSON.parse(localStorage.getItem("ondas_amadeus"));
+      if (Array.isArray(rawOndas)) ondas = rawOndas;
+    } catch (e) {
+      ondas = [];
+    }
+
     const SEMILLA_GUGOL_S1_P2 = [
       { id: "s1p2-1", semestre: 1, parcial: 2, categoria: "proyecto_aula", materia: "Historia de México Contemporáneo I", actividad: "Proyecto Aula en equipo (Reflexión escrita)", fecha: "2026-10-16" },
       { id: "s1p2-2", semestre: 1, parcial: 2, categoria: "integradora", materia: "Historia de México Contemporáneo I", actividad: "Actividad Integradora (Cuento)", fecha: "2026-10-23" },
@@ -2164,9 +2536,6 @@
     let accessToken = localStorage.getItem("gcal_access_token") || null;
     let filtroActual = 'todas';
 
-    let modoCronograma = localStorage.getItem("modo_crono_amadeus") || 'timeline';
-    if (!['timeline', 'scroll'].includes(modoCronograma)) modoCronograma = 'timeline';
-
     const TL_ZOOM_MIN = 0.65;
     const TL_ZOOM_MAX = 7.5;
     let timelineZoom = parseFloat(localStorage.getItem("tl_zoom_amadeus"));
@@ -2179,6 +2548,7 @@
 
     function guardarLocal(origenRemoto = false) {
       localStorage.setItem("tareas_workstation", JSON.stringify(tareas));
+      localStorage.setItem("ondas_amadeus", JSON.stringify(ondas));
       localStorage.setItem("calif_semestre_workstation", JSON.stringify(calificacionesSemestre));
       localStorage.setItem("pesos_parciales_workstation", JSON.stringify(pesosParciales));
       localStorage.setItem("gugol_registros_amadeus", JSON.stringify(gugolRegistros));
@@ -2192,6 +2562,7 @@
       if (!origenRemoto && db) {
         db.collection("workstation").doc("datos_academicos").set({
           tareas,
+          ondas,
           calificacionesSemestre,
           pesosParciales,
           gugolRegistros,
@@ -2239,6 +2610,7 @@
             if (data.coloresMaterias) COLORES_MATERIAS = data.coloresMaterias;
             if (data.horariosMaterias) HORARIOS_MATERIAS = data.horariosMaterias;
             if (Array.isArray(data.tareas)) tareas = data.tareas.map(normalizarObjetoTarea);
+            if (Array.isArray(data.ondas)) ondas = data.ondas;
             if (data.calificacionesSemestre) calificacionesSemestre = data.calificacionesSemestre;
             if (data.pesosParciales) pesosParciales = data.pesosParciales;
             if (Array.isArray(data.gugolRegistros) && data.gugolRegistros.length) {
@@ -2294,9 +2666,466 @@
     }
 
     /* =====================================================================
-       GÚGOL // MÉTRICA HÍBRIDA HONESTA:
-       - Exámenes: Invariante de Semana Relativa al Cierre (w_rel) en Lun–Vie
-       - Proyecto Aula / Integradoras / Banco: Proporción Continua (\alpha) en Lun–Dom
+       DUALIDAD CUÁNTICA (PARTÍCULA // ONDA CON MODOS DE VISTA INDEPENDIENTES)
+       ===================================================================== */
+    function obtenerModoVistaActual() {
+      return estadoCuanticoCrono === "onda" ? modoCronoOnda : modoCronoParticula;
+    }
+
+    function aplicarEsteticaDualidad() {
+      const esOnda = (estadoCuanticoCrono === "onda");
+      document.body.classList.toggle("wave-state", esOnda);
+
+      const sub = document.getElementById("header-subtitle");
+      if (sub) sub.innerText = esOnda ? "V.3.8 // ONDA" : "V.3.8 // PARTÍCULA";
+
+      const title = document.getElementById("crono-section-title");
+      if (title) title.innerText = esOnda ? "ONDA" : "PARTÍCULA";
+
+      const btnP = document.getElementById("btn-dual-particula");
+      const btnO = document.getElementById("btn-dual-onda");
+      if (btnP && btnO) {
+        btnP.className = esOnda ? "duality-btn" : "duality-btn active-particula";
+        btnO.className = esOnda ? "duality-btn active-onda" : "duality-btn";
+      }
+
+      const btnPrompt = document.getElementById("btn-accion-onda-prompt");
+      const btnSerie = document.getElementById("btn-accion-onda-serie");
+      const btnSync = document.getElementById("btn-sync-crono");
+      if (btnPrompt) btnPrompt.style.display = esOnda ? "inline-block" : "none";
+      if (btnSerie) btnSerie.style.display = esOnda ? "inline-block" : "none";
+      if (btnSync) {
+        btnSync.className = esOnda ? "btn-ui btn-ui-wave" : "btn-ui btn-ui-primary";
+        btnSync.innerText = esOnda ? "ONDA A CALENDAR (1H)" : "TODO A CALENDAR";
+      }
+      actualizarBotonModo();
+    }
+
+    function cambiarEstadoCuantico(nuevoEstado) {
+      if (!["particula", "onda"].includes(nuevoEstado)) return;
+      estadoCuanticoCrono = nuevoEstado;
+      localStorage.setItem("estado_cuantico_amadeus", estadoCuanticoCrono);
+      ocultarPopoverTimeline();
+      aplicarEsteticaDualidad();
+      render();
+    }
+
+    function cambiarFormularioRegistro(tipoForm) {
+      const formP = document.getElementById("form-tarea");
+      const formO = document.getElementById("form-onda");
+      const btnP = document.getElementById("btn-reg-particula");
+      const btnO = document.getElementById("btn-reg-onda");
+      const esOnda = (tipoForm === "onda");
+
+      if (formP) formP.style.display = esOnda ? "none" : "flex";
+      if (formO) formO.style.display = esOnda ? "flex" : "none";
+      if (btnP) btnP.className = esOnda ? "duality-btn" : "duality-btn active-particula";
+      if (btnO) btnO.className = esOnda ? "duality-btn active-onda" : "duality-btn";
+    }
+
+    function abrirEditorContextual() {
+      if (estadoCuanticoCrono === "onda") abrirEditorOnda();
+      else abrirEditorManualDirecto();
+    }
+
+    function sincronizarCronogramaActivo() {
+      if (estadoCuanticoCrono === "onda") sincronizarTodasLasOndas();
+      else sincronizarTodasLasTareas();
+    }
+
+    /* =====================================================================
+       GENERADOR POR PROMPT EN MODO ONDA
+       ===================================================================== */
+    function abrirModalPromptOnda() {
+      const hoy = new Date();
+      const isoHoy = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+      document.getElementById("prompt-onda-inicio").value = isoHoy;
+      document.getElementById("modal-prompt-onda").style.display = "flex";
+    }
+
+    function cerrarModalPromptOnda() {
+      document.getElementById("modal-prompt-onda").style.display = "none";
+    }
+
+    function copiarPlantillaPromptOnda() {
+      const plantilla = `Genera mi rutina de estudio para AMADEUS en formato estricto de una línea por bloque (sin texto extra):
+DIAS | HH:MM | DURACION_MIN | AREA | TEMA Y SUBTEMAS
+Ejemplo:
+LUN, MIÉ, VIE | 10:00 | 90 | Repaso Álgebra | Factorización y fracciones algebraicas (Stewart)
+MAR, JUE | 10:00 | 90 | Geometría y Trigonometría | Ángulos, triángulos y razones trigonométricas`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(plantilla).then(() => alert("PLANTILLA COPIADA AL PORTAPAPELES."));
+      } else {
+        document.getElementById("prompt-onda-texto").value = plantilla;
+      }
+    }
+
+    function parsearDiasSemanaPrompt(txtDias) {
+      const clean = txtDias.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      if (clean.includes("TODOS") || clean.includes("LUN-DOM") || clean.includes("DIARIO")) {
+        return new Set([0, 1, 2, 3, 4, 5, 6]);
+      }
+      if (clean.includes("LUN-VIE") || clean.includes("HABILES")) {
+        return new Set([1, 2, 3, 4, 5]);
+      }
+      const set = new Set();
+      if (/\bDOM/.test(clean)) set.add(0);
+      if (/\bLUN/.test(clean)) set.add(1);
+      if (/\bMAR/.test(clean)) set.add(2);
+      if (/\bMIE/.test(clean)) set.add(3);
+      if (/\bJUE/.test(clean)) set.add(4);
+      if (/\bVIE/.test(clean)) set.add(5);
+      if (/\bSAB/.test(clean)) set.add(6);
+      return set;
+    }
+
+    function colorPorAreaOnda(area) {
+      const a = area.toLowerCase();
+      if (a.includes("álgebra") || a.includes("algebra")) return "#f87171";
+      if (a.includes("geometría") || a.includes("geometria") || a.includes("trigonometría") || a.includes("trigonometria")) return "#38bdf8";
+      if (a.includes("física") || a.includes("fisica")) return "#c084fc";
+      if (a.includes("ajedrez")) return "#facc15";
+      if (a.includes("inglés") || a.includes("ingles") || a.includes("francés") || a.includes("frances")) return "#34d399";
+      return "#2dd4bf";
+    }
+
+    function procesarPromptOnda() {
+      const inicioStr = document.getElementById("prompt-onda-inicio").value;
+      const diasDuracion = Math.min(365, Math.max(1, Number(document.getElementById("prompt-onda-dias").value) || 21));
+      const alertaMin = Number(document.getElementById("prompt-onda-alerta").value) || 60;
+      const raw = document.getElementById("prompt-onda-texto").value.trim();
+
+      if (!inicioStr || !raw) return alert("Indica fecha de inicio y pega el bloque de rutina.");
+      const fIni = parsearFechaLocal(inicioStr, "00:00:00");
+      if (!fIni) return alert("Fecha de inicio inválida.");
+
+      const fFin = new Date(fIni.getFullYear(), fIni.getMonth(), fIni.getDate() + diasDuracion - 1);
+      let creadas = 0;
+
+      // Soporta JSON directo si el prompt devuelve un arreglo
+      if (raw.startsWith("[") || raw.startsWith("{")) {
+        try {
+          const parsed = JSON.parse(raw);
+          const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.ondas) ? parsed.ondas : []);
+          arr.forEach((item, idx) => {
+            if (item.fecha) {
+              ondas.push({
+                id: Date.now() + idx,
+                categoria: item.categoria || item.area || "Estudio",
+                color: item.color || colorPorAreaOnda(item.categoria || item.area || ""),
+                titulo: item.titulo || item.actividad || "Sesión",
+                fecha: item.fecha,
+                hora: normalizarHoraSegura(item.hora || "10:00"),
+                duracionMin: Number(item.duracionMin || item.duracion) || 60,
+                alertaMin: Number(item.alertaMin) || alertaMin,
+                detalles: item.detalles || item.notas || "",
+                completada: false,
+                sincronizada: false
+              });
+              creadas++;
+            } else if (item.dias) {
+              const diasSet = parsearDiasSemanaPrompt(String(item.dias));
+              const cursor = new Date(fIni.getFullYear(), fIni.getMonth(), fIni.getDate());
+              while (cursor.getTime() <= fFin.getTime()) {
+                if (diasSet.has(cursor.getDay())) {
+                  const fechaIso = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+                  ondas.push({
+                    id: Date.now() + creadas,
+                    categoria: item.categoria || item.area || "Estudio",
+                    color: item.color || colorPorAreaOnda(item.categoria || item.area || ""),
+                    titulo: item.titulo || "Sesión",
+                    fecha: fechaIso,
+                    hora: normalizarHoraSegura(item.hora || "10:00"),
+                    duracionMin: Number(item.duracionMin || item.duracion) || 60,
+                    alertaMin: Number(item.alertaMin) || alertaMin,
+                    detalles: item.detalles || "",
+                    completada: false,
+                    sincronizada: false
+                  });
+                  creadas++;
+                }
+                cursor.setDate(cursor.getDate() + 1);
+              }
+            }
+          });
+        } catch (e) {
+          return alert("JSON inválido en el prompt.");
+        }
+      } else {
+        // Parseo por líneas: DIAS | HH:MM | DURACION | AREA | TITULO | NOTAS(opcional)
+        const lineas = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l && l.includes("|"));
+        if (!lineas.length) return alert("Usa el formato: DIAS | HH:MM | DURACION_MIN | AREA | TITULO");
+
+        lineas.forEach(linea => {
+          const partes = linea.split("|").map(p => p.trim());
+          if (partes.length < 4) return;
+          const diasSet = parsearDiasSemanaPrompt(partes[0]);
+          if (!diasSet.size) return;
+
+          const hora = normalizarHoraSegura(partes[1]);
+          const duracionMin = Math.max(10, parseInt(partes[2], 10) || 60);
+          const categoria = partes[3] || "Estudio";
+          const titulo = partes[4] || categoria;
+          const detalles = partes[5] || "";
+          const color = colorPorAreaOnda(categoria);
+
+          const cursor = new Date(fIni.getFullYear(), fIni.getMonth(), fIni.getDate());
+          while (cursor.getTime() <= fFin.getTime()) {
+            if (diasSet.has(cursor.getDay())) {
+              const fechaIso = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+              ondas.push({
+                id: Date.now() + creadas,
+                categoria,
+                color,
+                titulo,
+                fecha: fechaIso,
+                hora,
+                duracionMin,
+                alertaMin,
+                detalles,
+                completada: false,
+                sincronizada: false
+              });
+              creadas++;
+            }
+            cursor.setDate(cursor.getDate() + 1);
+          }
+        });
+      }
+
+      if (!creadas) return alert("No se pudieron interpretar sesiones válidas.");
+      guardarLocal();
+      cerrarModalPromptOnda();
+      render();
+      alert(`${creadas} SESIONES GENERADAS EN ONDA.`);
+    }
+
+    function agregarOndaManual(e) {
+      e.preventDefault();
+      const categoria = document.getElementById("onda-categoria").value.trim() || "Estudio";
+      const color = document.getElementById("onda-color").value || "#2dd4bf";
+      const titulo = document.getElementById("onda-titulo").value.trim();
+      const fecha = document.getElementById("onda-fecha").value;
+      const hora = normalizarHoraSegura(document.getElementById("onda-hora").value);
+      const duracionMin = Math.max(10, Number(document.getElementById("onda-duracion").value) || 60);
+      const alertaMin = Number(document.getElementById("onda-alerta-min").value) || 60;
+      const detalles = document.getElementById("onda-detalles").value.trim();
+
+      if (!titulo || !fecha) return;
+
+      ondas.push({
+        id: Date.now(),
+        categoria,
+        color,
+        titulo,
+        fecha,
+        hora,
+        duracionMin,
+        alertaMin,
+        detalles,
+        completada: false,
+        sincronizada: false
+      });
+
+      guardarLocal();
+      e.target.reset();
+      document.getElementById("onda-color").value = "#2dd4bf";
+      document.getElementById("onda-hora").value = "10:00";
+      document.getElementById("onda-duracion").value = "60";
+      document.getElementById("onda-alerta-min").value = "60";
+      cambiarEstadoCuantico("onda");
+      cambiarVista("cronograma");
+    }
+
+    function abrirModalSerieOnda() {
+      const hoy = new Date();
+      const isoHoy = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+      const finDefault = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 14);
+      const isoFin = `${finDefault.getFullYear()}-${String(finDefault.getMonth() + 1).padStart(2, '0')}-${String(finDefault.getDate()).padStart(2, '0')}`;
+
+      document.getElementById("serie-onda-inicio").value = isoHoy;
+      document.getElementById("serie-onda-fin").value = isoFin;
+      document.getElementById("modal-serie-onda").style.display = "flex";
+    }
+
+    function cerrarModalSerieOnda() {
+      document.getElementById("modal-serie-onda").style.display = "none";
+    }
+
+    function generarSerieSemanalOnda() {
+      const categoria = document.getElementById("serie-onda-categoria").value.trim() || "Estudio";
+      const color = document.getElementById("serie-onda-color").value || "#2dd4bf";
+      const titulo = document.getElementById("serie-onda-titulo").value.trim();
+      const inicioStr = document.getElementById("serie-onda-inicio").value;
+      const finStr = document.getElementById("serie-onda-fin").value;
+      const hora = normalizarHoraSegura(document.getElementById("serie-onda-hora").value);
+      const duracionMin = Math.max(10, Number(document.getElementById("serie-onda-duracion").value) || 60);
+      const alertaMin = Number(document.getElementById("serie-onda-alerta").value) || 60;
+      const detalles = document.getElementById("serie-onda-detalles").value.trim();
+
+      if (!titulo || !inicioStr || !finStr) return alert("Completa título, fecha inicial y fecha final.");
+      const fIni = parsearFechaLocal(inicioStr, "00:00:00");
+      const fFin = parsearFechaLocal(finStr, "00:00:00");
+      if (!fIni || !fFin || fFin.getTime() < fIni.getTime()) return alert("Rango de fechas inválido.");
+
+      const diasSeleccionados = new Set(
+        Array.from(document.querySelectorAll(".serie-dia-chk:checked")).map(el => Number(el.value))
+      );
+      if (!diasSeleccionados.size) return alert("Selecciona al menos un día.");
+
+      let creadas = 0;
+      const cursor = new Date(fIni.getFullYear(), fIni.getMonth(), fIni.getDate());
+      let limiteSeguridad = 0;
+
+      while (cursor.getTime() <= fFin.getTime() && limiteSeguridad < 366) {
+        if (diasSeleccionados.has(cursor.getDay())) {
+          const fechaIso = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+          ondas.push({
+            id: Date.now() + creadas,
+            categoria,
+            color,
+            titulo,
+            fecha: fechaIso,
+            hora,
+            duracionMin,
+            alertaMin,
+            detalles,
+            completada: false,
+            sincronizada: false
+          });
+          creadas++;
+        }
+        cursor.setDate(cursor.getDate() + 1);
+        limiteSeguridad++;
+      }
+
+      guardarLocal();
+      cerrarModalSerieOnda();
+      render();
+      alert(`${creadas} SESIONES GENERADAS EN ONDA.`);
+    }
+
+    function alternarOnda(id) {
+      ondas = ondas.map(o => o.id === id ? { ...o, completada: !o.completada } : o);
+      guardarLocal();
+      render();
+    }
+
+    function eliminarOnda(id, btnEl) {
+      const card = btnEl ? btnEl.closest(".card") : null;
+      if (card) {
+        card.classList.add("borrando");
+        setTimeout(() => { ondas = ondas.filter(o => o.id !== id); guardarLocal(); render(); }, 180);
+      } else {
+        ondas = ondas.filter(o => o.id !== id);
+        guardarLocal();
+        render();
+      }
+    }
+
+    function abrirEditorOnda(idPreseleccionado = null) {
+      if (!ondas.length) return alert("No hay sesiones en ONDA.");
+      ocultarPopoverTimeline();
+      const select = document.getElementById("edit-onda-select");
+      select.innerHTML = ondas.map(o => `<option value="${o.id}">[${o.categoria.toUpperCase()}] ${o.titulo} (${o.fecha})</option>`).join("");
+      if (idPreseleccionado) select.value = String(idPreseleccionado);
+      cargarDatosEnFormularioOnda(select.value);
+      document.getElementById("modal-editor-onda").style.display = "flex";
+    }
+
+    function cerrarEditorOnda() {
+      document.getElementById("modal-editor-onda").style.display = "none";
+    }
+
+    function cargarDatosEnFormularioOnda(idStr) {
+      const o = ondas.find(x => x.id === Number(idStr));
+      if (!o) return;
+      document.getElementById("edit-onda-categoria").value = o.categoria;
+      document.getElementById("edit-onda-color").value = o.color || "#2dd4bf";
+      document.getElementById("edit-onda-titulo").value = o.titulo;
+      document.getElementById("edit-onda-fecha").value = o.fecha;
+      document.getElementById("edit-onda-hora").value = (o.hora || "10:00").substring(0, 5);
+      document.getElementById("edit-onda-duracion").value = o.duracionMin || 60;
+      document.getElementById("edit-onda-alerta").value = String(o.alertaMin || 60);
+      document.getElementById("edit-onda-detalles").value = o.detalles || "";
+    }
+
+    function guardarEdicionOnda() {
+      const id = Number(document.getElementById("edit-onda-select").value);
+      const o = ondas.find(x => x.id === id);
+      if (!o) return;
+      o.categoria = document.getElementById("edit-onda-categoria").value.trim() || o.categoria;
+      o.color = document.getElementById("edit-onda-color").value || "#2dd4bf";
+      o.titulo = document.getElementById("edit-onda-titulo").value.trim() || o.titulo;
+      o.fecha = document.getElementById("edit-onda-fecha").value || o.fecha;
+      o.hora = normalizarHoraSegura(document.getElementById("edit-onda-hora").value);
+      o.duracionMin = Math.max(10, Number(document.getElementById("edit-onda-duracion").value) || 60);
+      o.alertaMin = Number(document.getElementById("edit-onda-alerta").value) || 60;
+      o.detalles = document.getElementById("edit-onda-detalles").value.trim();
+      o.sincronizada = false;
+
+      guardarLocal();
+      cerrarEditorOnda();
+      render();
+    }
+
+    async function insertarOndaGoogle(o) {
+      if (!o.fecha) return false;
+      if (!accessToken) { iniciarSesionGoogle(); return false; }
+      const horaEvento = normalizarHoraSegura(o.hora);
+      const fechaInicio = parsearFechaLocal(o.fecha, horaEvento);
+      if (!fechaInicio) return false;
+      const durMs = (Number(o.duracionMin) || 60) * 60000;
+      const fechaFin = new Date(fechaInicio.getTime() + durMs);
+      const minutosAlerta = Number(o.alertaMin) || 60;
+
+      const evento = {
+        summary: `[ONDA · ${o.categoria}] ${o.titulo}`,
+        description: `Sesión Amadeus System.\nInicio: ${horaEvento}\nDuración: ${o.duracionMin || 60} min\nNotas: ${o.detalles || 'Sin notas'}`,
+        start: { dateTime: fechaInicio.toISOString() },
+        end: { dateTime: fechaFin.toISOString() },
+        reminders: {
+          useDefault: false,
+          overrides: [{ method: 'popup', minutes: minutosAlerta }]
+        }
+      };
+
+      try {
+        const res = await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${accessToken}`, "Content-Type": "application/json" },
+          body: JSON.stringify(evento)
+        });
+        if (res.ok) { o.sincronizada = true; guardarLocal(); render(); return true; }
+        if (res.status === 401) { accessToken = null; localStorage.removeItem("gcal_access_token"); iniciarSesionGoogle(); }
+      } catch (err) {}
+      return false;
+    }
+
+    async function agendarOndaDirecta(id) {
+      const o = ondas.find(x => x.id === id);
+      if (!o) return;
+      if (await insertarOndaGoogle(o)) alert(`AGENDADO (${o.alertaMin || 60} MIN ANTES): "${o.titulo}".`);
+    }
+
+    async function sincronizarTodasLasOndas() {
+      const pendientes = ondas.filter(o => !o.sincronizada && o.fecha);
+      if (!pendientes.length) return alert("TODAS LAS SESIONES DE ONDA YA ESTÁN SINCRONIZADAS.");
+      if (!accessToken) { alert("INICIA SESIÓN CON GOOGLE EN CONFIG."); cambiarVista("config"); return; }
+      let subidas = 0;
+      for (const o of pendientes) { if (await insertarOndaGoogle(o)) subidas++; }
+      alert(`SINCRONIZACIÓN FINALIZADA: ${subidas} SESIONES AGENDADAS.`);
+    }
+
+    function resetearSincronizacionOndas() {
+      ondas = ondas.map(o => ({ ...o, sincronizada: false }));
+      guardarLocal();
+      render();
+      alert("ESTADO CALENDAR DE ONDA REINICIADO.");
+    }
+
+    /* =====================================================================
+       GÚGOL // MÉTRICA HÍBRIDA
        ===================================================================== */
     const DIAS_SEMANA_CORTOS = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
 
@@ -2354,12 +3183,10 @@
       return new Date(fechaObj.getFullYear(), fechaObj.getMonth(), fechaObj.getDate() - diaSemLunes0);
     }
 
-    // Devuelve el lunes de la última semana hábil (Lun-Vie) contenida o cerrando el mes dado
     function obtenerLunesSemanaCierreHabil(anio, mesIdx0) {
       const ultimoDia = obtenerDiasEnMes(anio, mesIdx0);
       const fechaFinMes = new Date(anio, mesIdx0, ultimoDia);
-      const dow = fechaFinMes.getDay(); // 0=Dom, 1=Lun, ..., 5=Vie, 6=Sab
-      // Si el mes cierra en Lun-Jue, la última semana hábil completa pertenece al viernes previo; si cierra en Vie/Sab/Dom, esa misma semana contiene al viernes
+      const dow = fechaFinMes.getDay();
       if (dow >= 1 && dow <= 4) {
         const lunesActual = obtenerLunesDeFecha(fechaFinMes);
         return new Date(lunesActual.getFullYear(), lunesActual.getMonth(), lunesActual.getDate() - 7);
@@ -2398,7 +3225,6 @@
       const anioObjetivo = new Date().getFullYear();
       const MS_SEMANA = 7 * 24 * 60 * 60 * 1000;
 
-      // Agrupar primero por lote + semana calendario real de origen para no fragmentar bloques
       const bloquesOrigen = {};
       itemsCategoria.forEach(reg => {
         const fObj = parsearFechaLocal(reg.fecha, "00:00:00");
@@ -2423,8 +3249,6 @@
         const ancla = mapaAnclaLotes[bloque.loteKey] || { anio: centroideObj.getFullYear(), mes: centroideObj.getMonth() };
 
         if (soloHabiles) {
-          // 1) EXÁMENES: Invariante de Semana Relativa al Cierre Hábil (w_rel)
-          // Nunca colapsa semanas distintas ni fuerza fechas entre meses desiguales
           const lunCierreOrig = obtenerLunesSemanaCierreHabil(ancla.anio, ancla.mes);
           const lunCierreDest = obtenerLunesSemanaCierreHabil(anioObjetivo, mesDestinoIdx0);
 
@@ -2461,7 +3285,6 @@
             });
           });
         } else {
-          // 2) PROYECTO AULA / INTEGRADORAS / BANCO: Proporción Continua (\alpha) + Envolvente Semanal Lun-Dom
           const diffMesesRespectoAncla = (centroideObj.getFullYear() * 12 + centroideObj.getMonth()) - (ancla.anio * 12 + ancla.mes);
           const offsetFinal = diffMesesRespectoAncla >= 1 ? 1 : 0;
 
@@ -2565,7 +3388,6 @@
         };
       }
 
-      // Filtrar casos aislados: solo conservar materias vigentes en el semestre actual
       const aisladosVigentes = aisladosFueraS1.filter(a => esMateriaVigente(a.materia));
 
       return {
@@ -2781,7 +3603,7 @@
               <div class="gugol-batch-chip">
                 <span style="color:#d8b4fe;">SEMESTRE ${l.semestre} · PARCIAL ${l.parcial}</span>
                 <span style="color:#94a3b8;">(${l.count})</span>
-                <button type="button" class="btn-ui btn-ui-danger" style="padding:2px 6px; font-size:0.68rem;" onclick="eliminarLoteGugol(${l.semestre}, ${l.parcial})" title="Eliminar lote">X</button>
+                <button type="button" class="btn-ui btn-ui-danger" style="padding:2px 6px; font-size:0.68rem;" onclick="eliminarLoteGugol(${l.semestre}, ${l.parcial})">X</button>
               </div>
             `).join("")}
           </div>`
@@ -2811,6 +3633,7 @@
           semestre: semArchivar,
           parcial: parArchivar,
           tareas,
+          ondas,
           calificacionesSemestre,
           pesosParciales
         };
@@ -2847,7 +3670,7 @@
       cerrarModalDepuracion();
       renderPanelConfigurarMaterias();
       cambiarVista("datos");
-      alert(`SEMESTRE ${semArchivar} DEPURADO.\nConfigura ahora las asignaturas del Semestre ${semestreActualSistema} en REGISTRO.`);
+      alert(`SEMESTRE ${semArchivar} DEPURADO.`);
     }
 
     function agregarNuevaMateriaSemestre() {
@@ -2888,7 +3711,7 @@
     }
 
     function confirmarMateriasDelSemestre() {
-      if (!MATERIAS_OFICIALES.length) return alert("Agrega al menos una asignatura antes de confirmar.");
+      if (!MATERIAS_OFICIALES.length) return alert("Agrega al menos una asignatura.");
       modoConfigurarMateriasActivo = false;
       guardarLocal();
       actualizarSelectsMaterias();
@@ -2912,9 +3735,9 @@
           </div>
           <div class="row">
             <label>NOMBRE DE LA ASIGNATURA:
-              <input type="text" id="nueva-materia-nombre" placeholder="Ej. Física I / Programación Estructurada">
+              <input type="text" id="nueva-materia-nombre">
             </label>
-            <label style="max-width:120px;">COLOR NEÓN:
+            <label style="max-width:120px;">COLOR:
               <input type="color" id="nueva-materia-color" value="#38bdf8" style="height:42px; padding:4px; cursor:pointer;">
             </label>
           </div>
@@ -2929,7 +3752,7 @@
               </div>
             `).join("")}
           </div>
-          <button type="button" class="btn-ui btn-ui-primary" style="width:100%;" onclick="confirmarMateriasDelSemestre()">CONFIRMAR MATERIAS DEL SEMESTRE</button>
+          <button type="button" class="btn-ui btn-ui-primary" style="width:100%;" onclick="confirmarMateriasDelSemestre()">CONFIRMAR MATERIAS</button>
         </div>
       `;
     }
@@ -2943,8 +3766,13 @@
     }
 
     function alternarModoCronograma() {
-      modoCronograma = (modoCronograma === 'timeline') ? 'scroll' : 'timeline';
-      localStorage.setItem("modo_crono_amadeus", modoCronograma);
+      if (estadoCuanticoCrono === "onda") {
+        modoCronoOnda = (modoCronoOnda === "timeline") ? "scroll" : "timeline";
+        localStorage.setItem("modo_crono_onda_amadeus", modoCronoOnda);
+      } else {
+        modoCronoParticula = (modoCronoParticula === "timeline") ? "scroll" : "timeline";
+        localStorage.setItem("modo_crono_particula_amadeus", modoCronoParticula);
+      }
       ocultarPopoverTimeline();
       actualizarBotonModo();
       render();
@@ -2953,7 +3781,8 @@
     function actualizarBotonModo() {
       const btn = document.getElementById("btn-modo-crono");
       if (btn) {
-        btn.innerText = (modoCronograma === 'timeline') ? 'VISTA: LÍNEA DEL TIEMPO' : 'VISTA: SCROLL';
+        const modoActual = obtenerModoVistaActual();
+        btn.innerText = (modoActual === 'timeline') ? 'VISTA: LÍNEA DEL TIEMPO' : 'VISTA: SCROLL';
       }
     }
 
@@ -3070,11 +3899,11 @@
       tareas = tareas.map(t => ({ ...t, sincronizada: false }));
       guardarLocal();
       render();
-      alert("TODAS LAS TAREAS SE HAN MARCADO COMO NO AGENDADAS.");
+      alert("ESTADO CALENDAR DE PARTÍCULA REINICIADO.");
     }
 
     function abrirEditorManualDirecto(idPreseleccionado = null) {
-      if (!tareas.length) return alert("Aún no tienes actividades registradas para editar.");
+      if (!tareas.length) return alert("No hay actividades en PARTÍCULA.");
       ocultarPopoverTimeline();
       const modal = document.getElementById("modal-editor-tarea");
       const selectTarea = document.getElementById("edit-select-tarea");
@@ -3206,7 +4035,7 @@
           el.className = res.zero ? "countdown-timer zero" : (res.urgente ? "countdown-timer urgente" : "countdown-timer");
         }
       });
-      if (modoCronograma === 'timeline' && document.getElementById("vista-cronograma")?.classList.contains("active")) {
+      if (obtenerModoVistaActual() === 'timeline' && document.getElementById("vista-cronograma")?.classList.contains("active")) {
         actualizarRelojTimeline();
       }
     }, 30000);
@@ -3223,9 +4052,9 @@
     }
 
     /* =====================================================================
-       LÍNEA DEL TIEMPO: DÍAS SEPARADOS + ESCALA HASTA 24 HRS + LEMA EN LATÍN
+       LÍNEA DEL TIEMPO UNIVERSAL (SOPORTA PARTÍCULA Y ONDA EN PARALELO)
        ===================================================================== */
-    function construirLineaDelTiempo(items) {
+    function construirLineaDelTiempo(items, esOnda = false) {
       const MS_POR_DIA = 1000 * 60 * 60 * 24;
       const ahora = new Date();
       const inicioHoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()).getTime();
@@ -3245,7 +4074,10 @@
       });
 
       if (!timestampsValidos.length) {
-        return `<div class="timeline-shell"><p style="color:#94a3b8; text-align:center; padding:24px;">NO HAY ENTREGAS CON FECHA EN ESTE FILTRO</p></div>`;
+        const msgVacio = esOnda
+          ? "NO HAY SESIONES EN ONDA"
+          : "NO HAY ENTREGAS CON FECHA";
+        return `<div class="timeline-shell"><p style="color:#94a3b8; text-align:center; padding:24px;">${msgVacio}</p></div>`;
       }
 
       const minTs = Math.min(inicioHoy, ...timestampsValidos);
@@ -3352,7 +4184,7 @@
         listaDia.sort((a, b) => a.ts - b.ts);
 
         listaDia.forEach((entry, idxEnDia) => {
-          const t = entry.tarea;
+          const item = entry.tarea;
           const tsTarea = entry.ts;
           const fracEnDia = Math.min(Math.max((tsTarea - tsDia) / MS_POR_DIA, 0.08), 0.92);
           let xNodo = diaInicioX[d] + fracEnDia * diaAncho[d];
@@ -3367,34 +4199,38 @@
           }
 
           const yaPaso = tsTarea < ahoraExactoMs;
-          const colorMat = getColorMateria(t.materia);
-          const colorBolita = t.tipo === 'extra' ? '#c084fc' : colorMat;
+          const colorBolita = esOnda
+            ? (item.color || "#2dd4bf")
+            : (item.tipo === 'extra' ? '#c084fc' : getColorMateria(item.materia));
 
           let claseBolita = "tl-ball";
-          if (t.completada) claseBolita += " done-ball";
+          if (item.completada) claseBolita += " done-ball";
           else if (yaPaso) claseBolita += " past-ball";
 
-          const activeClass = (tareaActivaPopoverId === t.id) ? "active-node" : "";
+          const activeClass = (tareaActivaPopoverId === item.id) ? "active-node" : "";
+          const ariaTxt = esOnda ? `${item.categoria}: ${item.titulo}` : `${item.materia}: ${item.actividad}`;
 
           nodosHtml.push(`
             <div class="tl-node-wrapper ${activeClass}" style="left:${xNodo}px;"
-                 onmouseenter="mostrarPopoverTarea(${t.id}, true)"
+                 onmouseenter="mostrarPopoverContextual(${item.id}, true)"
                  onmouseleave="programarOcultarPopover()">
               <button type="button" class="${claseBolita}"
                       style="background:${colorBolita};"
-                      onclick="mostrarPopoverTarea(${t.id}, false)"
-                      aria-label="${t.materia}: ${t.actividad}">
+                      onclick="mostrarPopoverContextual(${item.id}, false)"
+                      aria-label="${ariaTxt}">
               </button>
             </div>
           `);
         });
       }
 
+      const lemaTexto = esOnda ? "Nulla dies sine linea" : "Tanquam ex ungue leonem";
+
       return `
         <div class="timeline-shell">
           <div class="timeline-topbar">
             <span class="timeline-clock-pill" id="tl-clock-display">${obtenerMomentoDelDiaTexto(ahora)}</span>
-            <span class="timeline-latin-motto">Tanquam ex ungue leonem</span>
+            <span class="timeline-latin-motto">${lemaTexto}</span>
             <div class="timeline-zoom-controls">
               <button type="button" class="btn-ui" style="padding:3px 9px;" onclick="ajustarZoomTimeline(-0.55)">−</button>
               <button type="button" class="timeline-zoom-label" style="background:none; border:none;" onclick="resetearZoomTimeline()">${Math.round(timelineZoom * 100)}%</button>
@@ -3413,6 +4249,60 @@
           </div>
         </div>
       `;
+    }
+
+    function mostrarPopoverContextual(id, esHover) {
+      if (estadoCuanticoCrono === "onda") mostrarPopoverOnda(id, esHover);
+      else mostrarPopoverTarea(id, esHover);
+    }
+
+    function mostrarPopoverOnda(id, esHover) {
+      if (hidePopoverTimeout) {
+        clearTimeout(hidePopoverTimeout);
+        hidePopoverTimeout = null;
+      }
+      const o = ondas.find(x => x.id === id);
+      const pop = document.getElementById("tl-popover");
+      if (!o || !pop) return;
+
+      tareaActivaPopoverId = id;
+      document.querySelectorAll(".tl-node-wrapper").forEach(el => el.classList.remove("active-node"));
+
+      const colorOnda = o.color || "#2dd4bf";
+      const fechaObj = parsearFechaLocal(o.fecha, "00:00:00");
+      const fechaCorta = fechaObj ? formatearDiaMesCorto(fechaObj) : "--";
+      const doom = calcularCuentaRegresiva(o.fecha, o.hora);
+
+      pop.style.borderColor = colorOnda;
+      pop.innerHTML = `
+        <div class="tl-pop-header">
+          <div class="tl-pop-title">
+            <span class="materia-tag" style="color:${colorOnda};">${o.categoria.toUpperCase()}:</span>
+            <span>${o.titulo}</span>
+          </div>
+          <button type="button" class="btn-ui btn-ui-danger" style="padding:3px 8px; font-size:0.72rem;" onclick="ocultarPopoverTimeline()">X</button>
+        </div>
+        <div class="tl-pop-meta">
+          <span style="color:${colorOnda};">${fechaCorta}</span>
+          <span>·</span>
+          <span>${o.hora || '10:00:00'} HRS (${o.duracionMin || 60} MIN)</span>
+          <span>·</span>
+          <span>${doom.texto}</span>
+        </div>
+        <div style="font-size:0.84rem; font-weight:700; color:#e2e8f0; margin-bottom:8px;">
+          ALERTA CALENDAR: <span style="color:${colorOnda};">${o.alertaMin || 60} MINUTOS ANTES</span>
+        </div>
+        <div class="tl-pop-notes">${o.detalles ? o.detalles : '<em>Sin notas registradas.</em>'}</div>
+        <div class="tl-pop-actions" onmouseenter="cancelarCierrePopover()" onmouseleave="programarOcultarPopover()">
+          <button type="button" class="btn-ui" onclick="agendarOndaDirecta(${o.id})">CALENDAR</button>
+          <button type="button" class="btn-ui btn-ui-wave" onclick="abrirEditorOnda(${o.id})">EDITAR</button>
+          <button type="button" class="btn-ui" onclick="alternarOnda(${o.id}); ocultarPopoverTimeline();">${o.completada ? 'REACTIVAR' : 'COMPLETAR'}</button>
+        </div>
+      `;
+
+      pop.onmouseenter = cancelarCierrePopover;
+      pop.onmouseleave = esHover ? programarOcultarPopover : null;
+      pop.classList.add("visible");
     }
 
     function mostrarPopoverTarea(id, esHover) {
@@ -3438,6 +4328,7 @@
         ponderacionTexto = t.tipo === 'extra' ? `+${porc} EXTRA` : `${porc} (${t.puntos}/${t.base || 100} PTS)`;
       }
 
+      pop.style.borderColor = "var(--accent)";
       pop.innerHTML = `
         <div class="tl-pop-header">
           <div class="tl-pop-title">
@@ -3582,7 +4473,7 @@
             accessToken = resp.access_token;
             localStorage.setItem("gcal_access_token", accessToken);
             document.getElementById("auth-status").innerText = "ESTADO: AUTENTICACIÓN ACTIVA CON CALENDAR";
-            alert("CONEXIÓN DIRECTA ESTABLECIDA CON GOOGLE CALENDAR.");
+            alert("CONEXIÓN ESTABLECIDA CON GOOGLE CALENDAR.");
           } else if (resp && resp.error) {
             document.getElementById("auth-status").innerText = "ERROR: " + resp.error;
           }
@@ -3601,6 +4492,7 @@
     window.addEventListener("load", () => {
       actualizarSelectsMaterias();
       renderPanelConfigurarMaterias();
+      aplicarEsteticaDualidad();
 
       const mesHoy = new Date().getMonth();
       const selMes = document.getElementById("gugol-select-mes");
@@ -3618,7 +4510,6 @@
         const fbArea = document.getElementById("input-firebase-config");
         if (fbArea) fbArea.value = savedFb;
       }
-      actualizarBotonModo();
       render();
       inicializarFirebase();
     });
@@ -3663,7 +4554,7 @@
     async function sincronizarTodasLasTareas() {
       const pendientes = tareas.filter(t => !t.sincronizada && !t.sinFecha && t.fecha);
       if (!pendientes.length) return alert("TODAS LAS ENTREGAS CON FECHA YA ESTÁN SINCRONIZADAS.");
-      if (!accessToken) { alert("INICIA SESIÓN CON GOOGLE EN CONFIGURACIÓN."); cambiarVista("config"); return; }
+      if (!accessToken) { alert("INICIA SESIÓN CON GOOGLE EN CONFIG."); cambiarVista("config"); return; }
       let subidas = 0;
       for (const t of pendientes) { if (await insertarEventoGoogle(t)) subidas++; }
       alert(`SINCRONIZACIÓN FINALIZADA: ${subidas} NUEVAS ENTREGAS AGENDADAS.`);
@@ -3674,6 +4565,7 @@
         semestre: semestreActualSistema,
         parcial: parcialActualSistema,
         tareas,
+        ondas,
         calificacionesSemestre,
         pesosParciales
       };
@@ -3695,6 +4587,7 @@
           const imp = JSON.parse(evt.target.result);
           if (imp.tareas && imp.calificacionesSemestre) {
             tareas = imp.tareas.map(normalizarObjetoTarea);
+            if (Array.isArray(imp.ondas)) ondas = imp.ondas;
             calificacionesSemestre = imp.calificacionesSemestre;
             if (imp.pesosParciales) pesosParciales = imp.pesosParciales;
           } else if (Array.isArray(imp)) {
@@ -3703,7 +4596,7 @@
           guardarLocal();
           render();
           alert("BASE DE DATOS RESTAURADA.");
-          cambiarVista("evaluacion");
+          cambiarVista("cronograma");
         } catch (err) { alert("ARCHIVO CORRUPTO."); }
       };
       reader.readAsText(file);
@@ -3719,6 +4612,7 @@
       const nombres = ['cronograma', 'materias', 'evaluacion', 'gugol', 'datos', 'config'];
       const idx = nombres.indexOf(vista);
       if (idx !== -1 && botones[idx]) botones[idx].classList.add("active");
+      if (vista === "datos") cambiarFormularioRegistro(estadoCuanticoCrono);
       if (vista === "gugol") renderGugol();
       else render();
     }
@@ -3777,6 +4671,7 @@
       document.getElementById("input-hora").value = "00:00";
       alternarCamposPonderacion('porcentual');
       alternarCamposFecha(false);
+      cambiarEstadoCuantico("particula");
       cambiarVista(sinFecha ? "materias" : "cronograma");
     }
 
@@ -3865,13 +4760,13 @@
               ${t.urlClassroom ? `<button type="button" class="btn-ui" style="border-color:var(--accent); color:var(--accent);" onclick="abrirClassroom('${t.urlClassroom}')">CLASSROOM ↗</button>` : ''}
               <button type="button" class="btn-ui" onclick="toggleDesgloseDetalles(${t.id})">DETALLES ▾</button>
               <button type="button" class="btn-ui" onclick="agendarTareaDirecta(${t.id})">CALENDAR</button>
-              <input type="checkbox" class="toggle-crt" ${t.completada ? 'checked' : ''} onclick="alternarTarea(${t.id})" title="Marcar completada / pendiente">
+              <input type="checkbox" class="toggle-crt" ${t.completada ? 'checked' : ''} onclick="alternarTarea(${t.id})">
               <button type="button" class="btn-ui btn-ui-danger" onclick="eliminarTarea(${t.id}, this)">X</button>
             </div>
           </div>
           <div id="drawer-detalles-${t.id}" class="card-details-drawer" style="display:none;">
             <div class="details-top-bar">
-              <span class="details-title-tag">NOTAS DE LA ACTIVIDAD:</span>
+              <span class="details-title-tag">NOTAS:</span>
               <button type="button" class="btn-ui btn-ui-primary" style="font-size:0.75rem; padding:4px 10px;" onclick="abrirEditorManualDirecto(${t.id})">EDITAR</button>
             </div>
             <div class="details-text-content">${t.detalles ? t.detalles : '<em>Sin notas registradas.</em>'}</div>
@@ -3880,48 +4775,133 @@
       `;
     }
 
+    function renderizarTarjetaScrollOnda(o) {
+      const doom = calcularCuentaRegresiva(o.fecha, o.hora);
+      const doomClase = doom.zero ? 'countdown-timer zero' : (doom.urgente ? 'countdown-timer urgente' : 'countdown-timer');
+      const syncClase = o.sincronizada ? 'sync-ok' : 'sync-pending';
+      const colorOnda = o.color || "#2dd4bf";
+
+      return `
+        <div class="card ${syncClase} ${o.completada ? 'completada' : ''}" style="border-left: 4px solid ${colorOnda};">
+          <div class="card-top">
+            <span class="materia-tag" style="color:${colorOnda};">${o.categoria.toUpperCase()}:</span>
+            <span>${o.titulo}</span>
+          </div>
+          <div class="card-timing">
+            <span class="fecha-destacada" style="color:${colorOnda};">${formatearFechaLarga(o.fecha)}</span>
+            <span class="${doomClase}" data-fecha="${o.fecha}" data-hora="${o.hora || '10:00:00'}">${doom.texto}</span>
+            <span class="badge" style="border:1px solid ${colorOnda}; color:${colorOnda};">ALERTA ${o.alertaMin || 60} MIN</span>
+          </div>
+          <div class="card-bottom">
+            <div class="card-meta">
+              <span>INICIO: ${o.hora || '10:00:00'} HRS (${o.duracionMin || 60} MIN)</span>
+              ${o.sincronizada ? '<span class="badge badge-sync-ok">AGENDADO</span>' : '<span class="badge badge-sync-pending">PENDIENTE POR AGENDAR</span>'}
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn-ui" onclick="toggleDesgloseDetalles('onda-${o.id}')">DETALLES ▾</button>
+              <button type="button" class="btn-ui btn-ui-wave" onclick="agendarOndaDirecta(${o.id})">CALENDAR</button>
+              <input type="checkbox" class="toggle-crt" ${o.completada ? 'checked' : ''} onclick="alternarOnda(${o.id})">
+              <button type="button" class="btn-ui btn-ui-danger" onclick="eliminarOnda(${o.id}, this)">X</button>
+            </div>
+          </div>
+          <div id="drawer-detalles-onda-${o.id}" class="card-details-drawer" style="display:none; border-left-color:${colorOnda};">
+            <div class="details-top-bar">
+              <span class="details-title-tag" style="color:${colorOnda};">NOTAS:</span>
+              <button type="button" class="btn-ui btn-ui-wave" style="font-size:0.75rem; padding:4px 10px;" onclick="abrirEditorOnda(${o.id})">EDITAR</button>
+            </div>
+            <div class="details-text-content">${o.detalles ? o.detalles : '<em>Sin notas registradas.</em>'}</div>
+          </div>
+        </div>
+      `;
+    }
+
     function render() {
       const semanaActualKey = obtenerKeySemanaActual();
       const cronogramaEl = document.getElementById("lista-cronograma");
+      const esOnda = (estadoCuanticoCrono === "onda");
+      const modoVistaActual = obtenerModoVistaActual();
 
-      let ordenadas = tareas
-        .filter(t => !t.sinFecha && Boolean(parsearFechaLocal(t.fecha, t.hora)))
-        .sort((a, b) => parsearFechaLocal(a.fecha, a.hora).getTime() - parsearFechaLocal(b.fecha, b.hora).getTime());
+      if (esOnda) {
+        let ondasOrdenadas = ondas
+          .filter(o => Boolean(parsearFechaLocal(o.fecha, o.hora)))
+          .sort((a, b) => parsearFechaLocal(a.fecha, a.hora).getTime() - parsearFechaLocal(b.fecha, b.hora).getTime());
 
-      if (filtroActual === 'activas') ordenadas = ordenadas.filter(t => !t.completada);
-      else if (filtroActual === 'completadas') ordenadas = ordenadas.filter(t => t.completada);
+        if (filtroActual === 'activas') ondasOrdenadas = ondasOrdenadas.filter(o => !o.completada);
+        else if (filtroActual === 'completadas') ondasOrdenadas = ondasOrdenadas.filter(o => o.completada);
 
-      if (modoCronograma === 'timeline') {
-        cronogramaEl.innerHTML = construirLineaDelTiempo(ordenadas);
-        vincularEventosTimeline();
-      } else {
-        if (ordenadas.length) {
-          const gruposSemanales = [];
-          const mapaSemanas = {};
-          ordenadas.forEach(t => {
-            const infoSem = obtenerInfoSemanaMes(t.fecha);
-            if (!mapaSemanas[infoSem.key]) {
-              const grupo = { ...infoSem, tareas: [] };
-              mapaSemanas[infoSem.key] = grupo;
-              gruposSemanales.push(grupo);
-            }
-            mapaSemanas[infoSem.key].tareas.push(t);
-          });
-
-          cronogramaEl.innerHTML = gruposSemanales.map(grupo => {
-            const esActual = (grupo.key === semanaActualKey);
-            return `
-              <div class="semana-bloque ${esActual ? 'semana-actual' : ''}">
-                <div class="semana-header">
-                  <span class="semana-titulo">${grupo.titulo}</span>
-                  ${esActual ? '<span class="badge-semana-actual">SEMANA EN CURSO</span>' : ''}
-                </div>
-                <div class="tasks-stack">${grupo.tareas.map(t => renderizarTarjetaScroll(t)).join("")}</div>
-              </div>
-            `;
-          }).join("");
+        if (modoVistaActual === 'timeline') {
+          cronogramaEl.innerHTML = construirLineaDelTiempo(ondasOrdenadas, true);
+          vincularEventosTimeline();
         } else {
-          cronogramaEl.innerHTML = "<p style='color:#ffffff; text-align:center; padding:24px;'>NO HAY ENTREGAS CON FECHA REGISTRADAS</p>";
+          if (ondasOrdenadas.length) {
+            const gruposSemanales = [];
+            const mapaSemanas = {};
+            ondasOrdenadas.forEach(o => {
+              const infoSem = obtenerInfoSemanaMes(o.fecha);
+              if (!mapaSemanas[infoSem.key]) {
+                const grupo = { ...infoSem, items: [] };
+                mapaSemanas[infoSem.key] = grupo;
+                gruposSemanales.push(grupo);
+              }
+              mapaSemanas[infoSem.key].items.push(o);
+            });
+
+            cronogramaEl.innerHTML = gruposSemanales.map(grupo => {
+              const esActual = (grupo.key === semanaActualKey);
+              return `
+                <div class="semana-bloque ${esActual ? 'semana-actual' : ''}">
+                  <div class="semana-header">
+                    <span class="semana-titulo">${grupo.titulo}</span>
+                    ${esActual ? '<span class="badge-semana-actual">SEMANA EN CURSO</span>' : ''}
+                  </div>
+                  <div class="tasks-stack">${grupo.items.map(o => renderizarTarjetaScrollOnda(o)).join("")}</div>
+                </div>
+              `;
+            }).join("");
+          } else {
+            cronogramaEl.innerHTML = "<p style='color:#ffffff; text-align:center; padding:24px;'>NO HAY SESIONES EN ONDA</p>";
+          }
+        }
+      } else {
+        let ordenadas = tareas
+          .filter(t => !t.sinFecha && Boolean(parsearFechaLocal(t.fecha, t.hora)))
+          .sort((a, b) => parsearFechaLocal(a.fecha, a.hora).getTime() - parsearFechaLocal(b.fecha, b.hora).getTime());
+
+        if (filtroActual === 'activas') ordenadas = ordenadas.filter(t => !t.completada);
+        else if (filtroActual === 'completadas') ordenadas = ordenadas.filter(t => t.completada);
+
+        if (modoVistaActual === 'timeline') {
+          cronogramaEl.innerHTML = construirLineaDelTiempo(ordenadas, false);
+          vincularEventosTimeline();
+        } else {
+          if (ordenadas.length) {
+            const gruposSemanales = [];
+            const mapaSemanas = {};
+            ordenadas.forEach(t => {
+              const infoSem = obtenerInfoSemanaMes(t.fecha);
+              if (!mapaSemanas[infoSem.key]) {
+                const grupo = { ...infoSem, tareas: [] };
+                mapaSemanas[infoSem.key] = grupo;
+                gruposSemanales.push(grupo);
+              }
+              mapaSemanas[infoSem.key].tareas.push(t);
+            });
+
+            cronogramaEl.innerHTML = gruposSemanales.map(grupo => {
+              const esActual = (grupo.key === semanaActualKey);
+              return `
+                <div class="semana-bloque ${esActual ? 'semana-actual' : ''}">
+                  <div class="semana-header">
+                    <span class="semana-titulo">${grupo.titulo}</span>
+                    ${esActual ? '<span class="badge-semana-actual">SEMANA EN CURSO</span>' : ''}
+                  </div>
+                  <div class="tasks-stack">${grupo.tareas.map(t => renderizarTarjetaScroll(t)).join("")}</div>
+                </div>
+              `;
+            }).join("");
+          } else {
+            cronogramaEl.innerHTML = "<p style='color:#ffffff; text-align:center; padding:24px;'>NO HAY ENTREGAS CON FECHA</p>";
+          }
         }
       }
 
@@ -4011,13 +4991,13 @@
                       <div class="card-actions">
                         ${t.urlClassroom ? `<button type="button" class="btn-ui" style="border-color:var(--accent); color:var(--accent);" onclick="abrirClassroom('${t.urlClassroom}')">CLASSROOM ↗</button>` : ''}
                         <button type="button" class="btn-ui" onclick="toggleDesgloseDetalles('mat-${t.id}')">DETALLES ▾</button>
-                        <input type="checkbox" class="toggle-crt" ${t.completada ? 'checked' : ''} onclick="alternarTarea(${t.id})" title="Marcar completada / pendiente">
+                        <input type="checkbox" class="toggle-crt" ${t.completada ? 'checked' : ''} onclick="alternarTarea(${t.id})">
                         <button type="button" class="btn-ui btn-ui-danger" onclick="eliminarTarea(${t.id}, this)">X</button>
                       </div>
                     </div>
                     <div id="drawer-detalles-mat-${t.id}" class="card-details-drawer" style="display:none;">
                       <div class="details-top-bar">
-                        <span class="details-title-tag">NOTAS DE LA ACTIVIDAD:</span>
+                        <span class="details-title-tag">NOTAS:</span>
                         <button type="button" class="btn-ui btn-ui-primary" style="font-size:0.75rem; padding:4px 10px;" onclick="abrirEditorManualDirecto(${t.id})">EDITAR</button>
                       </div>
                       <div class="details-text-content">${t.detalles ? t.detalles : '<em>Sin notas registradas.</em>'}</div>
