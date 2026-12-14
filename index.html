@@ -5,135 +5,244 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AMADEUS SYSTEM // V.3.8</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap');
+    :root {
+      --amadeus-orange: #ff6a00;
+      --amadeus-amber: #ffae00;
+      --amadeus-cyan: #00f0ff;
+      --amadeus-bg: #050507;
+      --amadeus-panel: rgba(14, 15, 20, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #09090b;
-      color: #f4f4f5;
+      margin: 0;
+      background-color: var(--amadeus-bg);
+      color: #e4e4e7;
+      font-family: 'Rajdhani', sans-serif;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 106, 0, 0.12) 0%, transparent 55%),
+        linear-gradient(rgba(255, 106, 0, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 106, 0, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
-    .mono {
-      font-family: 'JetBrains Mono', monospace;
+
+    .font-orbitron { font-family: 'Orbitron', sans-serif; }
+    .font-mono-tech { font-family: 'Share Tech Mono', monospace; }
+
+    /* Scanline sutil */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.12),
+        rgba(0, 0, 0, 0.12) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 40;
     }
-    ::-webkit-scrollbar {
-      width: 6px;
+
+    .hud-panel {
+      background: var(--amadeus-panel);
+      border: 1px solid rgba(255, 106, 0, 0.28);
+      box-shadow: 0 0 25px rgba(255, 106, 0, 0.06), inset 0 0 15px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
     }
-    ::-webkit-scrollbar-track {
-      background: #18181b;
+
+    .hud-corner {
+      position: relative;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #3f3f46;
-      border-radius: 3px;
+    .hud-corner::before, .hud-corner::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--amadeus-orange);
+      border-style: solid;
+      pointer-events: none;
     }
+    .hud-corner::before {
+      top: -1px;
+      left: -1px;
+      border-width: 2px 0 0 2px;
+    }
+    .hud-corner::after {
+      bottom: -1px;
+      right: -1px;
+      border-width: 0 2px 2px 0;
+    }
+
+    .nixie-glow {
+      text-shadow: 0 0 8px rgba(255, 106, 0, 0.85), 0 0 18px rgba(255, 174, 0, 0.45);
+    }
+
+    .prompt-input:focus {
+      outline: none;
+      box-shadow: 0 0 20px rgba(255, 106, 0, 0.25);
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #090a0d; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 106, 0, 0.45); }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center p-4 md:p-8 selection:bg-violet-500/30">
+<body class="p-4 md:p-8 flex flex-col items-center">
 
-  <!-- HEADER -->
-  <header class="w-full max-w-3xl mb-8 flex items-end justify-between border-b border-zinc-800 pb-4">
-    <div>
-      <h1 class="text-2xl md:text-3xl font-bold tracking-wider mono text-white">AMADEUS SYSTEM</h1>
-      <p class="text-xs mono text-zinc-400 tracking-widest mt-1">V.3.8 // NEURAL TASK SCHEDULER</p>
-    </div>
-    <div id="clockDisplay" class="text-xs mono text-zinc-400 text-right"></div>
-  </header>
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="w-full max-w-4xl flex flex-col gap-6 relative z-10">
 
-  <!-- ÚNICA ENTRADA: BARRA DE PROMPT -->
-  <main class="w-full max-w-3xl flex-1 flex flex-col gap-6">
-    <section class="relative">
-      <form id="promptForm" class="relative flex items-center bg-zinc-900/90 border border-zinc-700/80 focus-within:border-violet-500 rounded-xl shadow-2xl transition-all">
-        <span class="pl-4 text-violet-400 mono text-sm select-none">&gt;_</span>
+    <!-- ENCABEZADO AMADEUS SYSTEM -->
+    <header class="hud-panel hud-corner px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <!-- Núcleo Visual Amadeus -->
+        <div class="relative w-12 h-12 flex items-center justify-center">
+          <div class="absolute inset-0 rounded-full border-2 border-dashed border-orange-500/60 animate-spin" style="animation-duration: 14s;"></div>
+          <div class="absolute inset-1.5 rounded-full border border-amber-400/50"></div>
+          <div class="w-4 h-4 rounded-full bg-orange-500 shadow-[0_0_15px_#ff6a00]"></div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-orbitron text-xl md:text-2xl font-black tracking-widest text-white nixie-glow">
+              AMADEUS SYSTEM
+            </h1>
+            <span class="px-2 py-0.5 text-[10px] font-mono-tech bg-orange-500/20 border border-orange-500/50 text-orange-400">
+              ONLINE
+            </span>
+          </div>
+          <p class="font-mono-tech text-xs text-amber-400/90 tracking-[0.25em] mt-0.5">
+            V.3.8 // NEURAL DIRECTIVE INTERFACE
+          </p>
+        </div>
+      </div>
+
+      <!-- TELEMETRÍA / RELOJ DIVERGENCIA -->
+      <div class="text-left sm:text-right font-mono-tech border-t sm:border-t-0 border-zinc-800 pt-2 sm:pt-0 w-full sm:w-auto">
+        <div id="liveClock" class="text-lg text-orange-400 nixie-glow tracking-wider">00:00:00</div>
+        <div id="liveDate" class="text-xs text-zinc-400 uppercase tracking-widest">CARGANDO FECHA...</div>
+      </div>
+    </header>
+
+    <!-- ÚNICA ENTRADA: BARRA DE PROMPT (SIN BOTONES MANUALES NI SERIES) -->
+    <section class="hud-panel hud-corner p-4 md:p-5">
+      <div class="flex items-center justify-between mb-2 font-mono-tech text-[11px] text-zinc-400">
+        <span class="text-orange-400">[ENTRADA NEURONAL DIRECTA]</span>
+        <span>TODO SE DECIDE POR PROMPT // CLIC EN BLOQUE PARA AJUSTE MANUAL</span>
+      </div>
+
+      <form id="promptForm" class="relative flex items-center">
+        <span class="absolute left-4 font-mono-tech text-orange-500 text-base select-none">AMADEUS&gt;</span>
         <input
           id="promptInput"
           type="text"
           autocomplete="off"
           placeholder="Ej: Mañana repaso de Álgebra lineal de 4pm a 6pm urgente..."
-          class="w-full bg-transparent px-3 py-4 text-sm md:text-base text-white placeholder-zinc-500 focus:outline-none"
+          class="prompt-input w-full bg-black/70 border border-orange-500/40 focus:border-orange-400 text-white font-mono-tech text-sm md:text-base pl-24 pr-4 py-3.5 transition-all placeholder-zinc-600"
           required
         />
-        <button
-          type="submit"
-          id="submitBtn"
-          class="mr-2 px-4 py-2 bg-violet-600 hover:bg-violet-500 disabled:opacity-50 text-white text-xs mono font-semibold rounded-lg transition-colors cursor-pointer"
-        >
-          EJECUTAR
-        </button>
       </form>
-      <div id="statusBar" class="h-5 mt-2 px-1 flex items-center justify-between text-[11px] mono text-zinc-500">
-        <span id="systemStatus">SISTEMA LISTO // ESPERANDO DIRECTIVA</span>
-        <span>CLIC EN UN BLOQUE PARA MODIFICAR</span>
+
+      <div class="mt-2.5 flex items-center justify-between font-mono-tech text-xs">
+        <div class="flex items-center gap-2">
+          <span id="statusIndicator" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+          <span id="statusText" class="text-zinc-300">SISTEMA EN ESPERA // PRESIONA ENTER PARA PROCESAR</span>
+        </div>
+        <span class="text-zinc-500 hidden sm:inline">MOTOR SEMÁNTICO ACTIVO</span>
       </div>
     </section>
 
-    <!-- FILTRO DE FECHA ACTIVA -->
-    <section class="flex items-center justify-between bg-zinc-900/40 border border-zinc-800/80 px-4 py-2.5 rounded-lg">
-      <button id="prevDayBtn" class="text-xs mono text-zinc-400 hover:text-white px-2 py-1">&lt; ANTERIOR</button>
-      <div class="text-center">
-        <span id="selectedDateLabel" class="text-sm mono font-semibold text-zinc-200 uppercase"></span>
+    <!-- NAVEGACIÓN DE FECHA DEL TABLERO -->
+    <section class="hud-panel px-4 py-2.5 flex items-center justify-between font-mono-tech">
+      <button id="prevDayBtn" type="button" class="px-3 py-1 text-xs text-orange-400 hover:bg-orange-500/15 border border-transparent hover:border-orange-500/40 transition-colors cursor-pointer">
+        &lt;&lt; DÍA ANTERIOR
+      </button>
+
+      <div class="flex items-center gap-3">
+        <span id="viewDateLabel" class="text-sm md:text-base font-bold text-white tracking-widest uppercase"></span>
+        <button id="todayBtn" type="button" class="text-[10px] px-2 py-0.5 bg-zinc-800 hover:bg-orange-500/20 text-amber-400 border border-amber-500/30 cursor-pointer">
+          HOY
+        </button>
       </div>
-      <button id="nextDayBtn" class="text-xs mono text-zinc-400 hover:text-white px-2 py-1">SIGUIENTE &gt;</button>
+
+      <button id="nextDayBtn" type="button" class="px-3 py-1 text-xs text-orange-400 hover:bg-orange-500/15 border border-transparent hover:border-orange-500/40 transition-colors cursor-pointer">
+        DÍA SIGUIENTE &gt;&gt;
+      </button>
     </section>
 
-    <!-- TABLERO DE BLOQUES PROGRAMADOS -->
-    <section id="timelineContainer" class="flex flex-col gap-3 pb-12">
-      <!-- Renderizado dinámico -->
+    <!-- LÍNEA DE TIEMPO / BLOQUES GENERADOS -->
+    <section id="scheduleList" class="flex flex-col gap-3 pb-12">
+      <!-- Bloques generados dinámicamente -->
     </section>
-  </main>
+
+  </div>
 
   <!-- MODAL MODIFICADOR MANUAL POST-GENERACIÓN -->
-  <div id="editModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-zinc-900 border border-zinc-700 w-full max-w-md rounded-xl p-6 shadow-2xl">
+  <div id="manualModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="hud-panel hud-corner w-full max-w-md p-6 border-orange-500/60">
       <div class="flex items-center justify-between border-b border-zinc-800 pb-3 mb-4">
-        <h2 class="text-sm mono font-bold tracking-wider text-violet-400">MODIFICADOR MANUAL // OVERRIDE</h2>
-        <button id="closeModalBtn" class="text-zinc-400 hover:text-white text-lg leading-none">&times;</button>
+        <div>
+          <h2 class="font-orbitron text-sm font-bold text-orange-400 tracking-wider">MODIFICADOR MANUAL</h2>
+          <p class="font-mono-tech text-[11px] text-zinc-400">AJUSTE POST-PROCESAMIENTO DE DIRECTIVA</p>
+        </div>
+        <button id="closeModalBtn" type="button" class="text-zinc-400 hover:text-orange-400 font-mono-tech text-xl cursor-pointer">&times;</button>
       </div>
 
-      <form id="editForm" class="flex flex-col gap-4">
-        <input type="hidden" id="editId" />
+      <form id="manualForm" class="flex flex-col gap-4 font-mono-tech">
+        <input type="hidden" id="editTaskId" />
 
         <div>
-          <label class="block text-xs mono text-zinc-400 mb-1">TÍTULO DE LA DIRECTIVA</label>
-          <input id="editTitle" type="text" required class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:border-violet-500 focus:outline-none" />
+          <label class="block text-xs text-orange-300/90 mb-1">TÍTULO DE LA DIRECTIVA</label>
+          <input id="editTitle" type="text" required class="w-full bg-black/80 border border-zinc-700 focus:border-orange-500 px-3 py-2 text-sm text-white focus:outline-none" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs mono text-zinc-400 mb-1">FECHA</label>
-            <input id="editDate" type="date" required class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:border-violet-500 focus:outline-none" />
+            <label class="block text-xs text-orange-300/90 mb-1">FECHA</label>
+            <input id="editDate" type="date" required class="w-full bg-black/80 border border-zinc-700 focus:border-orange-500 px-3 py-2 text-sm text-white focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs mono text-zinc-400 mb-1">HORA INICIO</label>
-            <input id="editStartTime" type="time" required class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:border-violet-500 focus:outline-none" />
+            <label class="block text-xs text-orange-300/90 mb-1">HORA DE INICIO</label>
+            <input id="editStart" type="time" required class="w-full bg-black/80 border border-zinc-700 focus:border-orange-500 px-3 py-2 text-sm text-white focus:outline-none" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs mono text-zinc-400 mb-1">DURACIÓN (MINUTOS)</label>
-          <input id="editDuration" type="number" min="5" max="720" step="5" required class="w-full bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:border-violet-500 focus:outline-none" />
+          <label class="block text-xs text-orange-300/90 mb-1">DURACIÓN (MINUTOS)</label>
+          <input id="editDuration" type="number" min="5" max="720" step="5" required class="w-full bg-black/80 border border-zinc-700 focus:border-orange-500 px-3 py-2 text-sm text-white focus:outline-none" />
         </div>
 
         <div>
-          <label class="block text-xs mono text-zinc-400 mb-2">ETIQUETA DE COLOR</label>
-          <div id="colorPicker" class="flex items-center gap-3">
-            <button type="button" data-color="#EF4444" class="color-swatch w-7 h-7 rounded-full bg-red-500 border-2 border-transparent hover:scale-110 transition-transform" title="Urgente / Crítico"></button>
-            <button type="button" data-color="#3B82F6" class="color-swatch w-7 h-7 rounded-full bg-blue-500 border-2 border-transparent hover:scale-110 transition-transform" title="Académico / Estudio"></button>
-            <button type="button" data-color="#8B5CF6" class="color-swatch w-7 h-7 rounded-full bg-violet-500 border-2 border-transparent hover:scale-110 transition-transform" title="Proyecto / Código"></button>
-            <button type="button" data-color="#10B981" class="color-swatch w-7 h-7 rounded-full bg-emerald-500 border-2 border-transparent hover:scale-110 transition-transform" title="Personal / Hábito"></button>
-            <button type="button" data-color="#F59E0B" class="color-swatch w-7 h-7 rounded-full bg-amber-500 border-2 border-transparent hover:scale-110 transition-transform" title="Recordatorio / Admin"></button>
+          <label class="block text-xs text-orange-300/90 mb-2">COLOR DE CLASIFICACIÓN</label>
+          <div class="flex items-center gap-3">
+            <button type="button" data-hex="#ff3b30" class="swatch-btn w-7 h-7 rounded-sm bg-[#ff3b30] border-2 border-transparent cursor-pointer transition-transform hover:scale-110" title="Urgente / Crítico"></button>
+            <button type="button" data-hex="#00f0ff" class="swatch-btn w-7 h-7 rounded-sm bg-[#00f0ff] border-2 border-transparent cursor-pointer transition-transform hover:scale-110" title="Académico / Estudio"></button>
+            <button type="button" data-hex="#ff6a00" class="swatch-btn w-7 h-7 rounded-sm bg-[#ff6a00] border-2 border-transparent cursor-pointer transition-transform hover:scale-110" title="Sistema / Amadeus"></button>
+            <button type="button" data-hex="#a855f7" class="swatch-btn w-7 h-7 rounded-sm bg-[#a855f7] border-2 border-transparent cursor-pointer transition-transform hover:scale-110" title="Proyecto / Código"></button>
+            <button type="button" data-hex="#10b981" class="swatch-btn w-7 h-7 rounded-sm bg-[#10b981] border-2 border-transparent cursor-pointer transition-transform hover:scale-110" title="Personal / Hábito"></button>
+            <button type="button" data-hex="#eab308" class="swatch-btn w-7 h-7 rounded-sm bg-[#eab308] border-2 border-transparent cursor-pointer transition-transform hover:scale-110" title="Recordatorio"></button>
           </div>
           <input type="hidden" id="editColor" />
         </div>
 
-        <div class="flex items-center justify-between pt-4 border-t border-zinc-800 mt-2">
-          <button type="button" id="deleteTaskBtn" class="px-3 py-2 bg-red-950/60 hover:bg-red-900/80 text-red-400 border border-red-800/60 rounded-lg text-xs mono transition-colors">
-            ELIMINAR
+        <div class="flex items-center justify-between pt-4 border-t border-zinc-800 mt-1">
+          <button type="button" id="deleteBtn" class="px-3 py-2 bg-red-950/70 hover:bg-red-900 border border-red-600/60 text-red-300 text-xs cursor-pointer">
+            [ELIMINAR]
           </button>
           <div class="flex gap-2">
-            <button type="button" id="cancelEditBtn" class="px-3 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg text-xs mono">
+            <button type="button" id="cancelBtn" class="px-3 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs cursor-pointer">
               CANCELAR
             </button>
-            <button type="submit" class="px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg text-xs mono font-semibold">
-              GUARDAR CAMBIOS
+            <button type="submit" class="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-black font-bold text-xs cursor-pointer">
+              APLICAR CAMBIOS
             </button>
           </div>
         </div>
@@ -142,95 +251,103 @@
   </div>
 
   <script>
-    /**
-     * CONFIGURACIÓN DE API (Opcional: si agregas tu API Key de Gemini, usará LLM puro;
-     * si queda vacía, el motor determinista local "Fuera de Cámaras" procesa el prompt con alta precisión).
-     */
-    const GEMINI_API_KEY = "";
+    // =========================================================================
+    // CONFIGURACIÓN Y ESTADO PERSISTENTE
+    // =========================================================================
+    const GEMINI_API_KEY = ""; // Opcional: si se deja vacío usa el motor local determinista
+    const STORAGE_KEY = "AMADEUS_SYSTEM_V38_DIRECTIVES";
 
-    // ESTADO DE LA APLICACIÓN
-    let tasks = JSON.parse(localStorage.getItem('amadeus_v38_tasks')) || [];
-    let currentViewDate = getLocalISODate(new Date());
+    let directives = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let activeDateISO = getLocalISODate(new Date());
 
-    // ELEMENTOS DEL DOM
+    // Referencias DOM
     const promptForm = document.getElementById('promptForm');
     const promptInput = document.getElementById('promptInput');
-    const systemStatus = document.getElementById('systemStatus');
-    const timelineContainer = document.getElementById('timelineContainer');
-    const selectedDateLabel = document.getElementById('selectedDateLabel');
-    const clockDisplay = document.getElementById('clockDisplay');
+    const statusText = document.getElementById('statusText');
+    const statusIndicator = document.getElementById('statusIndicator');
+    const scheduleList = document.getElementById('scheduleList');
+    const viewDateLabel = document.getElementById('viewDateLabel');
 
-    // MODAL ELEMENTS
-    const editModal = document.getElementById('editModal');
-    const editForm = document.getElementById('editForm');
-    const editId = document.getElementById('editId');
+    // Modal DOM
+    const manualModal = document.getElementById('manualModal');
+    const manualForm = document.getElementById('manualForm');
+    const editTaskId = document.getElementById('editTaskId');
     const editTitle = document.getElementById('editTitle');
     const editDate = document.getElementById('editDate');
-    const editStartTime = document.getElementById('editStartTime');
+    const editStart = document.getElementById('editStart');
     const editDuration = document.getElementById('editDuration');
     const editColor = document.getElementById('editColor');
-    const colorSwatches = document.querySelectorAll('.color-swatch');
+    const swatchBtns = document.querySelectorAll('.swatch-btn');
 
-    // UTILIDADES DE FECHA Y HORA
+    // =========================================================================
+    // UTILIDADES DE TIEMPO Y RELOJ EN VIVO
+    // =========================================================================
     function getLocalISODate(dateObj) {
       const offset = dateObj.getTimezoneOffset();
       const local = new Date(dateObj.getTime() - offset * 60000);
       return local.toISOString().split('T')[0];
     }
 
-    function timeToMinutes(hhmm) {
+    function hhmmToMinutes(hhmm) {
       const [h, m] = hhmm.split(':').map(Number);
       return h * 60 + m;
     }
 
-    function minutesToTime(totalMins) {
-      const clamped = ((totalMins % 1440) + 1440) % 1440;
-      const h = String(Math.floor(clamped / 60)).padStart(2, '0');
-      const m = String(clamped % 60).padStart(2, '0');
+    function minutesToHhmm(totalMins) {
+      const wrapped = ((totalMins % 1440) + 1440) % 1440;
+      const h = String(Math.floor(wrapped / 60)).padStart(2, '0');
+      const m = String(wrapped % 60).padStart(2, '0');
       return `${h}:${m}`;
     }
 
-    function updateClock() {
+    function tickClock() {
       const now = new Date();
-      clockDisplay.textContent = now.toLocaleDateString('es-MX', {
-        weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
-      }).toUpperCase() + ' // ' + now.toTimeString().slice(0, 5);
+      document.getElementById('liveClock').textContent = now.toTimeString().slice(0, 8);
+      document.getElementById('liveDate').textContent = now.toLocaleDateString('es-MX', {
+        weekday: 'long', day: '2-digit', month: 'short', year: 'numeric'
+      });
     }
-    setInterval(updateClock, 1000);
-    updateClock();
+    setInterval(tickClock, 1000);
+    tickClock();
 
-    function saveTasks() {
-      localStorage.setItem('amadeus_v38_tasks', JSON.stringify(tasks));
+    function persistData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(directives));
     }
 
-    /**
-     * MOTOR "FUERA DE CÁMARAS" (INTERPRETACIÓN ESTRUCTURADA DEL PROMPT)
-     */
-    async function parsePromptOutOfCamera(rawPrompt) {
+    function setSystemStatus(msg, state = 'ready') {
+      statusText.textContent = msg;
+      statusIndicator.className = "w-2 h-2 rounded-full ";
+      if (state === 'processing') {
+        statusIndicator.className += "bg-orange-400 animate-ping";
+      } else if (state === 'error') {
+        statusIndicator.className += "bg-red-500 shadow-[0_0_8px_#ef4444]";
+      } else {
+        statusIndicator.className += "bg-emerald-400 shadow-[0_0_8px_#34d399]";
+      }
+    }
+
+    // =========================================================================
+    // MOTOR "FUERA DE CÁMARAS" (INTERPRETACIÓN ESTRUCTURADA DEL PROMPT)
+    // =========================================================================
+    async function processPromptInternally(rawPrompt) {
       const now = new Date();
       const todayISO = getLocalISODate(now);
 
-      // Si hay API Key configurada, delega al modelo con System Instruction estricto
+      // MODO 1: API LLM ESTRUCTURADA (Si se provee API Key)
       if (GEMINI_API_KEY.trim() !== "") {
         const systemInstruction = `
-Eres el núcleo de procesamiento de AMADEUS SYSTEM V.3.8. Extrae los parámetros de la tarea en JSON estricto.
-Contexto actual: Fecha=${todayISO}, Hora=${now.toTimeString().slice(0,5)}.
-Agenda existente hoy/mañana: ${JSON.stringify(tasks.map(t => ({title: t.title, date: t.date, start: t.start_time, dur: t.duration_minutes})))}.
+Eres el núcleo de AMADEUS SYSTEM V.3.8. Extrae los datos del prompt en JSON estricto.
+Fecha actual: ${todayISO}, Hora actual: ${now.toTimeString().slice(0,5)}.
+Bloques existentes: ${JSON.stringify(directives)}.
+Reglas:
+- title: Título limpio sin verbos de orden ("pon", "agrega", "crea").
+- date: YYYY-MM-DD (calcula 'hoy', 'mañana', días de semana).
+- start_time: HH:MM (24h). Si no se menciona, busca el primer hueco libre de al menos duration_minutes.
+- duration_minutes: Entero. Calcula rangos ('de 4 a 6' -> 120) o duraciones explícitas. Si falta: 30 rápido, 60-90 estudio/código, 120 examen/proyecto.
+- color_hex: "#ff3b30" (urgente/examen/rojo), "#00f0ff" (estudio/álgebra/física/cian/azul), "#a855f7" (código/proyecto/morado), "#ff6a00" (amadeus/sistema/naranja), "#10b981" (personal/ejercicio/verde), "#eab308" (recordatorio/amarillo).
+Responde SOLO JSON con: title, date, start_time, duration_minutes, color_hex.`;
 
-REGLAS ESTRICTAS:
-1. "title": Título limpio y directo sin verbos de comando ("agrega", "pon", "recuérdame").
-2. "date": Formato YYYY-MM-DD calculado según referencias ("hoy", "mañana", días de la semana).
-3. "start_time": Formato 24h HH:MM. Si no se especifica hora, elige el primer hueco libre de al menos duration_minutes a partir de la hora actual (si es hoy) o desde 09:00 (si es otro día).
-4. "duration_minutes": Entero. Calcula rangos ("de 4 a 6:30" -> 150) o duraciones explícitas. Si se omite: 30 para tareas rápidas, 60-90 para estudio/código, 120 para proyectos/exámenes.
-5. "color_hex":
-   - "#EF4444" (Rojo): urgente, examen, entrega, crítico, prioridad alta, rojo.
-   - "#3B82F6" (Azul): estudio, clase, álgebra, física, historia, lectura, tarea, azul.
-   - "#8B5CF6" (Morado): código, programar, amadeus, proyecto, sistema, morado.
-   - "#10B981" (Verde): ejercicio, descanso, personal, salud, verde.
-   - "#F59E0B" (Ámbar): trámite, recordatorio rápido, amarillo, naranja.
-Devuelve SOLO JSON válido con las llaves: title, date, start_time, duration_minutes, color_hex.`;
-
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -239,35 +356,37 @@ Devuelve SOLO JSON válido con las llaves: title, date, start_time, duration_min
             generationConfig: { response_mime_type: "application/json", temperature: 0.1 }
           })
         });
-        const data = await response.json();
-        return JSON.parse(data.candidates[0].content.parts[0].text);
+        const json = await res.json();
+        return JSON.parse(json.candidates[0].content.parts[0].text);
       }
 
-      // MOTOR DETERMINISTA LOCAL (FALLBACK DE ALTA PRECISIÓN)
-      let text = rawPrompt.trim();
+      // MODO 2: MOTOR DETERMINISTA LOCAL DE ALTA PRECISIÓN
+      const text = rawPrompt.trim();
       const lower = text.toLowerCase();
 
-      // 1. Detección de Fecha
+      // 1. Cálculo de Fecha
       let targetDate = new Date(now);
       if (/\bpasado\s+mañana\b/.test(lower)) {
         targetDate.setDate(targetDate.getDate() + 2);
       } else if (/\bmañana\b/.test(lower)) {
         targetDate.setDate(targetDate.getDate() + 1);
       } else {
-        const daysMap = { domingo: 0, lunes: 1, martes: 2, miercoles: 3, miércoles: 3, jueves: 4, viernes: 5, sabado: 6, sábado: 6 };
-        for (const [dayName, dayIdx] of Object.entries(daysMap)) {
-          if (new RegExp(`\\b${dayName}\\b`).test(lower)) {
-            const diff = (dayIdx - targetDate.getDay() + 7) % 7 || 7;
+        const weekdays = { domingo: 0, lunes: 1, martes: 2, miercoles: 3, miércoles: 3, jueves: 4, viernes: 5, sabado: 6, sábado: 6 };
+        for (const [name, idx] of Object.entries(weekdays)) {
+          if (new RegExp(`\\b${name}\\b`).test(lower)) {
+            const diff = (idx - targetDate.getDay() + 7) % 7 || 7;
             targetDate.setDate(targetDate.getDate() + diff);
             break;
           }
         }
       }
-      const dateStr = getLocalISODate(targetDate);
+      const resolvedDate = getLocalISODate(targetDate);
 
-      // 2. Detección de Duración
+      // 2. Cálculo de Duración (Explícita o por Rango)
       let duration = null;
-      const rangeMatch = lower.match(/\bde\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:a|hasta|-)\s*(?:las\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
+      const rangeRegex = /\bde\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:a|hasta|-)\s*(?:las\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/;
+      const rangeMatch = lower.match(rangeRegex);
+
       if (rangeMatch) {
         let h1 = parseInt(rangeMatch[1], 10);
         const m1 = parseInt(rangeMatch[2] || '0', 10);
@@ -285,49 +404,51 @@ Devuelve SOLO JSON válido con las llaves: title, date, start_time, duration_min
 
         duration = (h2 * 60 + m2) - (h1 * 60 + m1);
         if (duration <= 0) duration += 720;
+      } else if (/\bhora\s+y\s+media\b/.test(lower)) {
+        duration = 90;
+      } else if (/\bmedia\s+hora\b/.test(lower)) {
+        duration = 30;
       } else {
-        const hourWordMatch = lower.match(/(\d+(?:\.\d+)?)\s*horas?(?:\s+y\s+media)?/);
-        const minWordMatch = lower.match(/(\d+)\s*(?:min|minutos)/);
-        if (/\bhora\s+y\s+media\b/.test(lower)) duration = 90;
-        else if (/\bmedia\s+hora\b/.test(lower)) duration = 30;
-        else if (hourWordMatch) {
-          duration = Math.round(parseFloat(hourWordMatch[1]) * 60) + (hourWordMatch[0].includes('media') ? 30 : 0);
-        } else if (minWordMatch) {
-          duration = parseInt(minWordMatch[1], 10);
-        }
+        const hrsMatch = lower.match(/(\d+(?:\.\d+)?)\s*horas?/);
+        const minsMatch = lower.match(/(\d+)\s*(?:min|minutos)/);
+        if (hrsMatch) duration = Math.round(parseFloat(hrsMatch[1]) * 60);
+        else if (minsMatch) duration = parseInt(minsMatch[1], 10);
       }
 
-      // 3. Detección de Color y Categoría Semántica + Duración Implícita
-      let colorHex = '#3B82F6'; // Azul por defecto (Académico)
-      let implicitDuration = 60;
+      // 3. Clasificación Semántica de Color y Duración Implícita
+      let colorHex = '#00f0ff'; // Cian por defecto (Académico)
+      let defaultDur = 60;
 
       if (/\b(rojo|urgente|examen|entrega|cr[ií]tico|prioridad\s+alta|importante)\b/.test(lower)) {
-        colorHex = '#EF4444';
-        implicitDuration = 90;
-      } else if (/\b(morado|violeta|c[oó]digo|programar|amadeus|proyecto|sistema|desarrollo)\b/.test(lower)) {
-        colorHex = '#8B5CF6';
-        implicitDuration = 90;
+        colorHex = '#ff3b30';
+        defaultDur = 90;
+      } else if (/\b(naranja|amadeus|sistema|núcleo|nucleo)\b/.test(lower)) {
+        colorHex = '#ff6a00';
+        defaultDur = 90;
+      } else if (/\b(morado|violeta|c[oó]digo|programar|proyecto|desarrollo|web|app)\b/.test(lower)) {
+        colorHex = '#a855f7';
+        defaultDur = 90;
       } else if (/\b(verde|ejercicio|gym|descanso|personal|dormir|comer)\b/.test(lower)) {
-        colorHex = '#10B981';
-        implicitDuration = 45;
-      } else if (/\b(naranja|amarillo|[aá]mbar|tr[aá]mite|pagar|recordatorio)\b/.test(lower)) {
-        colorHex = '#F59E0B';
-        implicitDuration = 30;
-      } else if (/\b(estudiar|repaso|[aá]lgebra|f[ií]sica|historia|tarea|leer|azul)\b/.test(lower)) {
-        colorHex = '#3B82F6';
-        implicitDuration = 60;
+        colorHex = '#10b981';
+        defaultDur = 45;
+      } else if (/\b(amarillo|tr[aá]mite|pagar|recordatorio)\b/.test(lower)) {
+        colorHex = '#eab308';
+        defaultDur = 30;
+      } else if (/\b(cian|azul|estudiar|repaso|[aá]lgebra|f[ií]sica|historia|tarea|leer)\b/.test(lower)) {
+        colorHex = '#00f0ff';
+        defaultDur = 60;
       }
 
-      if (!duration) duration = implicitDuration;
+      if (!duration) duration = defaultDur;
 
-      // 4. Detección de Hora de Inicio
+      // 4. Hora de Inicio (Explícita, Relativa o Primer Hueco Libre)
       let startTime = null;
-      const inMinutesMatch = lower.match(/\ben\s+(\d+)\s*(?:min|minutos)\b/);
+      const inMinMatch = lower.match(/\ben\s+(\d+)\s*(?:min|minutos)\b/);
       const beforeMatch = lower.match(/\bantes\s+de\s+(?:las\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
-      const atTimeMatch = lower.match(/(?:\ba\s+las|\bde)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
+      const atMatch = lower.match(/(?:\ba\s+las|\bde)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
 
-      if (inMinutesMatch) {
-        const future = new Date(now.getTime() + parseInt(inMinutesMatch[1], 10) * 60000);
+      if (inMinMatch) {
+        const future = new Date(now.getTime() + parseInt(inMinMatch[1], 10) * 60000);
         startTime = future.toTimeString().slice(0, 5);
       } else if (beforeMatch) {
         let h = parseInt(beforeMatch[1], 10);
@@ -335,176 +456,187 @@ Devuelve SOLO JSON válido con las llaves: title, date, start_time, duration_min
         const mer = beforeMatch[3];
         if (mer === 'pm' && h < 12) h += 12;
         if (!mer && h <= 7) h += 12;
-        startTime = minutesToTime((h * 60 + m) - duration);
-      } else if (atTimeMatch) {
-        let h = parseInt(atTimeMatch[1], 10);
-        const m = parseInt(atTimeMatch[2] || '0', 10);
-        const mer = atTimeMatch[3];
+        startTime = minutesToHhmm((h * 60 + m) - duration);
+      } else if (atMatch) {
+        let h = parseInt(atMatch[1], 10);
+        const m = parseInt(atMatch[2] || '0', 10);
+        const mer = atMatch[3];
         if (mer === 'pm' && h < 12) h += 12;
         if (mer === 'am' && h === 12) h = 0;
         if (!mer && h <= 7) h += 12;
         startTime = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
       } else {
-        // Buscar primer hueco libre en la agenda del día
-        const dayTasks = tasks
-          .filter(t => t.date === dateStr)
-          .map(t => ({ start: timeToMinutes(t.start_time), end: timeToMinutes(t.start_time) + t.duration_minutes }))
+        // Búsqueda automática de hueco libre en la agenda del día
+        const occupied = directives
+          .filter(d => d.date === resolvedDate)
+          .map(d => ({
+            start: hhmmToMinutes(d.start_time),
+            end: hhmmToMinutes(d.start_time) + d.duration_minutes
+          }))
           .sort((a, b) => a.start - b.start);
 
-        let candidateStart = (dateStr === todayISO)
+        let candidate = (resolvedDate === todayISO)
           ? Math.ceil((now.getHours() * 60 + now.getMinutes() + 10) / 15) * 15
           : 9 * 60; // 09:00 AM para días futuros
 
-        for (const block of dayTasks) {
-          if (candidateStart + duration <= block.start) break;
-          if (candidateStart < block.end) candidateStart = block.end;
+        for (const slot of occupied) {
+          if (candidate + duration <= slot.start) break;
+          if (candidate < slot.end) candidate = slot.end;
         }
-        startTime = minutesToTime(candidateStart);
+        startTime = minutesToHhmm(candidate);
       }
 
-      // 5. Limpieza quirúrgica del Título
+      // 5. Extracción limpia del Título
       let cleanTitle = text
         .replace(/^(?:amadeus\s*,?\s*)?(?:agrega|añade|pon|crea|programa|agenda|recu[eé]rdame|tengo\s+que)\s+/i, '')
         .replace(/\b(?:hoy|mañana|pasado\s+mañana|el\s+(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo))\b/gi, '')
         .replace(/\bde\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)?\s*(?:a|hasta|-)\s*(?:las\s+)?\d{1,2}(?::\d{2})?\s*(?:am|pm)?/gi, '')
         .replace(/\b(?:a\s+las|antes\s+de\s+(?:las\s+)?)\d{1,2}(?::\d{2})?\s*(?:am|pm)?/gi, '')
-        .replace(/\b(?:por\s+)?(?:\d+(?:\.\d+)?\s*horas?(?:\s+y\s+media)?|\d+\s*(?:min|minutos)|hora\s+y\s+media|media\s+hora)\b/gi, '')
-        .replace(/,?\s*\b(?:es\s+)?(?:urgente|prioridad\s+alta|importante|cr[ií]tico|en\s+color\s+\w+|color\s+\w+|rojo|azul|morado|verde|naranja|amarillo)\b/gi, '')
+        .replace(/\b(?:por\s+)?(?:\d+(?:\.\d+)?\s*horas?|\d+\s*(?:min|minutos)|hora\s+y\s+media|media\s+hora)\b/gi, '')
+        .replace(/,?\s*\b(?:es\s+)?(?:urgente|prioridad\s+alta|importante|cr[ií]tico|en\s+color\s+\w+|color\s+\w+|rojo|cian|azul|morado|violeta|verde|naranja|amarillo)\b/gi, '')
         .replace(/\s{2,}/g, ' ')
         .replace(/^[,.\-\s]+|[,.\-\s]+$/g, '');
 
-      if (!cleanTitle) cleanTitle = "Directiva Programada";
+      if (!cleanTitle) cleanTitle = "Directiva sin título";
       cleanTitle = cleanTitle.charAt(0).toUpperCase() + cleanTitle.slice(1);
 
       return {
         title: cleanTitle,
-        date: dateStr,
+        date: resolvedDate,
         start_time: startTime,
         duration_minutes: duration,
         color_hex: colorHex
       };
     }
 
+    // =========================================================================
     // RENDERIZADO DEL TABLERO
-    function renderTimeline() {
-      const dateObj = new Date(currentViewDate + 'T00:00:00');
-      selectedDateLabel.textContent = dateObj.toLocaleDateString('es-MX', {
+    // =========================================================================
+    function renderSchedule() {
+      const dateObj = new Date(activeDateISO + 'T00:00:00');
+      viewDateLabel.textContent = dateObj.toLocaleDateString('es-MX', {
         weekday: 'long', day: 'numeric', month: 'long'
       });
 
-      const dayTasks = tasks
-        .filter(t => t.date === currentViewDate)
-        .sort((a, b) => timeToMinutes(a.start_time) - timeToMinutes(b.start_time));
+      const dayItems = directives
+        .filter(d => d.date === activeDateISO)
+        .sort((a, b) => hhmmToMinutes(a.start_time) - hhmmToMinutes(b.start_time));
 
-      timelineContainer.innerHTML = '';
+      scheduleList.innerHTML = '';
 
-      if (dayTasks.length === 0) {
-        timelineContainer.innerHTML = `
-          <div class="border border-dashed border-zinc-800 rounded-xl p-10 text-center">
-            <p class="text-xs mono text-zinc-500">SIN DIRECTIVAS ASIGNADAS PARA ESTA FECHA</p>
+      if (dayItems.length === 0) {
+        scheduleList.innerHTML = `
+          <div class="hud-panel p-10 text-center border-dashed border-zinc-800">
+            <p class="font-mono-tech text-xs text-zinc-500 tracking-widest">
+              [ SIN DIRECTIVAS EN LÍNEA TEMPORAL PARA ESTA FECHA ]
+            </p>
           </div>
         `;
         return;
       }
 
-      dayTasks.forEach(task => {
-        const endTime = minutesToTime(timeToMinutes(task.start_time) + task.duration_minutes);
+      dayItems.forEach(item => {
+        const endTime = minutesToHhmm(hhmmToMinutes(item.start_time) + item.duration_minutes);
         const card = document.createElement('div');
-        card.className = "group relative flex items-center justify-between bg-zinc-900/90 hover:bg-zinc-800/90 border border-zinc-800 hover:border-zinc-600 rounded-xl p-4 cursor-pointer transition-all shadow-md";
-        card.style.borderLeft = `5px solid ${task.color_hex}`;
-        card.onclick = () => openEditModal(task.id);
+        card.className = "hud-panel group relative p-4 flex items-center justify-between cursor-pointer hover:bg-zinc-900/95 transition-all";
+        card.style.borderLeft = `4px solid ${item.color_hex}`;
+        card.onclick = () => openManualEditor(item.id);
 
         card.innerHTML = `
           <div class="flex flex-col gap-1">
-            <div class="flex items-center gap-2.5">
-              <span class="text-xs mono font-bold px-2 py-0.5 rounded bg-zinc-950 text-zinc-300 border border-zinc-800">
-                ${task.start_time} - ${endTime}
+            <div class="flex items-center gap-3 font-mono-tech text-xs">
+              <span class="px-2 py-0.5 bg-black/80 border border-zinc-800 text-orange-300">
+                ${item.start_time} &rarr; ${endTime}
               </span>
-              <span class="text-[11px] mono text-zinc-500">${task.duration_minutes} MIN</span>
+              <span class="text-zinc-500">[${item.duration_minutes} MIN]</span>
             </div>
-            <h3 class="text-base font-medium text-zinc-100 mt-1">${escapeHTML(task.title)}</h3>
+            <h3 class="text-lg font-semibold text-white tracking-wide mt-0.5">
+              ${escapeHtml(item.title)}
+            </h3>
           </div>
-          <div class="flex items-center gap-3">
-            <span class="w-3 h-3 rounded-full shadow-sm" style="background-color: ${task.color_hex}"></span>
-            <span class="text-[11px] mono text-zinc-500 opacity-0 group-hover:opacity-100 transition-opacity">EDITAR &gt;</span>
+
+          <div class="flex items-center gap-4">
+            <span class="font-mono-tech text-[11px] text-orange-400 opacity-0 group-hover:opacity-100 transition-opacity">
+              [MODIFICAR]
+            </span>
+            <span class="w-3.5 h-3.5 rounded-xs shadow-md" style="background-color: ${item.color_hex}; box-shadow: 0 0 10px ${item.color_hex}80;"></span>
           </div>
         `;
-        timelineContainer.appendChild(card);
+        scheduleList.appendChild(card);
       });
     }
 
-    function escapeHTML(str) {
-      return str.replace(/[&<>'"]/g, tag => ({
+    function escapeHtml(text) {
+      return text.replace(/[&<>'"]/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-      }[tag]));
+      }[c]));
     }
 
-    // ENVÍO DEL PROMPT
+    // =========================================================================
+    // EVENTO ÚNICO DEL PROMPT (ENTER)
+    // =========================================================================
     promptForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const rawText = promptInput.value.trim();
-      if (!rawText) return;
+      const raw = promptInput.value.trim();
+      if (!raw) return;
 
       promptInput.disabled = true;
-      systemStatus.textContent = "PROCESANDO DIRECTIVA EN SEGUNDO PLANO...";
-      systemStatus.classList.add('text-violet-400');
+      setSystemStatus("PROCESANDO DIRECTIVA FUERA DE CÁMARAS...", "processing");
 
       try {
-        const parsed = await parsePromptOutOfCamera(rawText);
-        const newTask = {
+        const result = await processPromptInternally(raw);
+        const newDirective = {
           id: crypto.randomUUID(),
-          title: parsed.title,
-          date: parsed.date,
-          start_time: parsed.start_time,
-          duration_minutes: Number(parsed.duration_minutes) || 60,
-          color_hex: parsed.color_hex || '#3B82F6'
+          title: result.title,
+          date: result.date,
+          start_time: result.start_time,
+          duration_minutes: Number(result.duration_minutes) || 60,
+          color_hex: result.color_hex || '#00f0ff'
         };
 
-        tasks.push(newTask);
-        saveTasks();
-        currentViewDate = newTask.date;
-        renderTimeline();
+        directives.push(newDirective);
+        persistData();
+        activeDateISO = newDirective.date;
+        renderSchedule();
 
         promptInput.value = '';
-        systemStatus.textContent = `IMPLEMENTADO: "${newTask.title.toUpperCase()}" [${newTask.start_time}]`;
+        setSystemStatus(`DIRECTIVA IMPLEMENTADA: "${newDirective.title.toUpperCase()}" [${newDirective.start_time}]`, "ready");
       } catch (err) {
-        systemStatus.textContent = "ERROR DE SÍNTESIS // REINTENTA LA DIRECTIVA";
         console.error(err);
+        setSystemStatus("FALLO EN PROCESAMIENTO NEURONAL // REINTENTA", "error");
       } finally {
         promptInput.disabled = false;
         promptInput.focus();
-        setTimeout(() => {
-          systemStatus.classList.remove('text-violet-400');
-          systemStatus.textContent = "SISTEMA LISTO // ESPERANDO DIRECTIVA";
-        }, 3500);
       }
     });
 
+    // =========================================================================
     // MODIFICADOR MANUAL POST-GENERACIÓN
-    function openEditModal(id) {
-      const task = tasks.find(t => t.id === id);
-      if (!task) return;
+    // =========================================================================
+    function openManualEditor(id) {
+      const target = directives.find(d => d.id === id);
+      if (!target) return;
 
-      editId.value = task.id;
-      editTitle.value = task.title;
-      editDate.value = task.date;
-      editStartTime.value = task.start_time;
-      editDuration.value = task.duration_minutes;
-      selectColorSwatch(task.color_hex);
+      editTaskId.value = target.id;
+      editTitle.value = target.title;
+      editDate.value = target.date;
+      editStart.value = target.start_time;
+      editDuration.value = target.duration_minutes;
+      highlightSwatch(target.color_hex);
 
-      editModal.classList.remove('hidden');
-      editModal.classList.add('flex');
+      manualModal.classList.remove('hidden');
+      manualModal.classList.add('flex');
     }
 
-    function closeEditModal() {
-      editModal.classList.add('hidden');
-      editModal.classList.remove('flex');
+    function closeManualEditor() {
+      manualModal.classList.add('hidden');
+      manualModal.classList.remove('flex');
     }
 
-    function selectColorSwatch(hex) {
+    function highlightSwatch(hex) {
       editColor.value = hex;
-      colorSwatches.forEach(btn => {
-        if (btn.dataset.color.toUpperCase() === hex.toUpperCase()) {
+      swatchBtns.forEach(btn => {
+        if (btn.dataset.hex.toLowerCase() === hex.toLowerCase()) {
           btn.classList.add('border-white', 'scale-110');
           btn.classList.remove('border-transparent');
         } else {
@@ -514,56 +646,63 @@ Devuelve SOLO JSON válido con las llaves: title, date, start_time, duration_min
       });
     }
 
-    colorSwatches.forEach(btn => {
-      btn.addEventListener('click', () => selectColorSwatch(btn.dataset.color));
+    swatchBtns.forEach(btn => {
+      btn.addEventListener('click', () => highlightSwatch(btn.dataset.hex));
     });
 
-    editForm.addEventListener('submit', (e) => {
+    manualForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const idx = tasks.findIndex(t => t.id === editId.value);
+      const idx = directives.findIndex(d => d.id === editTaskId.value);
       if (idx !== -1) {
-        tasks[idx] = {
-          ...tasks[idx],
+        directives[idx] = {
+          ...directives[idx],
           title: editTitle.value.trim(),
           date: editDate.value,
-          start_time: editStartTime.value,
+          start_time: editStart.value,
           duration_minutes: parseInt(editDuration.value, 10),
           color_hex: editColor.value
         };
-        saveTasks();
-        currentViewDate = tasks[idx].date;
-        renderTimeline();
+        persistData();
+        activeDateISO = directives[idx].date;
+        renderSchedule();
+        setSystemStatus(`OVERRIDE MANUAL APLICADO: "${directives[idx].title.toUpperCase()}"`, "ready");
       }
-      closeEditModal();
+      closeManualEditor();
     });
 
-    document.getElementById('deleteTaskBtn').addEventListener('click', () => {
-      tasks = tasks.filter(t => t.id !== editId.value);
-      saveTasks();
-      renderTimeline();
-      closeEditModal();
+    document.getElementById('deleteBtn').addEventListener('click', () => {
+      directives = directives.filter(d => d.id !== editTaskId.value);
+      persistData();
+      renderSchedule();
+      closeManualEditor();
+      setSystemStatus("DIRECTIVA ELIMINADA DEL SISTEMA", "ready");
     });
 
-    document.getElementById('closeModalBtn').addEventListener('click', closeEditModal);
-    document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeManualEditor);
+    document.getElementById('cancelBtn').addEventListener('click', closeManualEditor);
 
-    // NAVEGACIÓN DE DÍAS
+    // Navegación de fechas
     document.getElementById('prevDayBtn').addEventListener('click', () => {
-      const d = new Date(currentViewDate + 'T00:00:00');
+      const d = new Date(activeDateISO + 'T00:00:00');
       d.setDate(d.getDate() - 1);
-      currentViewDate = getLocalISODate(d);
-      renderTimeline();
+      activeDateISO = getLocalISODate(d);
+      renderSchedule();
     });
 
     document.getElementById('nextDayBtn').addEventListener('click', () => {
-      const d = new Date(currentViewDate + 'T00:00:00');
+      const d = new Date(activeDateISO + 'T00:00:00');
       d.setDate(d.getDate() + 1);
-      currentViewDate = getLocalISODate(d);
-      renderTimeline();
+      activeDateISO = getLocalISODate(d);
+      renderSchedule();
     });
 
-    // INICIALIZACIÓN
-    renderTimeline();
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      activeDateISO = getLocalISODate(new Date());
+      renderSchedule();
+    });
+
+    // Inicializar vista
+    renderSchedule();
   </script>
 </body>
 </html>
