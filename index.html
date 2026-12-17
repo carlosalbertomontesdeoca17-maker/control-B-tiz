@@ -311,27 +311,10 @@
     }
 
     /* =====================================================================
-       BARRA DE PROMPT DIRECTO EN ONDA (SOLO ENTER, SIN BOTONES MANUALES)
+       BARRA DE PROMPT DIRECTO EN ONDA (SIN INSTRUCCIONES NI MULETILLAS)
        ===================================================================== */
     .onda-prompt-shell {
-      background: linear-gradient(180deg, #0b1f26 0%, #07121a 100%);
-      border: 1px solid #14b8a6;
-      padding: 12px 14px;
       margin-bottom: 16px;
-      box-shadow: 0 0 18px rgba(45, 212, 191, 0.15);
-    }
-
-    .onda-prompt-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: #2dd4bf;
-      margin-bottom: 7px;
-      flex-wrap: wrap;
-      gap: 6px;
     }
 
     .onda-prompt-input-wrap {
@@ -342,37 +325,30 @@
 
     .onda-prompt-prefix {
       position: absolute;
-      left: 12px;
+      left: 14px;
       color: #2dd4bf;
       font-weight: 700;
-      font-size: 0.85rem;
-      letter-spacing: 1px;
+      font-size: 0.88rem;
+      letter-spacing: 1.5px;
       pointer-events: none;
     }
 
     #onda-direct-prompt {
       width: 100%;
       background: #050a12;
-      border: 1px solid #115e59;
+      border: 1px solid #14b8a6;
       color: #ffffff;
-      padding: 11px 14px 11px 86px;
-      font-size: 0.92rem;
+      padding: 12px 14px 12px 98px;
+      font-size: 0.94rem;
       font-weight: 600;
       outline: none;
+      box-shadow: 0 0 14px rgba(45, 212, 191, 0.14);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     #onda-direct-prompt:focus {
       border-color: #2dd4bf;
-      box-shadow: 0 0 14px rgba(45, 212, 191, 0.28);
-    }
-
-    .onda-prompt-status {
-      margin-top: 6px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: #94a3b8;
-      letter-spacing: 0.6px;
+      box-shadow: 0 0 18px rgba(45, 212, 191, 0.3);
     }
 
     /* =====================================================================
@@ -1751,24 +1727,14 @@
         </div>
       </div>
 
-      <!-- ÚNICA ENTRADA POR PROMPT EN ONDA (SOLO ENTER, SIN BOTONES MANUALES NI SERIE) -->
+      <!-- BARRA ÚNICA DE PROMPT EN ONDA (LIMPIA, SIN INSTRUCCIONES NI MULETILLAS) -->
       <div id="onda-prompt-bar" class="onda-prompt-shell" style="display:none;">
-        <div class="onda-prompt-top">
-          <span>DIRECTIVA NEURONAL ONDA // ENTER PARA GENERAR AUTOMÁTICAMENTE</span>
-          <span>CLIC EN NODO PARA AJUSTE MANUAL</span>
-        </div>
         <form id="form-direct-prompt-onda" style="background:none; border:none; padding:0;" onsubmit="procesarPromptDirectoOnda(event)">
           <div class="onda-prompt-input-wrap">
-            <span class="onda-prompt-prefix">ONDA &gt;</span>
-            <input
-              type="text"
-              id="onda-direct-prompt"
-              autocomplete="off"
-              placeholder="Ej: Mañana repaso de Álgebra de 4pm a 6pm urgente..."
-            />
+            <span class="onda-prompt-prefix">PROMPT &gt;</span>
+            <input type="text" id="onda-direct-prompt" autocomplete="off" aria-label="PROMPT" />
           </div>
         </form>
-        <div id="onda-prompt-status" class="onda-prompt-status">EN ESPERA DE DIRECTIVA...</div>
       </div>
 
       <div class="filter-bar">
@@ -2619,7 +2585,7 @@
     }
 
     /* =====================================================================
-       DUALIDAD CUÁNTICA (PARTÍCULA // ONDA CON MODOS DE VISTA INDEPENDIENTES)
+       DUALIDAD CUÁNTICA (PARTÍCULA // ONDA EN PARALELO)
        ===================================================================== */
     function obtenerModoVistaActual() {
       return estadoCuanticoCrono === "onda" ? modoCronoOnda : modoCronoParticula;
@@ -2689,149 +2655,210 @@
     }
 
     /* =====================================================================
-       MOTOR "FUERA DE CÁMARAS" PARA DIRECTIVA DIRECTA POR PROMPT (SOLO ENTER)
+       MOTOR COMPUTACIONAL DE PROCESAMIENTO DE PROMPT (ONDA)
        ===================================================================== */
     function formatISODateLocal(dateObj) {
       return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
     }
 
+    function parseTimeToken(hStr, mStr, merStr) {
+      let h = parseInt(hStr, 10);
+      const m = parseInt(mStr || '0', 10);
+      const mer = (merStr || '').toLowerCase().replace(/\./g, '');
+      if (mer === 'pm' && h < 12) h += 12;
+      else if (mer === 'am' && h === 12) h = 0;
+      else if (!mer && h >= 1 && h <= 7) h += 12;
+      return { h: Math.min(23, Math.max(0, h)), m: Math.min(59, Math.max(0, m)) };
+    }
+
     function procesarPromptDirectoOnda(e) {
       e.preventDefault();
       const input = document.getElementById("onda-direct-prompt");
-      const statusEl = document.getElementById("onda-prompt-status");
       if (!input) return;
       const raw = input.value.trim();
       if (!raw) return;
 
       const now = new Date();
-      const lower = raw.toLowerCase();
+      let working = raw;
 
-      // 1. Inferencia de Fecha
+      // Extracción de notas opcionales separadas por "//" o "nota:"
+      let detalles = "";
+      const notaSplit = working.match(/(?:\s*\/\/\s*|\bnotas?:\s*)(.+)$/i);
+      if (notaSplit) {
+        detalles = notaSplit[1].trim();
+        working = working.slice(0, notaSplit.index).trim();
+      }
+
+      // 1. RESOLUCIÓN DETERMINISTA DE FECHA (ISO, DD/MM, RELATIVOS, DÍAS DE SEMANA)
       const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const fechaExplMatch = lower.match(/\b(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?\b/);
-      if (fechaExplMatch) {
-        const dia = parseInt(fechaExplMatch[1], 10);
-        const mes = parseInt(fechaExplMatch[2], 10) - 1;
-        let anio = fechaExplMatch[3] ? parseInt(fechaExplMatch[3], 10) : now.getFullYear();
-        if (anio < 100) anio += 2000;
-        targetDate.setFullYear(anio, mes, dia);
-      } else if (/\bpasado\s+mañana\b/.test(lower)) {
+      const isoMatch = working.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+      const dmyMatch = working.match(/\b(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?\b/);
+      const mesesMap = {
+        enero: 0, ene: 0, febrero: 1, feb: 1, marzo: 2, mar: 2, abril: 3, abr: 3,
+        mayo: 4, may: 4, junio: 5, jun: 5, julio: 6, jul: 6, agosto: 7, ago: 7,
+        septiembre: 8, sep: 8, octubre: 9, oct: 9, noviembre: 10, nov: 10, diciembre: 11, dic: 11
+      };
+      const textDateMatch = working.match(/\b(\d{1,2})\s+de\s+(enero|ene|febrero|feb|marzo|mar|abril|abr|mayo|may|junio|jun|julio|jul|agosto|ago|septiembre|sep|octubre|oct|noviembre|nov|diciembre|dic)(?:\s+(?:de|del)\s+(\d{4}))?\b/i);
+
+      if (isoMatch) {
+        targetDate.setFullYear(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10));
+        working = working.replace(isoMatch[0], ' ');
+      } else if (dmyMatch) {
+        const d = parseInt(dmyMatch[1], 10);
+        const m = parseInt(dmyMatch[2], 10) - 1;
+        let y = dmyMatch[3] ? parseInt(dmyMatch[3], 10) : now.getFullYear();
+        if (y < 100) y += 2000;
+        targetDate.setFullYear(y, m, d);
+        working = working.replace(dmyMatch[0], ' ');
+      } else if (textDateMatch) {
+        const d = parseInt(textDateMatch[1], 10);
+        const m = mesesMap[textDateMatch[2].toLowerCase()];
+        const y = textDateMatch[3] ? parseInt(textDateMatch[3], 10) : now.getFullYear();
+        targetDate.setFullYear(y, m, d);
+        working = working.replace(textDateMatch[0], ' ');
+      } else if (/\bpasado\s+mañana\b/i.test(working)) {
         targetDate.setDate(targetDate.getDate() + 2);
-      } else if (/\bmañana\b/.test(lower)) {
+        working = working.replace(/\bpasado\s+mañana\b/gi, ' ');
+      } else if (/\bmañana\b/i.test(working)) {
         targetDate.setDate(targetDate.getDate() + 1);
+        working = working.replace(/\bmañana\b/gi, ' ');
+      } else if (/\bhoy\b/i.test(working)) {
+        working = working.replace(/\bhoy\b/gi, ' ');
       } else {
         const diasMap = { domingo: 0, lunes: 1, martes: 2, miercoles: 3, miércoles: 3, jueves: 4, viernes: 5, sabado: 6, sábado: 6 };
-        for (const [nombreDia, idx] of Object.entries(diasMap)) {
-          if (new RegExp(`\\b${nombreDia}\\b`).test(lower)) {
-            const diff = (idx - targetDate.getDay() + 7) % 7 || 7;
-            targetDate.setDate(targetDate.getDate() + diff);
-            break;
-          }
+        const diaMatch = working.match(/\b(?:el\s+|este\s+|pr[oó]ximo\s+)?(domingo|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado)\b/i);
+        if (diaMatch) {
+          const idx = diasMap[diaMatch[1].toLowerCase()];
+          const diff = (idx - targetDate.getDay() + 7) % 7 || 7;
+          targetDate.setDate(targetDate.getDate() + diff);
+          working = working.replace(diaMatch[0], ' ');
         }
       }
       const fechaISO = formatISODateLocal(targetDate);
 
-      // 2. Inferencia de Duración (Explícita, Rango o Implícita)
+      // 2. RESOLUCIÓN DETERMINISTA DE HORARIO Y DURACIÓN
+      let horaFinal = null;
       let duracionMin = null;
-      const rangeMatch = lower.match(/\bde\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:a|hasta|-)\s*(?:las\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
-      if (rangeMatch) {
-        let h1 = parseInt(rangeMatch[1], 10);
-        const m1 = parseInt(rangeMatch[2] || '0', 10);
-        const mer1 = rangeMatch[3];
-        let h2 = parseInt(rangeMatch[4], 10);
-        const m2 = parseInt(rangeMatch[5] || '0', 10);
-        const mer2 = rangeMatch[6];
 
-        if (mer1 === 'pm' && h1 < 12) h1 += 12;
-        if (mer1 === 'am' && h1 === 12) h1 = 0;
-        if (mer2 === 'pm' && h2 < 12) h2 += 12;
-        if (mer2 === 'am' && h2 === 12) h2 = 0;
-        if (!mer1 && !mer2 && h1 <= 7) h1 += 12;
-        if (!mer2 && h2 < h1) h2 += 12;
-
-        duracionMin = (h2 * 60 + m2) - (h1 * 60 + m1);
-        if (duracionMin <= 0) duracionMin += 720;
-      } else if (/\bhora\s+y\s+media\b/.test(lower)) {
-        duracionMin = 90;
-      } else if (/\bmedia\s+hora\b/.test(lower)) {
-        duracionMin = 30;
-      } else {
-        const hrsMatch = lower.match(/(\d+(?:\.\d+)?)\s*horas?/);
-        const minsMatch = lower.match(/(\d+)\s*(?:min|minutos)/);
-        if (hrsMatch) duracionMin = Math.round(parseFloat(hrsMatch[1]) * 60);
-        else if (minsMatch) duracionMin = parseInt(minsMatch[1], 10);
+      // Rango explícito: "16:00-18:30", "de 4pm a 6pm", "de 14:00 a 15:30"
+      const rangeRegex = /\b(?:de\s+(?:las\s+)?)?(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\s*(?:-|a|hasta)\s*(?:las\s+)?(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\b/i;
+      const rangeMatch = working.match(rangeRegex);
+      if (rangeMatch && (rangeMatch[2] || rangeMatch[3] || rangeMatch[5] || rangeMatch[6] || /\bde\s+/.test(rangeMatch[0]))) {
+        const t1 = parseTimeToken(rangeMatch[1], rangeMatch[2], rangeMatch[3] || rangeMatch[6]);
+        const t2 = parseTimeToken(rangeMatch[4], rangeMatch[5], rangeMatch[6]);
+        let startM = t1.h * 60 + t1.m;
+        let endM = t2.h * 60 + t2.m;
+        if (endM <= startM) endM += 720;
+        duracionMin = Math.max(10, endM - startM);
+        horaFinal = normalizarHoraSegura(`${t1.h}:${String(t1.m).padStart(2, '0')}`);
+        working = working.replace(rangeMatch[0], ' ');
       }
 
-      // 3. Clasificación Semántica de Área, Color y Duración Implícita
+      // Duración explícita: "90m", "90 min", "1.5h", "2 horas", "hora y media", "media hora"
+      if (!duracionMin) {
+        const durRegex = /\b(?:por\s+|durante\s+)?(?:(\d+(?:\.\d+)?)\s*(?:h|hrs?|horas?)|(\d+)\s*(?:m|min|minutos?)|(hora\s+y\s+media)|(media\s+hora))\b/i;
+        const durMatch = working.match(durRegex);
+        if (durMatch) {
+          if (durMatch[1]) duracionMin = Math.round(parseFloat(durMatch[1]) * 60);
+          else if (durMatch[2]) duracionMin = parseInt(durMatch[2], 10);
+          else if (durMatch[3]) duracionMin = 90;
+          else if (durMatch[4]) duracionMin = 30;
+          working = working.replace(durMatch[0], ' ');
+        }
+      }
+
+      // Hora puntual: "16:30", "a las 5pm", "en 20 min", "antes de las 18:00"
+      if (!horaFinal) {
+        const inMinMatch = working.match(/\ben\s+(\d+)\s*(?:m|min|minutos?)\b/i);
+        const beforeMatch = working.match(/\bantes\s+de\s+(?:las\s+)?(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\b/i);
+        const atMatch = working.match(/(?:\ba\s+las\s+|\b@\s*|\b)(\d{1,2}):(\d{2})\s*(a\.?m\.?|p\.?m\.?)?\b|\b(?:a\s+las\s+|@\s*)(\d{1,2})\s*(a\.?m\.?|p\.?m\.?)?\b/i);
+
+        if (inMinMatch) {
+          const fut = new Date(now.getTime() + parseInt(inMinMatch[1], 10) * 60000);
+          horaFinal = normalizarHoraSegura(`${fut.getHours()}:${String(fut.getMinutes()).padStart(2, '0')}`);
+          working = working.replace(inMinMatch[0], ' ');
+        } else if (beforeMatch) {
+          const tEnd = parseTimeToken(beforeMatch[1], beforeMatch[2], beforeMatch[3]);
+          const durRef = duracionMin || 60;
+          const startMins = Math.max(0, (tEnd.h * 60 + tEnd.m) - durRef);
+          horaFinal = normalizarHoraSegura(`${Math.floor(startMins / 60)}:${String(startMins % 60).padStart(2, '0')}`);
+          working = working.replace(beforeMatch[0], ' ');
+        } else if (atMatch) {
+          const hRaw = atMatch[1] || atMatch[4];
+          const mRaw = atMatch[2] || '0';
+          const merRaw = atMatch[3] || atMatch[5];
+          const t = parseTimeToken(hRaw, mRaw, merRaw);
+          horaFinal = normalizarHoraSegura(`${t.h}:${String(t.m).padStart(2, '0')}`);
+          working = working.replace(atMatch[0], ' ');
+        }
+      }
+
+      // 3. EXTRACCIÓN DE ALERTA EXPLÍCITA ("alerta 30m", "aviso 15 min")
+      let alertaMin = 60;
+      const alertaMatch = working.match(/\b(?:alerta|aviso|recordatorio)\s+(\d+)\s*(?:m|min|minutos?)?\b/i);
+      if (alertaMatch) {
+        alertaMin = Math.max(5, parseInt(alertaMatch[1], 10));
+        working = working.replace(alertaMatch[0], ' ');
+      }
+
+      // 4. INFERENCIA DE ÁREA, COLOR Y DURACIÓN BASE
       let categoria = "Sesión Onda";
       let color = "#2dd4bf";
       let defaultDur = 60;
+      const lowerCheck = working.toLowerCase();
 
-      if (/\b(urgente|examen|cr[ií]tico|prioridad\s+alta|importante|rojo)\b/.test(lower)) {
+      if (/\b(urgente|cr[ií]tico|prioridad\s+alta|importante)\b/.test(lowerCheck)) {
         color = "#ef4444";
         defaultDur = 90;
       }
-      if (/\b([aá]lgebra)\b/.test(lower)) {
+
+      if (/\b([aá]lgebra)\b/.test(lowerCheck)) {
         categoria = "Repaso Álgebra";
         if (color === "#2dd4bf") color = "#f87171";
         defaultDur = 90;
-      } else if (/\b(geometr[ií]a|trigonometr[ií]a)\b/.test(lower)) {
+      } else if (/\b(geometr[ií]a|trigonometr[ií]a)\b/.test(lowerCheck)) {
         categoria = "Geometría y Trigonometría";
         if (color === "#2dd4bf") color = "#38bdf8";
         defaultDur = 90;
-      } else if (/\b(f[ií]sica)\b/.test(lower)) {
+      } else if (/\b(f[ií]sica)\b/.test(lowerCheck)) {
         categoria = "Física";
         if (color === "#2dd4bf") color = "#c084fc";
         defaultDur = 90;
-      } else if (/\b(amadeus|c[oó]digo|programar|web|app|proyecto)\b/.test(lower)) {
+      } else if (/\b(amadeus|c[oó]digo|programar|web|app|proyecto)\b/.test(lowerCheck)) {
         categoria = "AMADEUS";
         if (color === "#2dd4bf") color = "#f97316";
         defaultDur = 90;
-      } else if (/\b(ajedrez)\b/.test(lower)) {
+      } else if (/\b(ajedrez)\b/.test(lowerCheck)) {
         categoria = "Ajedrez";
         if (color === "#2dd4bf") color = "#facc15";
         defaultDur = 60;
-      } else if (/\b(ingl[eé]s|franc[eé]s|idiomas)\b/.test(lower)) {
+      } else if (/\b(ingl[eé]s|franc[eé]s|idiomas)\b/.test(lowerCheck)) {
         categoria = "Idiomas";
         if (color === "#2dd4bf") color = "#34d399";
         defaultDur = 60;
       }
 
-      if (/\bcolor\s+morado\b|\bmorado\b/.test(lower)) color = "#c084fc";
-      if (/\bcolor\s+azul\b|\bazul\b/.test(lower)) color = "#38bdf8";
-      if (/\bcolor\s+verde\b|\bverde\b/.test(lower)) color = "#34d399";
-      if (/\bcolor\s+amarillo\b|\bamarillo\b/.test(lower)) color = "#facc15";
-      if (/\bcolor\s+naranja\b|\bnaranja\b/.test(lower)) color = "#f97316";
+      const hexMatch = working.match(/#[0-9a-fA-F]{6}\b/);
+      if (hexMatch) {
+        color = hexMatch[0];
+        working = working.replace(hexMatch[0], ' ');
+      } else {
+        const colorNames = {
+          rojo: "#ef4444", azul: "#38bdf8", morado: "#c084fc", verde: "#34d399",
+          amarillo: "#facc15", naranja: "#f97316", cyan: "#2dd4bf", rosa: "#f472b6"
+        };
+        const colMatch = working.match(/\b(?:en\s+)?color\s+(rojo|azul|morado|verde|amarillo|naranja|cyan|rosa)\b|\b(rojo|azul|morado|verde|amarillo|naranja|cyan|rosa)\b/i);
+        if (colMatch) {
+          const key = (colMatch[1] || colMatch[2]).toLowerCase();
+          if (colorNames[key]) color = colorNames[key];
+          working = working.replace(colMatch[0], ' ');
+        }
+      }
 
       if (!duracionMin) duracionMin = defaultDur;
 
-      // 4. Inferencia de Hora (Explícita, Relativa o Primer Hueco Disponible)
-      let horaFinal = "10:00:00";
-      const inMinMatch = lower.match(/\ben\s+(\d+)\s*(?:min|minutos)\b/);
-      const beforeMatch = lower.match(/\bantes\s+de\s+(?:las\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
-      const atMatch = lower.match(/(?:\ba\s+las|\bde)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
-
-      if (inMinMatch) {
-        const fut = new Date(now.getTime() + parseInt(inMinMatch[1], 10) * 60000);
-        horaFinal = normalizarHoraSegura(`${fut.getHours()}:${String(fut.getMinutes()).padStart(2, '0')}`);
-      } else if (beforeMatch) {
-        let h = parseInt(beforeMatch[1], 10);
-        const m = parseInt(beforeMatch[2] || '0', 10);
-        const mer = beforeMatch[3];
-        if (mer === 'pm' && h < 12) h += 12;
-        if (!mer && h <= 7) h += 12;
-        const startMins = Math.max(0, (h * 60 + m) - duracionMin);
-        horaFinal = normalizarHoraSegura(`${Math.floor(startMins / 60)}:${String(startMins % 60).padStart(2, '0')}`);
-      } else if (atMatch) {
-        let h = parseInt(atMatch[1], 10);
-        const m = parseInt(atMatch[2] || '0', 10);
-        const mer = atMatch[3];
-        if (mer === 'pm' && h < 12) h += 12;
-        if (mer === 'am' && h === 12) h = 0;
-        if (!mer && h <= 7) h += 12;
-        horaFinal = normalizarHoraSegura(`${h}:${String(m).padStart(2, '0')}`);
-      } else {
-        // Hueco libre automático según sesiones existentes en la fecha
+      // 5. ASIGNACIÓN AUTOMÁTICA DE PRIMER HUECO LIBRE SI NO HUBO HORA EXPLÍCITA
+      if (!horaFinal) {
         const ocupados = ondas
           .filter(o => o.fecha === fechaISO)
           .map(o => {
@@ -2850,20 +2877,13 @@
           if (candidato + duracionMin <= slot.ini) break;
           if (candidato < slot.fin) candidato = slot.fin;
         }
-        const hCand = Math.floor((candidato % 1440) / 60);
-        const mCand = candidato % 60;
-        horaFinal = normalizarHoraSegura(`${hCand}:${String(mCand).padStart(2, '0')}`);
+        horaFinal = normalizarHoraSegura(`${Math.floor((candidato % 1440) / 60)}:${String(candidato % 60).padStart(2, '0')}`);
       }
 
-      // 5. Limpieza del Título
-      let tituloLimpio = raw
+      // 6. NORMALIZACIÓN LIMPIA DEL TÍTULO DE SESIÓN
+      let tituloLimpio = working
         .replace(/^(?:amadeus\s*,?\s*)?(?:agrega|añade|pon|crea|programa|agenda|recu[eé]rdame|tengo\s+que)\s+/i, '')
-        .replace(/\b(?:hoy|mañana|pasado\s+mañana|el\s+(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo))\b/gi, '')
-        .replace(/\b\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?\b/g, '')
-        .replace(/\bde\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)?\s*(?:a|hasta|-)\s*(?:las\s+)?\d{1,2}(?::\d{2})?\s*(?:am|pm)?/gi, '')
-        .replace(/\b(?:a\s+las|antes\s+de\s+(?:las\s+)?|en\s+\d+\s*(?:min|minutos))\d{0,2}(?::\d{2})?\s*(?:am|pm)?/gi, '')
-        .replace(/\b(?:por\s+)?(?:\d+(?:\.\d+)?\s*horas?|\d+\s*(?:min|minutos)|hora\s+y\s+media|media\s+hora)\b/gi, '')
-        .replace(/,?\s*\b(?:es\s+)?(?:urgente|prioridad\s+alta|importante|cr[ií]tico|en\s+color\s+\w+|color\s+\w+|rojo|azul|morado|verde|naranja|amarillo)\b/gi, '')
+        .replace(/\b(?:es\s+)?(?:urgente|prioridad\s+alta|importante|cr[ií]tico)\b/gi, '')
         .replace(/\s{2,}/g, ' ')
         .replace(/^[,.\-\s]+|[,.\-\s]+$/g, '');
 
@@ -2878,8 +2898,8 @@
         fecha: fechaISO,
         hora: horaFinal,
         duracionMin,
-        alertaMin: 60,
-        detalles: "",
+        alertaMin,
+        detalles,
         completada: false,
         sincronizada: false
       });
@@ -2887,10 +2907,6 @@
       guardarLocal();
       render();
       input.value = "";
-      if (statusEl) {
-        statusEl.style.color = "#2dd4bf";
-        statusEl.innerText = `IMPLEMENTADO: [${categoria.toUpperCase()}] ${tituloLimpio} — ${fechaISO} · ${horaFinal.slice(0,5)} HRS (${duracionMin} MIN)`;
-      }
     }
 
     function agregarOndaManual(e) {
@@ -4007,9 +4023,7 @@
       });
 
       if (!timestampsValidos.length) {
-        const msgVacio = esOnda
-          ? "NO HAY SESIONES EN ONDA — ESCRIBE UNA DIRECTIVA ARRIBA Y PRESIONA ENTER"
-          : "NO HAY ENTREGAS CON FECHA";
+        const msgVacio = esOnda ? "ONDA SIN REGISTROS" : "NO HAY ENTREGAS CON FECHA";
         return `<div class="timeline-shell"><p style="color:#94a3b8; text-align:center; padding:24px;">${msgVacio}</p></div>`;
       }
 
@@ -4792,7 +4806,7 @@
               `;
             }).join("");
           } else {
-            cronogramaEl.innerHTML = "<p style='color:#ffffff; text-align:center; padding:24px;'>NO HAY SESIONES EN ONDA</p>";
+            cronogramaEl.innerHTML = "<p style='color:#ffffff; text-align:center; padding:24px;'>ONDA SIN REGISTROS</p>";
           }
         }
       } else {
